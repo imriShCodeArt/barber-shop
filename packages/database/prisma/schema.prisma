@@ -1,0 +1,326 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  STAFF
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  IN_SERVICE
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum BookingChannel {
+  ONLINE
+  PHONE
+  WHATSAPP
+  WALK_IN
+}
+
+enum PaymentMethod {
+  ONLINE
+  CASH
+  TERMINAL
+  OTHER
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum WaitlistStatus {
+  OPEN
+  CLOSED
+}
+
+enum MessageKind {
+  CONFIRMATION
+  REMINDER
+  CANCELLATION
+  RESCHEDULE
+}
+
+enum MessageStatus {
+  LOGGED
+  SENT
+  FAILED
+}
+
+enum BookingEventKind {
+  STARTED
+  CONFIRMED
+}
+
+model Business {
+  id                        String   @id @default(cuid())
+  slug                      String   @unique
+  name                      String
+  timezone                  String
+  phone                     String?
+  email                     String?
+  address                   String?
+  minimumNoticeMinutes      Int      @default(60)
+  cancellationNoticeMinutes Int      @default(120)
+  slotIntervalMinutes       Int      @default(15)
+  maxAdvanceDays            Int      @default(45)
+  bufferMinutes             Int      @default(10)
+  reminderLeadMinutes       Int      @default(1440)
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+
+  users         User[]
+  employees     Employee[]
+  services      Service[]
+  addons        Addon[]
+  customers     Customer[]
+  appointments  Appointment[]
+  payments      Payment[]
+  waitlist      WaitlistEntry[]
+  messages      OutboundMessage[]
+  bookingEvents BookingEvent[]
+  logs          AppointmentLog[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  businessId   String
+  email        String
+  name         String
+  passwordHash String
+  role         Role     @default(STAFF)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  business Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  employee Employee?
+
+  @@unique([businessId, email])
+}
+
+model Employee {
+  id         String  @id @default(cuid())
+  businessId String
+  userId     String? @unique
+  name       String
+  title      String?
+  bio        String?
+  active     Boolean @default(true)
+
+  business     Business           @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  user         User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  services     EmployeeService[]
+  availability AvailabilityWindow[]
+  timeOff      TimeOff[]
+  appointments Appointment[]
+  waitlist     WaitlistEntry[]
+
+  @@index([businessId])
+}
+
+model Service {
+  id              String  @id @default(cuid())
+  businessId      String
+  name            String
+  description     String?
+  durationMinutes Int
+  priceCents      Int
+  active          Boolean @default(true)
+
+  business     Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  employees    EmployeeService[]
+  appointments Appointment[]
+  waitlist     WaitlistEntry[]
+
+  @@index([businessId])
+}
+
+model Addon {
+  id              String  @id @default(cuid())
+  businessId      String
+  name            String
+  description     String?
+  durationMinutes Int
+  priceCents      Int
+  active          Boolean @default(true)
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
+}
+
+model EmployeeService {
+  employeeId String
+  serviceId  String
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  service  Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([employeeId, serviceId])
+}
+
+model Customer {
+  id         String   @id @default(cuid())
+  businessId String
+  name       String
+  email      String?
+  phone      String?
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  business     Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  appointments Appointment[]
+  waitlist     WaitlistEntry[]
+
+  @@index([businessId, email])
+  @@index([businessId, phone])
+}
+
+model AvailabilityWindow {
+  id          String @id @default(cuid())
+  employeeId  String
+  dayOfWeek   Int
+  startMinute Int
+  endMinute   Int
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId, dayOfWeek])
+}
+
+model TimeOff {
+  id         String   @id @default(cuid())
+  employeeId String
+  startsAt   DateTime
+  endsAt     DateTime
+  reason     String?
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId, startsAt])
+}
+
+model Appointment {
+  id              String            @id @default(cuid())
+  businessId      String
+  employeeId      String
+  serviceId       String
+  customerId      String
+  startsAt        DateTime
+  endsAt          DateTime
+  status          AppointmentStatus @default(CONFIRMED)
+  channel         BookingChannel    @default(ONLINE)
+  priceCents      Int               @default(0)
+  durationMinutes Int               @default(0)
+  bufferMinutes   Int               @default(0)
+  manageToken     String            @unique @default(cuid())
+  late            Boolean           @default(false)
+  addons          Json              @default("[]")
+  notes           String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  business Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  employee Employee          @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  service  Service           @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  customer Customer          @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  payments Payment[]
+  messages OutboundMessage[]
+  logs     AppointmentLog[]
+
+  @@index([businessId, startsAt])
+  @@index([employeeId, startsAt])
+}
+
+model Payment {
+  id            String        @id @default(cuid())
+  businessId    String
+  appointmentId String
+  method        PaymentMethod
+  status        PaymentStatus
+  amountCents   Int
+  refundedCents Int           @default(0)
+  note          String?
+  createdAt     DateTime      @default(now())
+
+  business    Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, createdAt])
+  @@index([appointmentId])
+}
+
+model WaitlistEntry {
+  id         String         @id @default(cuid())
+  businessId String
+  customerId String
+  serviceId  String
+  employeeId String?
+  notes      String?
+  status     WaitlistStatus @default(OPEN)
+  createdAt  DateTime       @default(now())
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  service  Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  employee Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+
+  @@index([businessId, status])
+}
+
+model OutboundMessage {
+  id            String        @id @default(cuid())
+  businessId    String
+  appointmentId String
+  kind          MessageKind
+  status        MessageStatus @default(LOGGED)
+  recipient     String
+  subject       String
+  body          String
+  createdAt     DateTime      @default(now())
+
+  business    Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([appointmentId, createdAt])
+}
+
+model BookingEvent {
+  id         String           @id @default(cuid())
+  businessId String
+  kind       BookingEventKind
+  createdAt  DateTime         @default(now())
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, createdAt])
+}
+
+model AppointmentLog {
+  id            String   @id @default(cuid())
+  businessId    String
+  appointmentId String
+  summary       String
+  createdAt     DateTime @default(now())
+
+  business    Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([appointmentId, createdAt])
+}

@@ -1,0 +1,17 @@
+node_modules
+.pnpm-store
+.turbo
+.next
+dist
+out
+coverage
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+packages/database/src/generated
+*.log
+.vercel
+AGENTS.md
