@@ -79,13 +79,13 @@ Commercial application generation, managed deployment, and other proprietary pro
 
 ## 9. Open Decisions
 
-The following decisions remain open and should be documented as they are resolved:
+The [governance model](GOVERNANCE.md) is established. The experimental `draft` branch is a reference for evaluating implementation options, not an accepted architecture. The following decisions remain open and should be documented as they are resolved:
 
 - Technology stack and repository architecture.
 - Package boundaries, public API design, and extension mechanisms.
 - Data persistence and integration contracts.
 - Deployment and tenancy models.
-- Contribution governance and any future contributor-specific requirements.
+- Any additional contributor-specific requirements beyond the established [governance policy](GOVERNANCE.md).
 - Quantitative performance, reliability, and development-efficiency targets.
 - Exact scope and sequencing of future modules.
 

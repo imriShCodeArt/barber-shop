@@ -48,12 +48,15 @@ The first milestone is a working barber shop reference application, followed by 
 
 The technology stack and architecture are not finalized. Installation instructions and production-ready releases are not available yet.
 
+The `main` branch contains the authoritative specification and approved implementation. The [draft branch](https://github.com/imriShCodeArt/barber-shop/tree/draft) preserves an experimental barber shop prototype for evaluation; its technology choices are not approved architecture, and it is not a supported release.
+
 - [Project specification](PROJECT_SPEC.md) — scope, principles, and success criteria.
+- [Documentation index](docs/README.md) — product and architecture deliverables.
 - [Roadmap](ROADMAP.md) — planned development milestones.
 
 ## Contributing
 
-Use cases, domain knowledge, design proposals, documentation, and implementation contributions are welcome. See the [contribution guidelines](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), and [security policy](SECURITY.md).
+Use cases, domain knowledge, design proposals, documentation, and implementation contributions are welcome. Explore [open issues](https://github.com/imriShCodeArt/barber-shop/issues) and [discussions](https://github.com/imriShCodeArt/barber-shop/discussions). See the [contribution guidelines](CONTRIBUTING.md), [governance](GOVERNANCE.md), [code of conduct](CODE_OF_CONDUCT.md), and [security policy](SECURITY.md).
 
 ## License
 
