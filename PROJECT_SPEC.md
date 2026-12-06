@@ -56,6 +56,8 @@ Future modules may include payment provider integrations, notifications, and bus
 
 The initial use case is a barber shop. The MVP focuses on service configuration, staff management, availability, appointment scheduling, and access control.
 
+Start from generic, predictable appointment workflows and explicit working assumptions. Upfront external research, stakeholder interviews, and market validation are not prerequisites for defining or implementing the MVP. Refine assumptions through feedback after a usable MVP exists; continue to verify functional correctness with acceptance criteria and automated tests.
+
 It should include a working reference application and documentation demonstrating how to build, customize, test, and deploy an application using the framework.
 
 The MVP should validate reusability by supporting at least two independently branded applications built on the same core without modifying its source code.

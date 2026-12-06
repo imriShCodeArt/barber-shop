@@ -19,6 +19,7 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 - Linked GitHub Issues, Discussions, and the documentation index from the README.
 - Updated the security policy with the enabled private vulnerability reporting channel.
 - Updated the project specification to reflect established governance.
+- Adopted an assumption-driven initial MVP approach; deferred external research until a usable MVP exists.
 
 ## [0.1.0-dev.1] - 2026-12-06
 

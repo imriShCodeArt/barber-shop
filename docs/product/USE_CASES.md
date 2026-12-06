@@ -1,16 +1,16 @@
 # Use Cases
 
-**Status:** Initial discovery proposal; not validated or approved.
+**Status:** Initial assumption-driven proposal; pending founder approval.
 
-Purpose: document actors, goals, workflows, exceptions, and variations across appointment-based businesses. See [Domain Discovery](DOMAIN_DISCOVERY.md) for the evidence, cross-industry matrix, and validation plan.
+Purpose: document actors, goals, workflows, exceptions, and variations across appointment-based businesses. See [Domain Discovery](DOMAIN_DISCOVERY.md) for the generic scope, cross-industry scenarios, and working assumptions.
 
 See [issue #5](https://github.com/imriShCodeArt/barber-shop/issues/5) and [issue #3](https://github.com/imriShCodeArt/barber-shop/issues/3). Use anonymized or synthetic examples and mark assumptions explicitly.
 
 ## Candidate use cases
 
-The following are proposed workflow anchors, not final functional requirements. Validate them before choosing domain entities or APIs.
+The following are proposed workflow anchors, not final functional requirements. Use these generic workflow anchors to derive initial requirements and acceptance criteria. Founder review, not external research, is the gate for scope approval.
 
-| ID | Actor | Goal | Expected outcome / exception to validate |
+| ID | Actor | Goal | Expected outcome / exception to address |
 | --- | --- | --- | --- |
 | UC-01 | Owner or authorized staff | Configure services and eligible providers | Available offerings reflect duration and price rules. |
 | UC-02 | Owner or authorized staff | Configure working hours and exceptions | Availability reflects breaks, holidays and time off. |
@@ -24,6 +24,6 @@ The following are proposed workflow anchors, not final functional requirements. 
 
 ## Deferred scenario candidates
 
-Multi-service visits, processing intervals, independent resources, group sessions, recurring bookings and automatic provider allocation require further validation. Payment and notification workflows are outside the initial MVP scope.
+Multi-service visits, processing intervals, independent resources, group sessions, recurring bookings and automatic provider allocation are deferred extension candidates for later evaluation. Payment and notification workflows are outside the initial MVP scope.
 
-Full use-case specifications (preconditions, main flow, alternatives, postconditions, acceptance criteria) follow after discovery validation.
+Full use-case specifications (preconditions, main flow, alternatives, postconditions, acceptance criteria) can be developed immediately from predictable behavior and documented assumptions.
