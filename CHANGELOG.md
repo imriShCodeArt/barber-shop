@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions and intends to use [Semantic Versioning](https://semver.org/). Development releases use pre-release identifiers.
+
+## [Unreleased]
+
+### Added
+
+- Project governance and decision-making policy.
+- Changelog for tracking notable changes.
+
+## [0.1.0-dev.1] - 2026-12-06
+
+### Added
+
+- Initial project specification, vision, and development roadmap.
+- Apache 2.0 license.
+- Contribution guidelines, code of conduct, and security policy.
+- Issue and pull request templates.
+- Repository documentation and initial open-source project infrastructure.
+
+This is a pre-implementation milestone, not a production-ready framework release.
