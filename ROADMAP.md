@@ -4,7 +4,8 @@ This living, non-binding roadmap follows [PROJECT_SPEC.md](PROJECT_SPEC.md). Mil
 
 ## Phase 1 — Definition and architecture
 
-- [ ] Validate MVP workflows with appointment-based businesses.
+- [ ] Define generic MVP workflows and document working assumptions; no upfront external research is required.
+- [ ] Specify use cases and functional requirements, including predictable exceptions and acceptance criteria.
 - [ ] Define domain models, scheduling rules, and module boundaries.
 - [ ] Select the technology stack, repository structure, persistence, and deployment approach.
 - [ ] Record architecture decisions and establish development and testing workflows.
@@ -22,6 +23,7 @@ This living, non-binding roadmap follows [PROJECT_SPEC.md](PROJECT_SPEC.md). Mil
 - [ ] Build a second independently branded application without changing the core.
 - [ ] Document integration, customization, testing, and deployment.
 - [ ] Measure development effort and validate developer experience.
+- [ ] After a usable MVP exists, consider business and developer feedback to refine assumptions and prioritize further work.
 
 ## Later exploration
 
