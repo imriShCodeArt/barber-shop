@@ -1,91 +1,23 @@
-# Project Specification
+# Appointment-Based Web Application Framework
 
-> Living document defining the purpose, scope, and guiding principles of this repository. Update it as the project evolves.
+An open-source framework for building customizable web applications for appointment-based businesses, starting with barber shops.
 
-**Version:** 0.1.0  
-**Status:** MVP definition
+**Status:** MVP definition. No production-ready release or installation instructions are available yet.
 
-## 1. Overview
+## Purpose
 
-This repository provides an open-source framework for developing web applications for appointment-based businesses, such as barber shops, beauty salons, and other service businesses with similar operational workflows.
+Reuse business logic and functional modules while retaining control over application design, branding, and supported business rules. The framework is intended for developers, development agencies, and AI-assisted development workflows.
 
-Its purpose is to reduce repetitive development by providing reusable business logic, functional modules, and well-defined interfaces, while preserving the developer's freedom to design, brand, and customize each application independently.
+Planned capabilities include services and pricing, staff availability, appointment scheduling, conflict prevention, customer management, and access control. The open core will remain independently usable without a commercial platform.
 
-The framework is the open-source foundation of a broader App Factory initiative, following an Open Core model. It must remain independently useful without relying on any commercial platform.
+## Getting started
 
-## 2. Target Users
+Read the [project specification](PROJECT_SPEC.md) and [roadmap](ROADMAP.md). Development, installation, and integration instructions will be added when the implementation and toolchain are established.
 
-- Web developers building custom applications for appointment-based businesses.
-- Development agencies and independent service providers.
-- AI development agents capable of building applications using documented interfaces and conventions.
+## Contributing
 
-The businesses and their customers are the end users of applications built with the framework, rather than the primary users of the framework itself.
+Feedback, use cases, documentation improvements, and design proposals are welcome. See the [contribution guidelines](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), and [security policy](SECURITY.md).
 
-## 3. Functional Scope
+## License
 
-The framework is intended to provide reusable modules for:
-
-- Services, pricing, and appointment durations.
-- Staff management, working hours, and availability.
-- Appointment booking, rescheduling, and cancellation.
-- Scheduling rules and prevention of booking conflicts.
-- Customer management.
-- Authentication integration and role-based access control.
-
-Future modules may include payment provider integrations, notifications, and business analytics.
-
-## 4. Design Principles
-
-- **Modularity:** Applications consume only the modules they require.
-- **Separation of concerns:** Business logic is independent of presentation and branding.
-- **Extensibility:** Developers can customize business rules and integrate external services through documented extension points, without modifying the core where supported.
-- **Design freedom:** The framework does not prescribe a fixed visual identity or page layout. UI components, if provided, are optional.
-- **Independence:** Applications can be developed and deployed without proprietary services from the commercial platform.
-- **Reliability:** Core business logic is tested, with particular attention to scheduling consistency, authorization, and data integrity.
-- **Developer experience (DX):** Public APIs, examples, documentation, and upgrade guidance support human developers and AI agents.
-
-## 5. Repository Deliverables
-
-- Reusable domain logic and functional modules.
-- Documented public APIs, types, and extension interfaces.
-- Automated tests for core functionality.
-- Example applications demonstrating real-world usage.
-- Development, integration, and deployment documentation.
-
-## 6. Minimum Viable Product (MVP)
-
-The initial use case is a barber shop. The MVP focuses on service configuration, staff management, availability, appointment scheduling, and access control.
-
-It should include a working reference application and documentation demonstrating how to build, customize, test, and deploy an application using the framework.
-
-The MVP should validate reusability by supporting at least two independently branded applications built on the same core without modifying its source code.
-
-Payments, notifications, advanced analytics, commercial automation, and AI-powered application generation are outside the initial MVP scope.
-
-## 7. Success Criteria
-
-- Multiple distinct applications can be built using the same core.
-- Common functionality does not need to be reimplemented for each application.
-- Application-specific branding, layouts, and supported business rules can be customized independently.
-- Core scheduling logic reliably prevents invalid or conflicting bookings.
-- Development time is measurably reduced compared with implementing equivalent functionality from scratch.
-- Developers can adopt the framework using its public documentation and examples without depending on the commercial platform.
-
-## 8. Project Boundaries
-
-This repository is a developer-oriented framework, not a finished appointment management SaaS, a mandatory hosting service, or a no-code application builder.
-
-Commercial application generation, managed deployment, and other proprietary productivity services belong to the broader Open Core initiative and are not required to use this repository.
-
-## 9. Open Decisions
-
-The following decisions remain open and should be documented as they are resolved:
-
-- Technology stack and repository architecture.
-- Package boundaries, public API design, and extension mechanisms.
-- Data persistence and integration contracts.
-- Deployment and tenancy models.
-- Open-source license and contribution policy.
-- Quantitative performance, reliability, and development-efficiency targets.
-- Exact scope and sequencing of future modules.
-
+[Apache License 2.0](LICENSE).

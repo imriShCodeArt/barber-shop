@@ -1,0 +1,23 @@
+# Local environment configuration and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor and temporary files
+.idea/
+*.swp
+*.swo
+*~
+*.tmp
+*.log
+
+# Add toolchain-specific dependency, cache, build and coverage paths
+# when the technology stack is selected.
