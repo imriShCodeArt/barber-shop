@@ -12,6 +12,7 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 - Changelog for tracking notable changes.
 - AI agent contribution guidelines (`AGENTS.md`).
 - Initial product and architecture documentation structure and ADR template.
+- Detailed assumption-driven MVP use cases, including workflow exceptions and acceptance criteria.
 
 ### Changed
 
