@@ -4,6 +4,8 @@ This index organizes the product definition and architecture work. The [project 
 
 ## Product
 
+- [Domain discovery](product/DOMAIN_DISCOVERY.md) — cross-industry research and validation plan.
+
 - [Domain model](product/DOMAIN_MODEL.md)
 - [Functional requirements](product/FUNCTIONAL_REQUIREMENTS.md)
 - [Use cases](product/USE_CASES.md)
