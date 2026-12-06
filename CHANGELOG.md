@@ -10,6 +10,15 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 
 - Project governance and decision-making policy.
 - Changelog for tracking notable changes.
+- AI agent contribution guidelines (`AGENTS.md`).
+- Initial product and architecture documentation structure and ADR template.
+
+### Changed
+
+- Clarified the experimental `draft` branch and the protected, founder-led contribution workflow.
+- Linked GitHub Issues, Discussions, and the documentation index from the README.
+- Updated the security policy with the enabled private vulnerability reporting channel.
+- Updated the project specification to reflect established governance.
 
 ## [0.1.0-dev.1] - 2026-12-06
 
