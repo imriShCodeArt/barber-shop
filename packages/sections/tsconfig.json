@@ -1,4 +1,0 @@
-{
-  "extends": "@barbershop/typescript-config/react-library.json",
-  "include": ["src"]
-}

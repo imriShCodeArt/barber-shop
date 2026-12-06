@@ -1,4 +1,0 @@
-{
-  "extends": "@barbershop/typescript-config/base.json",
-  "include": ["src"]
-}
