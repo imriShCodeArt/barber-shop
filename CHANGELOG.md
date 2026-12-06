@@ -13,6 +13,8 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 - AI agent contribution guidelines (`AGENTS.md`).
 - Initial product and architecture documentation structure and ADR template.
 - Detailed assumption-driven MVP use cases, including workflow exceptions and acceptance criteria.
+- Business initialization, provider management and secure appointment retrieval use cases.
+- Documentation source-of-truth hierarchy and proposal acceptance rules.
 
 ### Changed
 
@@ -21,6 +23,7 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 - Updated the security policy with the enabled private vulnerability reporting channel.
 - Updated the project specification to reflect established governance.
 - Adopted an assumption-driven initial MVP approach; deferred external research until a usable MVP exists.
+- Reconciled MVP customer scope, scheduling concurrency, cancellation and immediate walk-in behavior, discovery assumptions and roadmap progress.
 
 ## [0.1.0-dev.1] - 2026-12-06
 

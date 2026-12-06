@@ -4,7 +4,7 @@
 
 This repository is an Apache-2.0 open-source framework for appointment-based web applications. Read `PROJECT_SPEC.md`, `ROADMAP.md`, `CONTRIBUTING.md`, and `GOVERNANCE.md` before working. The project is in the definition and architecture phase; do not assume a technology stack, package structure, or development commands have been established.
 
-`main` is authoritative. The `draft` branch is an experimental reference implementation, not an approved architecture or supported release. Evaluate it as evidence, but do not copy or merge its code or treat its technology choices as decisions without maintainer approval. See `docs/README.md` for the documentation structure.
+`main` is authoritative. The `draft` branch is an experimental reference implementation, not an approved architecture or supported release. Evaluate it as evidence, but do not copy or merge its code or treat its technology choices as decisions without maintainer approval. See `docs/README.md` for the documentation structure, source-of-truth hierarchy and explicit decision acceptance rules. Follow accepted upstream specifications and surface conflicts rather than silently selecting an interpretation.
 
 ## Working rules
 

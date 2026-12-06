@@ -15,10 +15,11 @@ The framework is designed for web developers, development agencies, and AI devel
 
 | Core MVP | Broader scope and future extensions |
 | --- | --- |
-| Services, pricing, and durations | Customer management |
-| Staff schedules and availability | Payment integrations |
+| Services, pricing, and durations | Advanced customer management (CRM) |
+| Staff management, schedules and availability | Payment integrations |
 | Booking, rescheduling, cancellation, and conflict prevention | Notifications |
 | Authentication integration and access control | Business analytics |
+| Business configuration and minimal customer identification and appointment access | Loyalty and marketing automation |
 
 ## Design philosophy
 
@@ -48,7 +49,7 @@ The first milestone is a working barber shop reference application, followed by 
 
 The technology stack and architecture are not finalized. Installation instructions and production-ready releases are not available yet.
 
-The `main` branch contains the authoritative specification and approved implementation. The [draft branch](https://github.com/imriShCodeArt/barber-shop/tree/draft) preserves an experimental barber shop prototype for evaluation; its technology choices are not approved architecture, and it is not a supported release.
+The `main` branch is the authoritative location for project documentation and approved implementation. Individual documents identify whether their contents are proposed or accepted. The [draft branch](https://github.com/imriShCodeArt/barber-shop/tree/draft) preserves an experimental barber shop prototype for evaluation; its technology choices are not approved architecture, and it is not a supported release.
 
 - [Project specification](PROJECT_SPEC.md) — scope, principles, and success criteria.
 - [Documentation index](docs/README.md) — product and architecture deliverables.

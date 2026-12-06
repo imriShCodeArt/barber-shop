@@ -29,7 +29,8 @@ The framework is intended to provide reusable modules for:
 - Staff management, working hours, and availability.
 - Appointment booking, rescheduling, and cancellation.
 - Scheduling rules and prevention of booking conflicts.
-- Customer management.
+- Minimal customer identification, contact details and authorized appointment access for the MVP; advanced customer management is a later extension.
+- Business configuration, including business identity, time zone, currency and initial administrative access.
 - Authentication integration and role-based access control.
 
 Future modules may include payment provider integrations, notifications, and business analytics.
@@ -54,7 +55,7 @@ Future modules may include payment provider integrations, notifications, and bus
 
 ## 6. Minimum Viable Product (MVP)
 
-The initial use case is a barber shop. The MVP focuses on service configuration, staff management, availability, appointment scheduling, and access control.
+The initial use case is a barber shop. The MVP focuses on business configuration, service configuration, staff management, availability, appointment scheduling, minimal customer identification and authorized appointment access.
 
 Start from generic, predictable appointment workflows and explicit working assumptions. Upfront external research, stakeholder interviews, and market validation are not prerequisites for defining or implementing the MVP. Refine assumptions through feedback after a usable MVP exists; continue to verify functional correctness with acceptance criteria and automated tests.
 
@@ -62,7 +63,7 @@ It should include a working reference application and documentation demonstratin
 
 The MVP should validate reusability by supporting at least two independently branded applications built on the same core without modifying its source code.
 
-Payments, notifications, advanced analytics, commercial automation, and AI-powered application generation are outside the initial MVP scope.
+Payments, notifications, advanced CRM, loyalty, marketing automation, advanced analytics, commercial automation, and AI-powered application generation are outside the initial MVP scope. Detailed initial workflow proposals are maintained in [USE_CASES.md](docs/product/USE_CASES.md), with document precedence and approval rules in the [documentation index](docs/README.md).
 
 ## 7. Success Criteria
 
