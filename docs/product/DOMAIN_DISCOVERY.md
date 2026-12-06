@@ -11,7 +11,7 @@ Identify generic, predictable operational workflows and variation points across 
 
 | Business | Typical booking assumption | Variation to defer or consider |
 | --- | --- | --- |
-| Barber shop | One customer, one eligible barber, one service | Walk-ins, staff choice, add-ons |
+| Barber shop | One customer, one eligible barber, one service; online and manual booking | Add-ons and more complex appointment variants |
 | Beauty salon | Individual or multi-service visit | Sequencing, processing intervals, multiple staff |
 | Nail salon | Individual appointment | Add-ons and duration variations |
 | Massage studio | Individual treatment | Rooms, equipment, turnover buffers |
@@ -26,10 +26,11 @@ Identify generic, predictable operational workflows and variation points across 
 | Staff eligibility and availability | Core | Match provider qualifications and time; support a sole provider without special cases. |
 | Booking, rescheduling and cancellation | Core | Shared appointment lifecycle. |
 | Conflict prevention | Core | Preserve scheduling consistency across concurrent requests. |
-| Minimal customer identification | Core candidate | Support appointments without committing to full CRM or mandatory customer accounts. |
+| Minimal customer identification and appointment access | Core | Support contact details, appointment association and authorized retrieval without full CRM or mandatory customer accounts. |
+| Business configuration and provider management | Core | Establish business context and maintain the providers required for scheduling. |
 | Authentication integration and staff authorization | Core | Protect management operations and customer access. |
 | Booking windows, cancellation cutoffs, buffers | Configurable candidate | Policies vary between businesses; specify only the straightforward rules needed for the initial MVP. |
-| Provider choice or automatic assignment | Configurable candidate | Start with explicit provider selection; defer automatic allocation unless needed by the initial scope. |
+| Provider choice or automatic assignment | Explicit selection in initial proposal; automatic assignment deferred | See WA-03 in [USE_CASES.md](USE_CASES.md). |
 | Independent rooms, chairs and equipment | Extension candidate | Defer independent resource allocation unless required for the initial implementation. |
 | Multi-service or multi-provider visits | Extension candidate | Model sequencing, parallel work and processing intervals separately from MVP commitments. |
 | Group capacity and recurring bookings | Extension candidate | Distinct scheduling semantics; defer pending demand. |
@@ -49,16 +50,22 @@ This is a proposed generic behavioral baseline, not an API, persistence model, s
 - Resolve ordinary scope questions through founder review and keep complex industry-specific variations out of the first implementation.
 - Defer external research and user interviews until the MVP is usable. Feedback may then inform scope changes and prioritization; it is not a prerequisite for starting development.
 
-## Open questions
+## Working answers and remaining questions
 
-- Is one provider and one service per appointment sufficient for the first reference application?
-- Must the MVP allow guest booking, staff-created bookings, or both?
-- What customer information is necessary to book and manage an appointment?
-- Are service durations and prices fixed, provider-specific or adjusted at booking time?
-- Are buffer times and assignment policies essential at launch?
-- What counts as a scheduling conflict when a business has limited chairs, rooms or equipment?
-- Which lifecycle states and staff permissions are needed?
-- Which adjacent business should be the second independent reference application?
+The detailed [use-case specification](USE_CASES.md) supersedes the earlier discovery questions as the current behavioral proposal. Its working assumptions remain provisional until explicitly accepted by the founder.
+
+| Earlier question | Current proposed answer |
+| --- | --- |
+| One provider and one service? | One of each per appointment (WA-01). |
+| Guest and staff-created bookings? | Both are included (WA-05, WA-08). |
+| Customer information? | Name and one contact method, with appointment-scoped access (WA-05). |
+| Duration and pricing? | Fixed per service; preserve confirmed terms (WA-02). |
+| Buffers and provider allocation? | Explicit provider choice; extra buffers and auto-allocation deferred (WA-03, WA-10). |
+| Shared chairs, rooms or equipment? | Independent resource capacity deferred; provider overlap prevention is core (WA-01). |
+| Lifecycle and permissions? | Proposed appointment statuses and business-scoped staff permissions in UC-08 and UC-09. |
+| Initial business and providers? | Proposed setup and provider management in UC-10 and UC-11. |
+
+Remaining decisions: exact secure appointment access mechanism, contact verification, booking horizon and slot increments, policy configuration, implementation of persistence and concurrency, and choice of second reference application. See the use-case specification for the current list.
 
 ## Exit criteria
 

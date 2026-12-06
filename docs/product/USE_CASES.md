@@ -1,6 +1,6 @@
 # MVP Use Case Specification
 
-**Status:** Proposed for founder review. Assumption-driven; no external research is required to proceed.
+**Status:** Proposed baseline, maintained on `main`; explicit founder acceptance is recorded separately from merging a documentation PR. Assumption-driven; no external research is required to proceed.
 **Scope:** Generic individual appointment workflows for the barber shop reference application and comparable appointment-based businesses.
 **Related:** [Project specification](../../PROJECT_SPEC.md), [Domain discovery](DOMAIN_DISCOVERY.md), [Issue #3](https://github.com/imriShCodeArt/barber-shop/issues/3), [Issue #5](https://github.com/imriShCodeArt/barber-shop/issues/5).
 
@@ -13,7 +13,8 @@ This document defines observable behavior, not UI layouts, APIs, storage models,
 | Customer | Discover services and availability; create and manage their own appointments through authorized access. |
 | Service provider | Perform services; view and manage appointments within assigned permissions. |
 | Authorized staff | Manage bookings and operational configuration within granted permissions; may also be a provider. |
-| Business owner | Configure services, staff, schedules, and access; manage all appointments within their business. |
+| Business owner | Configure business details, services, staff, schedules, and access; manage all appointments within their business. |
+| Authorized application setup operator | Establish the initial business and owner through a trusted setup operation; this may be the owner when the application permits it. |
 
 Provider eligibility to perform a service and permission to administer appointments are distinct concepts. A sole proprietor can perform multiple actor roles.
 
@@ -28,19 +29,20 @@ These are proposed defaults, not validated market findings or permanent limitati
 | WA-03 | Customers select a provider explicitly. A sole eligible provider may be preselected by the application. Automatic allocation is deferred. |
 | WA-04 | Weekly working hours, breaks and date-specific unavailability determine the provider's working intervals. Times are interpreted in the business time zone. |
 | WA-05 | Guest booking is supported as a proposed default. Collect a customer name and one contact method; management access requires a secure, appointment-scoped authorization mechanism. Staff use authenticated, authorized access. No mandatory customer account or full CRM is assumed. |
-| WA-06 | Customer booking, cancellation and rescheduling are permitted for future appointments before their start, subject to availability. No deposits, configurable cutoffs, waiting lists, or override of capacity constraints in the first baseline. |
+| WA-06 | Customer booking targets future start times. Cancellation and rescheduling are permitted for confirmed appointments before their start, subject to the applicable rules. No deposits, configurable cutoffs, waiting lists, or override of capacity constraints in the first baseline. |
 | WA-07 | A confirmed booking occupies its scheduled provider interval. Cancelled bookings release it; completed and no-show bookings retain their historical record and do not create extra capacity within their originally scheduled interval. |
-| WA-08 | A walk-in or phone booking uses the same scheduling rules as an online booking. Same-day appointments, including a walk-in starting now, are supported when eligible and available. |
+| WA-08 | A walk-in or phone booking uses the same scheduling rules as an online booking. For an authorized immediate walk-in, the actual start is assigned from the trusted clock at commitment; no caller-supplied past start or retrospective entry is permitted. |
 | WA-09 | Configuration changes apply to future booking requests; they do not silently alter, invalidate, cancel or reprice existing appointments. Changes that would make a future confirmed booking incompatible with service eligibility or working hours require resolution first. |
 | WA-10 | Booking interval boundaries are half-open: an appointment ending at a time does not conflict with another starting at that time. Additional buffer times and configurable slot increments remain optional future decisions; do not assume a specific increment. |
+| WA-11 | Business identity, time zone, currency and initial owner access are established before scheduling. The trusted setup mechanism and rules for subsequent time-zone/currency changes remain open; existing booked terms must not be silently reinterpreted. |
 
 ## Common behavioral rules
 
-- Every write verifies actor authorization and the correct business context. Public availability reveals times and relevant service/provider information, not other customers' details.
+- Every write verifies actor authorization and the correct business context; initial business creation uses a trusted setup operation rather than existing business membership. Public availability reveals times and relevant service/provider information, not other customers' details.
 - A valid booking must use an active service and an active eligible provider, have a positive duration, fit entirely inside available working intervals, and not overlap another capacity-blocking appointment for that provider.
-- Availability is advisory until confirmation. Concurrent operations must preserve the no-overlap invariant; a repeated submission must not create multiple bookings for the same request.
+- Availability is advisory until confirmation. Concurrent booking, rescheduling, cancellation and configuration operations must preserve capacity, eligibility, authorization and lifecycle invariants; a repeated submission must not create multiple bookings for the same request. A failed operation does not undo a separate authorized operation that has already committed.
 - Scheduling uses unambiguous instants and the business time zone. Nonexistent local times are not offered; ambiguous local times must be distinguished or rejected rather than silently interpreted.
-- A failed or unauthorized operation leaves previously confirmed data unchanged. Return an actionable outcome without exposing another customer's data.
+- A failed or unauthorized operation makes no changes of its own. Return an actionable outcome without exposing another customer's data.
 - Preserve historical appointment details, including booked service, provider, times, duration, price and status. Do not hard-delete referenced records in a way that destroys history.
 - Proposed appointment statuses: Confirmed, Cancelled, Completed, No-show. Confirmed may be rescheduled while retaining its status; cancellation is allowed before start; authorized staff may mark completion or no-show at or after the start as appropriate. Terminal statuses cannot be changed by ordinary booking operations. Administrative corrections are outside this baseline.
 
@@ -57,6 +59,9 @@ These are proposed defaults, not validated market findings or permanent limitati
 | UC-07 | Record a walk-in or phone booking | Authorized staff |
 | UC-08 | Review daily appointments and record outcomes | Authorized staff |
 | UC-09 | Control staff access | Owner |
+| UC-10 | Initialize business configuration | Authorized setup operator / owner |
+| UC-11 | Manage service providers | Owner / authorized staff |
+| UC-12 | Retrieve appointment details | Customer / authorized staff |
 
 ## UC-01 — Configure services and eligible providers
 
@@ -135,7 +140,7 @@ These are proposed defaults, not validated market findings or permanent limitati
 1. Receive the booking request, including customer identification and contact method.
 2. Validate the actor, business, service, provider, time and customer data.
 3. Present or confirm the applicable service duration and price.
-4. Recheck availability and booking rules at commitment, including concurrent requests and any changed terms.
+4. Recheck availability and booking rules at commitment, including concurrent requests and any changed terms. For a new booking with a selected time, the start must still be in the future; only the immediate walk-in path in UC-07 may assign the current start at commitment.
 5. Create exactly one confirmed appointment and return its details and authorized management access.
 
 **Alternatives:** If the slot is unavailable, reject and allow another selection. If terms changed since selection, require confirmation of current terms before booking. Invalid or incomplete data produces a validation error. A retried successful submission returns the existing result rather than creating another appointment.
@@ -164,11 +169,11 @@ These are proposed defaults, not validated market findings or permanent limitati
 
 **Alternatives:** Reject a conflicting or invalid replacement and keep the original reservation unchanged. A request to keep the existing time is a no-op. Terminal or started appointments cannot be rescheduled through this use case. Changing service or provider is deferred; a separate booking and cancellation may be used, with no guarantee of atomic replacement.
 
-**Postcondition:** Exactly one confirmed reservation remains for the appointment, at either the new or original time.
+**Postcondition:** A successful reschedule replaces the existing reservation atomically while keeping the appointment Confirmed. A failed reschedule makes no change of its own; if a concurrent authorized cancellation or other state transition has committed, that resulting state is retained. No operation may resurrect a terminal appointment.
 
 **Acceptance criteria:**
 - UC-05.AC1: A valid reschedule reserves the new interval and releases the old interval.
-- UC-05.AC2: Failed or competing reschedules preserve the original reservation unless another authorized operation has already changed it.
+- UC-05.AC2: A failed or competing reschedule makes no change of its own. If a concurrent cancellation wins, the appointment remains Cancelled and its capacity is released; if a reschedule wins first, subsequent cancellation must operate on the current state and authorization rules.
 - UC-05.AC3: Overlapping the appointment's own original interval is permitted if all other constraints hold.
 - UC-05.AC4: Unauthorized or terminal-state requests make no change.
 
@@ -176,11 +181,11 @@ These are proposed defaults, not validated market findings or permanent limitati
 
 **Goal:** Cancel a confirmed future appointment and release its reservation.
 
-**Preconditions:** Authorized actor; appointment is confirmed and has not started.
+**Preconditions:** Authorized actor; appointment is Confirmed and has not started, or is already Cancelled for an idempotent repeat.
 
 **Main flow:**
 1. Identify the appointment and request cancellation.
-2. Verify access and applicable cancellation rules.
+2. Verify access. If already Cancelled, return its existing status without mutation. Otherwise verify that it is still Confirmed and has not started, and check applicable cancellation rules.
 3. Change the appointment status to Cancelled and release its future capacity atomically.
 4. Return the resulting status.
 
@@ -202,7 +207,7 @@ These are proposed defaults, not validated market findings or permanent limitati
 
 **Main flow:**
 1. Enter the required customer information and select a service/provider.
-2. Select an available future time or a same-day walk-in start at the current time.
+2. Select an available future time or request an immediate walk-in. For an immediate walk-in the trusted clock supplies the start at commitment; evaluate the full duration from that instant.
 3. Confirm the applicable duration and price.
 4. Use the same validation and conflict-prevention behavior as UC-04.
 5. Record the confirmed appointment and its booking channel (online, phone, walk-in or other manual).
@@ -216,6 +221,7 @@ These are proposed defaults, not validated market findings or permanent limitati
 - UC-07.AC2: A manual booking conflicts with online reservations exactly as an online booking would.
 - UC-07.AC3: Staff lacking permission cannot create a manual booking.
 - UC-07.AC4: Booking channel is retained without changing scheduling semantics.
+- UC-07.AC5: An authorized immediate walk-in can start at the trusted current time if its full interval is available; a supplied past time is rejected.
 
 ## UC-08 — Review daily appointments and record outcomes
 
@@ -263,6 +269,72 @@ These are proposed defaults, not validated market findings or permanent limitati
 - UC-09.AC3: A staff member cannot access another business's protected data or grant themselves additional permissions.
 - UC-09.AC4: Access management cannot leave the business without owner-level administration.
 
+## UC-10 — Initialize business configuration
+
+**Goal:** Establish the minimum business context needed before configuration or scheduling.
+
+**Preconditions:** A trusted setup operation is available to an authorized setup operator; an initial owner identity can be established through the authentication integration.
+
+**Main flow:**
+1. Supply the business name or identity, valid business time zone and supported currency.
+2. Establish the initial authenticated owner identity and business-scoped administrative access.
+3. Validate and initialize the business and its owner access as one logically consistent operation.
+4. Enable service and provider configuration for the initialized business.
+
+**Alternatives:** Reject invalid time zones, currency values, unauthorized setup and inconsistent initialization. A failed setup must not leave a usable business without owner access. No unauthenticated caller may claim an existing business. Changes to time zone or currency after appointments exist require an explicit future policy; do not silently reinterpret historical bookings.
+
+**Postcondition:** The initialized business has a valid scheduling context and owner access; no appointments are created.
+
+**Acceptance criteria:**
+- UC-10.AC1: Valid setup establishes a business with identity, time zone, currency and initial owner access.
+- UC-10.AC2: Invalid or unauthorized initialization makes no usable partial business or unauthorized owner assignment.
+- UC-10.AC3: Setup cannot overwrite or claim an existing business without authorization.
+- UC-10.AC4: Scheduling and administrative operations use the initialized business context; existing appointment terms are not silently reinterpreted.
+
+## UC-11 — Manage service providers
+
+**Goal:** Maintain the provider records needed for service eligibility and scheduling.
+
+**Preconditions:** Initialized business and actor with provider-management permission.
+
+**Main flow:**
+1. Create a provider with a display identity and active/inactive state, or select an existing provider to edit.
+2. Validate and save the provider in the correct business context.
+3. Configure service eligibility and working hours through UC-01 and UC-02.
+4. Activate or deactivate the provider as needed. Only active, eligible providers with available working intervals are bookable.
+
+**Alternatives:** Reject invalid or unauthorized changes. Before deactivation that would invalidate future confirmed bookings, require their resolution. Preserve referenced provider records and historical appointment details; deactivation does not automatically revoke staff login access. Staff access remains separately managed in UC-09.
+
+**Postcondition:** Provider records and availability for new bookings reflect authorized configuration without losing appointment history.
+
+**Acceptance criteria:**
+- UC-11.AC1: Authorized staff can create and edit a provider in their business.
+- UC-11.AC2: An inactive provider cannot be selected for a new booking; activation alone does not establish eligibility or working hours.
+- UC-11.AC3: Deactivation conflicting with a future confirmed appointment is rejected until resolved.
+- UC-11.AC4: Provider changes preserve historical appointment data and do not silently grant or revoke staff access.
+
+## UC-12 — Retrieve appointment details
+
+**Goal:** Allow a customer or authorized staff member to retrieve the details of an existing appointment.
+
+**Preconditions:** A valid appointment exists; the requester has appointment-scoped customer access or appropriate business-scoped staff permission.
+
+**Main flow:**
+1. Present or establish authorized access to the appointment through the application's secure access mechanism.
+2. Verify the appointment scope, current authorization and correct business context.
+3. Return the booked service, provider, scheduled times, recorded price and status, plus available management actions.
+4. Permit rescheduling or cancellation only through UC-05 and UC-06 if their rules are satisfied.
+
+**Alternatives:** Reject missing, invalid, expired or unauthorized access without disclosing private appointment details or whether an inaccessible appointment exists. Terminal appointments may be viewed with valid access but cannot be changed through ordinary booking operations. Credential delivery, recovery and contact verification mechanisms remain open; no notification integration is required.
+
+**Postcondition:** The authorized actor can view the permitted appointment details without modifying the reservation.
+
+**Acceptance criteria:**
+- UC-12.AC1: An authorized customer can retrieve their appointment details and current status.
+- UC-12.AC2: Invalid or unauthorized access reveals no private details or existence of an inaccessible appointment.
+- UC-12.AC3: Retrieved management actions reflect current appointment status and applicable authorization; mutations recheck the rules.
+- UC-12.AC4: Retrieval makes no change to appointment state or reserved capacity.
+
 ## Cross-use-case synthetic scenarios
 
 | Scenario | Expected result |
@@ -274,12 +346,15 @@ These are proposed defaults, not validated market findings or permanent limitati
 | A customer attempts to move an appointment to an occupied interval. | Reject; retain the original booking. |
 | An owner tries to add time off over a future confirmed booking. | Reject schedule change until the booking is resolved. |
 | An unauthorized visitor attempts to view or cancel another customer's appointment. | Deny without exposing private appointment details. |
+| A cancellation commits while a reschedule is in progress. | No resurrection; preserve the committed terminal state and release capacity. |
+| An authorized staff member requests an immediate walk-in. | Assign start from the trusted clock at commitment; reject if the interval cannot fit. |
+| A setup request has invalid owner information. | Reject without leaving a usable ownerless business. |
 
 ## Deferred capabilities and decisions
 
 Multi-service or multi-provider appointments, processing intervals, independent resource capacity, group sessions, recurrence, auto-allocation, additional buffers, custom cancellation windows, waiting lists, full CRM, payment and notification integrations, advanced analytics, and retrospective corrections are outside this proposed initial baseline. They remain possible extensions, not prohibited future functionality.
 
-Exact access-management mechanism, slot increments, booking horizon, customer contact verification, policy configuration, and persistence/concurrency implementation remain open. The second reference application's industry and specific differences will be decided separately.
+Exact access-management mechanism (including initial setup, customer credential delivery and recovery), slot increments, booking horizon, customer contact verification, policy configuration, rules for changes to business time zone/currency, and persistence/concurrency implementation remain open. The second reference application's industry and specific differences will be decided separately.
 
 ## Next deliverable
 
