@@ -1,23 +1,60 @@
 # Appointment-Based Web Application Framework
 
-An open-source framework for building customizable web applications for appointment-based businesses, starting with barber shops.
+Build distinctive web applications for appointment-based businesses without rebuilding the same business logic for every project.
 
-**Status:** MVP definition. No production-ready release or installation instructions are available yet.
+**Status:** Early development · MVP definition  
+**License:** [Apache 2.0](LICENSE)
 
-## Purpose
+## Vision
 
-Reuse business logic and functional modules while retaining control over application design, branding, and supported business rules. The framework is intended for developers, development agencies, and AI-assisted development workflows.
+Provide a reusable, modular foundation for applications serving barber shops, beauty salons, and similar service businesses. Developers should be able to focus on the business's unique needs, branding, and user experience rather than repeatedly implementing common operational workflows.
 
-Planned capabilities include services and pricing, staff availability, appointment scheduling, conflict prevention, customer management, and access control. The open core will remain independently usable without a commercial platform.
+The framework is designed for web developers, development agencies, and AI development agents.
 
-## Getting started
+## Planned capabilities
 
-Read the [project specification](PROJECT_SPEC.md) and [roadmap](ROADMAP.md). Development, installation, and integration instructions will be added when the implementation and toolchain are established.
+| Core MVP | Broader scope and future extensions |
+| --- | --- |
+| Services, pricing, and durations | Customer management |
+| Staff schedules and availability | Payment integrations |
+| Booking, rescheduling, cancellation, and conflict prevention | Notifications |
+| Authentication integration and access control | Business analytics |
+
+## Design philosophy
+
+- **Reuse functionality, not designs:** keep business logic independent of presentation.
+- **Modularity and extensibility:** select relevant modules, configure business rules, and integrate external services through documented interfaces.
+- **Developer experience:** prioritize clear APIs, examples, documentation, and automated tests.
+- **Reliability:** protect scheduling consistency, authorization, and data integrity.
+
+```mermaid
+flowchart TD
+    A[Barber shop app] --> D[Shared open-source framework]
+    B[Beauty salon app] --> D
+    C[Other service business app] --> D
+    D --> E[Services · Staff · Availability]
+    D --> F[Booking · Access control]
+```
+
+Each application owns its branding, layouts, user experience, and business-specific configuration. The diagram illustrates the product concept, not a finalized technical architecture.
+
+## Open Core
+
+This repository is the independently usable, Apache-licensed foundation of a broader App Factory initiative. It is a developer-oriented framework, not a finished booking SaaS or no-code builder. Future commercial automation and managed services will not be required to build or deploy applications using the core.
+
+## Project status and roadmap
+
+The first milestone is a working barber shop reference application, followed by a second independently branded application using the same core without modifying it.
+
+The technology stack and architecture are not finalized. Installation instructions and production-ready releases are not available yet.
+
+- [Project specification](PROJECT_SPEC.md) — scope, principles, and success criteria.
+- [Roadmap](ROADMAP.md) — planned development milestones.
 
 ## Contributing
 
-Feedback, use cases, documentation improvements, and design proposals are welcome. See the [contribution guidelines](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), and [security policy](SECURITY.md).
+Use cases, domain knowledge, design proposals, documentation, and implementation contributions are welcome. See the [contribution guidelines](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), and [security policy](SECURITY.md).
 
 ## License
 
-[Apache License 2.0](LICENSE).
+Licensed under the [Apache License 2.0](LICENSE).
