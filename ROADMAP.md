@@ -11,7 +11,7 @@ Milestones, not release-date commitments.
 
 ## Core MVP
 
-- [ ] Implement business, service, provider, schedule and access configuration.
+- [ ] Implement business, service, worker, schedule and access configuration.
 - [ ] Implement availability, bookings, rescheduling, cancellation, manual booking, outcomes and secure appointment retrieval.
 - [ ] Test scheduling, concurrency, lifecycle and authorization rules.
 
