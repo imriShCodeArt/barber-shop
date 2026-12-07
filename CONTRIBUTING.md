@@ -4,8 +4,8 @@ Thank you for contributing to the open-source appointment application framework.
 
 ## Before starting
 
-- Read the [project specification](PROJECT_SPEC.md), [roadmap](ROADMAP.md), [governance](GOVERNANCE.md), and [code of conduct](CODE_OF_CONDUCT.md).
-- Consult the [documentation index](docs/README.md) for product and architecture proposals.
+- Read the [product specification](PRODUCT_SPEC.md), [roadmap](ROADMAP.md), [governance](GOVERNANCE.md), and [code of conduct](CODE_OF_CONDUCT.md).
+- Consult [DOMAIN_MODEL.md](DOMAIN_MODEL.md) and [ARCHITECTURE.md](ARCHITECTURE.md) for current proposals.
 - Search existing issues and pull requests to avoid duplication.
 - Discuss significant features, architectural changes, and changes to public interfaces in an issue before implementing them.
 - Documentation fixes and small improvements may be submitted directly as pull requests.
@@ -21,7 +21,7 @@ Thank you for contributing to the open-source appointment application framework.
 
 ## Branches
 
-- `main`: authoritative project specification and approved implementation; protected against direct contributions.
+- `main`: authoritative documentation and approved implementation; protected against direct contributions.
 - `draft`: retained experimental prototype for evaluation, not a target for routine contributions or an approved architecture. Do not delete or merge it wholesale without an explicit founder decision.
 - Temporary branches: focused contributions, normally removed after successful merging.
 
