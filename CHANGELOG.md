@@ -18,6 +18,8 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 
 ### Changed
 
+- Consolidated product and technical documentation into PRODUCT_SPEC.md, DOMAIN_MODEL.md and ARCHITECTURE.md; retained prior detailed specifications in Git history.
+
 - Clarified the experimental `draft` branch and the protected, founder-led contribution workflow.
 - Linked GitHub Issues, Discussions, and the documentation index from the README.
 - Updated the security policy with the enabled private vulnerability reporting channel.

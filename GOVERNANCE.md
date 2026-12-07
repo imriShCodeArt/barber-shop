@@ -11,9 +11,9 @@ Anyone may propose improvements through GitHub Discussions, Issues, and Pull Req
 - Discussions are used to explore ideas and trade-offs.
 - Issues track actionable work and agreed requirements.
 - Pull requests propose concrete changes for review.
-- Significant architectural decisions should be recorded as Architecture Decision Records (ADRs), including their rationale and alternatives.
+- Record significant architectural decisions in [ARCHITECTURE.md](ARCHITECTURE.md), including rationale and alternatives; use separate ADRs only when warranted.
 
-Community feedback informs decisions but does not constitute a binding vote. The founder resolves disagreements and makes final decisions. Merging a PR that is explicitly marked as a proposal does not by itself accept the proposed business or architectural decisions. Record explicit acceptance or rejection and a decision reference; follow the [documentation hierarchy](docs/README.md) when reconciling product and technical specifications.
+Community feedback informs decisions but does not constitute a binding vote. The founder resolves disagreements and makes final decisions. Merging a PR that is explicitly marked as a proposal does not by itself accept the proposed business or architectural decisions. Record explicit acceptance or rejection and a decision reference; keep domain and architecture documents consistent with [PRODUCT_SPEC.md](PRODUCT_SPEC.md).
 
 ## Maintainers and merge authority
 
