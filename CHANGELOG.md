@@ -13,7 +13,7 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 - AI agent contribution guidelines (`AGENTS.md`).
 - Initial product and architecture documentation structure and ADR template.
 - Detailed assumption-driven MVP use cases, including workflow exceptions and acceptance criteria.
-- Business initialization, provider management and secure appointment retrieval use cases.
+- Business initialization, worker management and secure appointment retrieval use cases.
 - Documentation source-of-truth hierarchy and proposal acceptance rules.
 - Concise conceptual domain model covering sequential services, scheduling, access and appointment lifecycle.
 
