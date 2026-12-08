@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Domain boundaries, the conceptual module map, customization/extension points and independent repeating deployment are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6), [issue #8](https://github.com/imriShCodeArt/barber-shop/issues/8), [issue #23](https://github.com/imriShCodeArt/barber-shop/issues/23)). Persistence, concurrency and authentication are proposed for [issue #22](https://github.com/imriShCodeArt/barber-shop/issues/22). Stack and package layout remain undecided.
+**Status:** Domain boundaries, the conceptual module map, customization/extension points, independent repeating deployment, and persistence/concurrency/authentication are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6), [issue #8](https://github.com/imriShCodeArt/barber-shop/issues/8), [issue #23](https://github.com/imriShCodeArt/barber-shop/issues/23), [issue #22](https://github.com/imriShCodeArt/barber-shop/issues/22)). Stack and package layout remain undecided ([issue #4](https://github.com/imriShCodeArt/barber-shop/issues/4)).
 
 ## Constraints
 
@@ -17,7 +17,7 @@
 | Module responsibilities, dependencies and public contracts | [#6](https://github.com/imriShCodeArt/barber-shop/issues/6), accepted below | Accepted |
 | Customization and extension points | [#8](https://github.com/imriShCodeArt/barber-shop/issues/8), accepted below | Accepted |
 | Stack, repository structure, build/test workflow | [#4](https://github.com/imriShCodeArt/barber-shop/issues/4) | Open |
-| Persistence, concurrency and authentication integration | [#22](https://github.com/imriShCodeArt/barber-shop/issues/22), proposed below | Proposed |
+| Persistence, concurrency and authentication integration | [#22](https://github.com/imriShCodeArt/barber-shop/issues/22), accepted below | Accepted |
 | Independent deployment vs multi-tenancy | [#23](https://github.com/imriShCodeArt/barber-shop/issues/23), accepted below | Accepted |
 
 A bounded context does not decide a package, database, or HTTP API, and it does not have to become one module. Define development commands and quantitative reliability/performance targets when those decisions are made.
@@ -255,7 +255,7 @@ Accepted: repeating independent deployments are the supported MVP model; Busines
 
 ## Persistence, concurrency and authentication
 
-Proposal for [#22](https://github.com/imriShCodeArt/barber-shop/issues/22). This chooses integration semantics for the #8 ports. It does not choose a programming language, repository layout or HTTP API ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4)).
+Accepted in [#22](https://github.com/imriShCodeArt/barber-shop/issues/22). This chooses integration semantics for the #8 ports. It does not choose a programming language, repository layout or HTTP API ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4)).
 
 ### Persistence
 
@@ -263,7 +263,7 @@ Proposal for [#22](https://github.com/imriShCodeArt/barber-shop/issues/22). This
 
 | Alternative | Consequence |
 | --- | --- |
-| One SQL database per deployment (recommended) | One transaction can commit Booking, Customers and Access together. Business isolation is a constraint plus query scoping. Fits repeating deployments. |
+| One SQL database per deployment (chosen) | One transaction can commit Booking, Customers and Access together. Business isolation is a constraint plus query scoping. Fits repeating deployments. |
 | Separate store per module | Cross-module booking/guest-grant commits need distributed transactions the MVP should not require. |
 | Document or event store only | Overlap exclusion, unique links and “failure changes nothing” are harder to enforce in the store. |
 | Shared multi-tenant cloud database | Conflicts with accepted independent deployment. Not the open-core default. |
@@ -304,7 +304,7 @@ Account recovery must not grant staff permissions. There is no global identity s
 
 ### Review points
 
-Confirm that: one transactional store per deployment is the default; overlap, revision and idempotency are enforced in the unit of work; identity stays local and optional to replace; guest grants stay hashed, expiring and independently revocable; no commercial identity or hosted database is required.
+Accepted: one transactional store per deployment is the default; overlap, revision and idempotency are enforced in the unit of work; identity stays local and optional to replace; guest grants stay hashed, expiring and independently revocable; no commercial identity or hosted database is required.
 
 ## Decision log
 
@@ -325,7 +325,7 @@ For significant decisions, record the date, status (proposed/accepted/rejected/s
 - **Context:** Define what apps can customize without changing the core, using the accepted module contracts ([#8](https://github.com/imriShCodeArt/barber-shop/issues/8)).
 - **Alternatives:** Allow adapters to override scheduling or access rules; require a commercial identity or UI kit; treat configuration as replaceable code rather than module-contract data.
 - **Choice:** Core invariants stay fixed; configuration uses the #6 contracts; apps supply clock, identity, entitlement, guest-delivery and persistence adapters plus branding/UI. Optional UI and the App Factory are not required.
-- **Consequences:** Two independently branded apps can share the core without source changes. Adapter vendors, package layout and persistence technology remain [#22](https://github.com/imriShCodeArt/barber-shop/issues/22) and [#4](https://github.com/imriShCodeArt/barber-shop/issues/4).
+- **Consequences:** Two independently branded apps can share the core without source changes. Adapter vendors, package layout and the SQL engine remain [#4](https://github.com/imriShCodeArt/barber-shop/issues/4).
 - **Decision:** [Founder comment on #8](https://github.com/imriShCodeArt/barber-shop/issues/8#issuecomment-7517202281).
 
 ### 2026-12-08 — Independent repeating deployment
@@ -336,3 +336,12 @@ For significant decisions, record the date, status (proposed/accepted/rejected/s
 - **Choice:** Independent repeating deployments; Business is the isolation boundary; one operator instance may hold several isolated businesses; hosted multi-tenancy stays with the optional App Factory.
 - **Consequences:** Persistence assumes a single-operator store. No tenant router or commercial host is required. Identity realm is per deployment.
 - **Decision:** [Founder comment on #23](https://github.com/imriShCodeArt/barber-shop/issues/23#issuecomment-7517413483).
+
+### 2026-12-08 — Persistence, concurrency and authentication
+
+- **Status:** Accepted
+- **Context:** Choose persistence, concurrency and authentication integration that can enforce MVP consistency and authorization ([#22](https://github.com/imriShCodeArt/barber-shop/issues/22)).
+- **Alternatives:** A store per module; document or event store only; shared multi-tenant cloud database; required commercial identity provider.
+- **Choice:** One transactional SQL store per independent deployment; one unit of work per commit with overlap, revision and idempotency checks; local identity; hashed, expiring, independently revocable guest grants. No commercial identity provider is required.
+- **Consequences:** The SQL engine, migrations and repository layout remain [#4](https://github.com/imriShCodeArt/barber-shop/issues/4). Apps may replace the identity adapter; the core must run with the local adapter alone.
+- **Decision:** [Founder comment on #22](https://github.com/imriShCodeArt/barber-shop/issues/22#issuecomment-7517549414).
