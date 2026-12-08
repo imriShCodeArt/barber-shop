@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Domain boundaries, the conceptual module map, customization/extension points, independent repeating deployment, and persistence/concurrency/authentication are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6), [issue #8](https://github.com/imriShCodeArt/barber-shop/issues/8), [issue #23](https://github.com/imriShCodeArt/barber-shop/issues/23), [issue #22](https://github.com/imriShCodeArt/barber-shop/issues/22)). Stack and package layout remain undecided ([issue #4](https://github.com/imriShCodeArt/barber-shop/issues/4)).
+**Status:** Domain boundaries, the conceptual module map, customization/extension points, independent repeating deployment, and persistence/concurrency/authentication are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6), [issue #8](https://github.com/imriShCodeArt/barber-shop/issues/8), [issue #23](https://github.com/imriShCodeArt/barber-shop/issues/23), [issue #22](https://github.com/imriShCodeArt/barber-shop/issues/22)). Stack, repository layout and build/test workflow are proposed for [issue #4](https://github.com/imriShCodeArt/barber-shop/issues/4).
 
 ## Constraints
 
@@ -16,11 +16,11 @@
 | Domain boundaries and bounded contexts | [#52](https://github.com/imriShCodeArt/barber-shop/issues/52), accepted in [DOMAIN_MODEL.md](DOMAIN_MODEL.md) | Accepted |
 | Module responsibilities, dependencies and public contracts | [#6](https://github.com/imriShCodeArt/barber-shop/issues/6), accepted below | Accepted |
 | Customization and extension points | [#8](https://github.com/imriShCodeArt/barber-shop/issues/8), accepted below | Accepted |
-| Stack, repository structure, build/test workflow | [#4](https://github.com/imriShCodeArt/barber-shop/issues/4) | Open |
+| Stack, repository structure, build/test workflow | [#4](https://github.com/imriShCodeArt/barber-shop/issues/4), proposed below | Proposed |
 | Persistence, concurrency and authentication integration | [#22](https://github.com/imriShCodeArt/barber-shop/issues/22), accepted below | Accepted |
 | Independent deployment vs multi-tenancy | [#23](https://github.com/imriShCodeArt/barber-shop/issues/23), accepted below | Accepted |
 
-A bounded context does not decide a package, database, or HTTP API, and it does not have to become one module. Define development commands and quantitative reliability/performance targets when those decisions are made.
+A bounded context does not decide a package, database, or HTTP API, and it does not have to become one module. Development commands and quantitative reliability/performance targets are defined when the stack proposal below is accepted and implemented.
 
 ## Module map
 
@@ -247,7 +247,7 @@ The open-source core must run without commercial hosting.
 
 ### Open questions
 
-- Whether packaging ships one deployable per app ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4)).
+- Whether packaging ships one deployable per app — addressed in the stack proposal ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4)).
 
 ### Review points
 
@@ -268,7 +268,7 @@ Accepted in [#22](https://github.com/imriShCodeArt/barber-shop/issues/22). This 
 | Document or event store only | Overlap exclusion, unique links and “failure changes nothing” are harder to enforce in the store. |
 | Shared multi-tenant cloud database | Conflicts with accepted independent deployment. Not the open-core default. |
 
-The exact SQL engine is chosen with the stack in [#4](https://github.com/imriShCodeArt/barber-shop/issues/4). The engine must support atomic transactions, uniqueness, and a way to reject overlapping worker intervals (exclusion, equivalent unique range, or serializable check plus a uniqueness constraint).
+The SQL engine is proposed with the stack in [#4](https://github.com/imriShCodeArt/barber-shop/issues/4). The engine must support atomic transactions, uniqueness, and a way to reject overlapping worker intervals (exclusion, equivalent unique range, or serializable check plus a uniqueness constraint).
 
 ### Concurrency
 
@@ -299,12 +299,66 @@ Account recovery must not grant staff permissions. There is no global identity s
 
 ### Open questions
 
-- SQL engine and migration tooling ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4)).
 - Concrete credential and session encodings, expiry durations and recovery-message copy (adapter configuration, not product rules).
 
 ### Review points
 
 Accepted: one transactional store per deployment is the default; overlap, revision and idempotency are enforced in the unit of work; identity stays local and optional to replace; guest grants stay hashed, expiring and independently revocable; no commercial identity or hosted database is required.
+
+## Stack, repository layout and build/test workflow
+
+Proposal for [#4](https://github.com/imriShCodeArt/barber-shop/issues/4). Nothing in this section is committed until founder acceptance. This change does not add a toolchain, packages or CI.
+
+### Repository shape
+
+| Option | Trade-off |
+| --- | --- |
+| Monorepo: core packages and reference apps in this repository (recommended) | One `main`, shared CI, contracts stay aligned with the barber shop app. A second app can be added as another `apps/` tree without forking core. Early MVP APIs change often; one PR can update core and the first app together. |
+| Separate repositories for core and each app | Cleaner independent versioning. Costly while contracts are still forming: apps lag, CI duplicates, and “same core without source changes” is harder to prove. Better after a stable release. |
+
+**Recommendation:** keep a **monorepo**. Each branded app is still an independent deployment ([#23](https://github.com/imriShCodeArt/barber-shop/issues/23)): the repo ships more than one deployable; it does not ship one shared SaaS host.
+
+Proposed trees:
+
+- `packages/core` — seven modules as internal areas, public contracts, application-boundary composition and unit of work. Apps must not import module internals. Core must not depend on apps.
+- `packages/adapters` — default SQL persistence, local identity, clock and guest-grant hashing. Adapters depend on `core`. Apps may replace them through the #8 ports.
+- `apps/barber-shop` — first reference app: branding, UI and wiring. Depends on public `core` and chosen adapters only.
+- A later `apps/<second>` — second branded app, same rule: no core source edits.
+- Root docs stay where they are (`PRODUCT_SPEC.md`, `ARCHITECTURE.md`, …).
+
+Seven bounded contexts do not become seven packages. Optional UI, if added later, is a separate omit-able package; it is not required to use `core`.
+
+### Stack
+
+| Choice | Alternative | Why this default |
+| --- | --- | --- |
+| TypeScript on Node.js (current LTS) for core, adapters and apps | JVM, .NET, Go, Python | One language for library and web apps; fits agencies and AI-agent contributors; in-process use of core (the core is not an HTTP server). |
+| PostgreSQL as the SQL engine | SQLite, MySQL, other SQL | Exclusion/range constraints can enforce same-worker `[start, end)` overlap in the store, matching [#22](https://github.com/imriShCodeArt/barber-shop/issues/22). One database per independent deployment. |
+| Versioned SQL migrations as the schema source of truth | ORM-generated schema | Overlap exclusion, uniqueness and append-only revisions stay explicit. An ORM is optional for queries, not the owner of the schema. |
+| Workspace tool (pnpm or npm workspaces) | Polyrepo publishes only | Enforces app → core → nothing-from-apps. Exact tool is an open question below. |
+
+Apps own HTTP, routing and UI. The open core is called in-process. No mandatory cloud host, identity vendor or App Factory.
+
+### Build and test
+
+When this proposal is accepted, Phase 3 documents and implements commands. Intended checks:
+
+- Install, typecheck, unit tests for `core`, adapter integration tests against PostgreSQL using synthetic fixtures, and a later app end-to-end path.
+- CI on pull requests to `main`. No secrets or personal data in fixtures.
+- Core tests must pass without `apps/` UI.
+
+Commands do not exist yet and must not be assumed ([CONTRIBUTING.md](CONTRIBUTING.md)).
+
+### Open questions
+
+- Published package scope/name at first release.
+- Exact Node.js LTS and PostgreSQL major versions.
+- pnpm vs npm workspaces.
+- Whether the barber shop app’s HTTP/UI library is chosen with Phase 3 or left entirely to that app.
+
+### Review points
+
+Confirm that: this repository stays a monorepo; packages follow #6 dependency direction; one core package plus adapters, not one package per context; TypeScript/Node and PostgreSQL are the proposed defaults; the core remains a library, not a required HTTP service; no toolchain is installed by accepting the text alone.
 
 ## Decision log
 
