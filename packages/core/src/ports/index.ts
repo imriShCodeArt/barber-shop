@@ -4,11 +4,16 @@ export type { EntitlementVerification } from "./entitlement.js";
 export type { GuestCredentialDelivery } from "./guest-delivery.js";
 export type { UnitOfWork } from "./unit-of-work.js";
 export type {
+  AppointmentRecord,
   BusinessClosureRecord,
   BusinessRecord,
   ConfirmedOccupancy,
+  CustomerRecord,
+  IdempotencyRecord,
   FutureConfirmedItem,
   OperationalStore,
+  RevisionRecord,
+  RevisionServiceRecord,
   ScheduleExceptionRecord,
   ScheduleInterval,
   ServiceCategoryRecord,

@@ -1,5 +1,6 @@
 import {
   ValidationError,
+  type AppointmentRecord,
   type OccupiedInterval,
   type OperationalStore,
   type StaffAccessRecord,
@@ -68,6 +69,41 @@ async function listExceptionRows(
     [workerId, localDate ?? null],
   );
   return result.rows;
+}
+
+async function readAppointment(
+  queryable: { query: Pool["query"] },
+  id: string,
+  lock: boolean,
+): Promise<AppointmentRecord | undefined> {
+  const result = await queryable.query<
+    QueryResultRow & {
+      id: string;
+      business_id: string;
+      customer_id: string;
+      channel: AppointmentRecord["channel"];
+      status: AppointmentRecord["status"];
+      created_at: Date | string;
+      current_revision_id: string | null;
+    }
+  >(
+    `SELECT id, business_id, customer_id, channel, status, created_at, current_revision_id
+     FROM appointments WHERE id = $1${lock ? " FOR UPDATE" : ""}`,
+    [id],
+  );
+  const row = result.rows[0];
+  if (!row) {
+    return undefined;
+  }
+  return {
+    id: row.id,
+    businessId: row.business_id,
+    customerId: row.customer_id,
+    channel: row.channel,
+    status: row.status,
+    createdAt: asDate(row.created_at),
+    currentRevisionId: row.current_revision_id ?? undefined,
+  };
 }
 
 function groupExceptions(rows: ExceptionRow[]): {
@@ -486,12 +522,50 @@ export function createPostgresStore(pool: Pool): OperationalStore {
       );
     },
     async insertCustomer(row) {
-      await db().query(`INSERT INTO customers (id, business_id, name, contact) VALUES ($1, $2, $3, $4)`, [
-        row.id,
-        row.businessId,
-        row.name,
-        row.contact,
-      ]);
+      await db().query(
+        `INSERT INTO customers (id, business_id, name, contact, user_identity_id) VALUES ($1, $2, $3, $4, $5)`,
+        [row.id, row.businessId, row.name, row.contact, row.userIdentityId ?? null],
+      );
+    },
+    async getCustomer(id) {
+      const result = await db().query<{
+        id: string;
+        business_id: string;
+        name: string;
+        contact: string;
+        user_identity_id: string | null;
+      }>("SELECT id, business_id, name, contact, user_identity_id FROM customers WHERE id = $1", [id]);
+      const row = result.rows[0];
+      if (!row) {
+        return undefined;
+      }
+      return {
+        id: row.id,
+        businessId: row.business_id,
+        name: row.name,
+        contact: row.contact,
+        userIdentityId: row.user_identity_id ?? undefined,
+      };
+    },
+    async listLinkedCustomers(businessId, userIdentityId) {
+      const result = await db().query<{
+        id: string;
+        business_id: string;
+        name: string;
+        contact: string;
+        user_identity_id: string | null;
+      }>(
+        `SELECT id, business_id, name, contact, user_identity_id
+         FROM customers WHERE business_id = $1 AND user_identity_id = $2 ORDER BY id`,
+        [businessId, userIdentityId],
+      );
+      return result.rows.map((row) => ({
+        id: row.id,
+        businessId: row.business_id,
+        name: row.name,
+        contact: row.contact,
+        userIdentityId: row.user_identity_id ?? undefined,
+      }));
     },
     async insertAppointment(row) {
       await db().query(
@@ -499,6 +573,65 @@ export function createPostgresStore(pool: Pool): OperationalStore {
          VALUES ($1, $2, $3, $4, $5, $6)`,
         [row.id, row.businessId, row.customerId, row.channel, row.status, row.createdAt],
       );
+    },
+    async getAppointment(id) {
+      return readAppointment(db(), id, false);
+    },
+    async lockAppointment(id) {
+      return readAppointment(db(), id, true);
+    },
+    async updateAppointmentStatus(appointmentId, businessId, status) {
+      await db().query("UPDATE appointments SET status = $1 WHERE id = $2 AND business_id = $3", [
+        status,
+        appointmentId,
+        businessId,
+      ]);
+    },
+    async getRevision(id) {
+      const result = await db().query<{
+        id: string;
+        business_id: string;
+        appointment_id: string;
+        revision_number: number;
+        worker_id: string;
+        scheduled_start: Date | string;
+        currency: string;
+      }>(
+        `SELECT id, business_id, appointment_id, revision_number, worker_id, scheduled_start, currency
+         FROM appointment_revisions WHERE id = $1`,
+        [id],
+      );
+      const row = result.rows[0];
+      if (!row) {
+        return undefined;
+      }
+      return {
+        id: row.id,
+        businessId: row.business_id,
+        appointmentId: row.appointment_id,
+        revisionNumber: row.revision_number,
+        workerId: row.worker_id,
+        scheduledStart: asDate(row.scheduled_start),
+        currency: row.currency,
+      };
+    },
+    async listRevisionServices(revisionId) {
+      const result = await db().query<{
+        service_id: string;
+        position: number;
+        agreed_price: string;
+        agreed_duration_seconds: number;
+      }>(
+        `SELECT service_id, position, agreed_price::text AS agreed_price, agreed_duration_seconds
+         FROM appointment_services WHERE revision_id = $1 ORDER BY position`,
+        [revisionId],
+      );
+      return result.rows.map((row) => ({
+        serviceId: row.service_id,
+        position: row.position,
+        agreedPrice: row.agreed_price,
+        agreedDurationSeconds: row.agreed_duration_seconds,
+      }));
     },
     async insertRevision(row) {
       await db().query(
@@ -537,12 +670,19 @@ export function createPostgresStore(pool: Pool): OperationalStore {
         throw error;
       }
     },
+    async deleteOccupancy(appointmentId) {
+      await db().query("DELETE FROM appointment_occupancy WHERE appointment_id = $1", [appointmentId]);
+    },
     async findIdempotency(businessId, key) {
-      const result = await db().query<{ appointment_id: string | null }>(
-        `SELECT appointment_id FROM command_idempotency WHERE business_id = $1 AND idempotency_key = $2`,
+      const result = await db().query<{ command: "book" | "amend" | "cancel"; appointment_id: string | null }>(
+        `SELECT command, appointment_id FROM command_idempotency WHERE business_id = $1 AND idempotency_key = $2`,
         [businessId, key],
       );
-      return result.rows[0]?.appointment_id ?? undefined;
+      const row = result.rows[0];
+      if (!row?.appointment_id) {
+        return undefined;
+      }
+      return { command: row.command, appointmentId: row.appointment_id };
     },
     async insertIdempotency(row) {
       await db().query(

@@ -4,12 +4,17 @@ import { test } from "node:test";
 import { DenialError, ValidationError } from "../errors.js";
 import { occupancyOverlaps } from "../modules/booking/overlap.js";
 import type {
+  AppointmentRecord,
   BusinessClosureRecord,
   ConfirmedOccupancy,
   CorePorts,
+  CustomerRecord,
   FutureConfirmedItem,
+  IdempotencyRecord,
   IdentityPort,
   OperationalStore,
+  RevisionRecord,
+  RevisionServiceRecord,
   ScheduleExceptionRecord,
   WorkingHourRecord,
 } from "../ports/index.js";
@@ -98,10 +103,11 @@ function createMemoryStore(): OperationalStore {
   const exceptions = new Map<string, ScheduleExceptionRecord[]>();
   const closures: BusinessClosureRecord[] = [];
   const occupancy: ConfirmedOccupancy[] = [];
-  const idempotency = new Map<string, string>();
-  const appointments = new Map<string, { id: string; businessId: string; status: string; revisionId?: string }>();
-  const revisions = new Map<string, { id: string; workerId: string; scheduledStart: Date }>();
-  const agreed: { revisionId: string; serviceId: string; agreedPrice: string; agreedDurationSeconds: number }[] = [];
+  const idempotency = new Map<string, IdempotencyRecord>();
+  const customers = new Map<string, CustomerRecord>();
+  const appointments = new Map<string, AppointmentRecord & { revisionId?: string }>();
+  const revisions = new Map<string, RevisionRecord>();
+  const agreed: (RevisionServiceRecord & { revisionId: string })[] = [];
 
   return {
     async insertBusiness(row) {
@@ -254,17 +260,52 @@ function createMemoryStore(): OperationalStore {
         .filter((row) => row.workerId === workerId)
         .map((row) => ({ workerId: row.workerId, start: row.start, end: row.end }));
     },
-    async insertCustomer() {},
+    async insertCustomer(row) {
+      customers.set(row.id, row);
+    },
+    async getCustomer(id) {
+      return customers.get(id);
+    },
+    async listLinkedCustomers(businessId, userIdentityId) {
+      return [...customers.values()].filter((row) => row.businessId === businessId && row.userIdentityId === userIdentityId);
+    },
     async insertAppointment(row) {
-      appointments.set(row.id, { id: row.id, businessId: row.businessId, status: row.status });
+      appointments.set(row.id, { ...row, currentRevisionId: undefined });
+    },
+    async getAppointment(id) {
+      return appointments.get(id);
+    },
+    async lockAppointment(id) {
+      return appointments.get(id);
+    },
+    async updateAppointmentStatus(appointmentId, businessId, status) {
+      const appointment = appointments.get(appointmentId);
+      if (appointment && appointment.businessId === businessId) {
+        appointment.status = status;
+      }
+    },
+    async getRevision(id) {
+      return revisions.get(id);
+    },
+    async listRevisionServices(revisionId) {
+      return agreed
+        .filter((row) => row.revisionId === revisionId)
+        .sort((a, b) => a.position - b.position)
+        .map((row) => ({
+          serviceId: row.serviceId,
+          position: row.position,
+          agreedPrice: row.agreedPrice,
+          agreedDurationSeconds: row.agreedDurationSeconds,
+        }));
     },
     async insertRevision(row) {
-      revisions.set(row.id, { id: row.id, workerId: row.workerId, scheduledStart: row.scheduledStart });
+      revisions.set(row.id, row);
     },
     async insertAppointmentService(row) {
       agreed.push({
         revisionId: row.revisionId,
         serviceId: row.serviceId,
+        position: row.position,
         agreedPrice: row.agreedPrice,
         agreedDurationSeconds: row.agreedDurationSeconds,
       });
@@ -272,6 +313,7 @@ function createMemoryStore(): OperationalStore {
     async setCurrentRevision(appointmentId, _businessId, revisionId) {
       const appointment = appointments.get(appointmentId);
       if (appointment) {
+        appointment.currentRevisionId = revisionId;
         appointment.revisionId = revisionId;
       }
     },
@@ -283,23 +325,28 @@ function createMemoryStore(): OperationalStore {
         start: row.start,
         end: row.end,
       };
-      if (occupancy.some((existing) => occupancyOverlaps(existing, interval))) {
+      if (occupancy.some((existing) => existing.appointmentId !== row.appointmentId && occupancyOverlaps(existing, interval))) {
         throw new ValidationError("time is not available");
       }
-      occupancy.push(interval);
+      const remaining = occupancy.filter((existing) => existing.appointmentId !== row.appointmentId);
+      occupancy.splice(0, occupancy.length, ...remaining, interval);
+    },
+    async deleteOccupancy(appointmentId) {
+      const remaining = occupancy.filter((existing) => existing.appointmentId !== appointmentId);
+      occupancy.splice(0, occupancy.length, ...remaining);
     },
     async findIdempotency(businessId, key) {
       return idempotency.get(`${businessId}:${key}`);
     },
     async insertIdempotency(row) {
-      idempotency.set(`${row.businessId}:${row.key}`, row.appointmentId);
+      idempotency.set(`${row.businessId}:${row.key}`, { command: row.command, appointmentId: row.appointmentId });
     },
   };
 }
 
-function createTestApp(): ReturnType<typeof createApplicationBoundary> {
+function createTestApp(now = "2026-12-08T12:00:00.000Z"): ReturnType<typeof createApplicationBoundary> {
   const ports = {
-    clock: { now: () => new Date("2026-12-08T12:00:00.000Z") },
+    clock: { now: () => new Date(now) },
     identity: createMemoryIdentity(),
     entitlement: { verify: async () => ({ verified: false }) },
     guestDelivery: { deliver: async () => undefined },
@@ -777,4 +824,396 @@ test("adjacent bookings succeed, ordinary schedule edits wait, and a disruption 
     (error: unknown) => error instanceof ValidationError && error.message === "nonexistent or ambiguous local time",
   );
   assert.equal(await app.ports.store.getScheduleException(shop.workerId, "2026-03-08"), undefined);
+});
+
+async function bookedServices(app: ReturnType<typeof createApplicationBoundary>, appointmentId: string) {
+  const appointment = await app.ports.store.getAppointment(appointmentId);
+  assert.ok(appointment?.currentRevisionId);
+  const revision = await app.ports.store.getRevision(appointment.currentRevisionId);
+  assert.ok(revision);
+  const services = await app.ports.store.listRevisionServices(appointment.currentRevisionId);
+  return { appointment, revision, services };
+}
+
+test("books sequential services using the terms in force at commitment", async () => {
+  const app = createTestApp();
+  const shop = await configureShop(app);
+  const extra = await app.addService({
+    actorIdentityId: shop.actorIdentityId,
+    businessId: shop.businessId,
+    name: "Beard",
+    price: "10",
+    durationSeconds: 900,
+  });
+  await app.assignWorkerService({
+    actorIdentityId: shop.actorIdentityId,
+    businessId: shop.businessId,
+    workerId: shop.workerId,
+    serviceId: extra.serviceId,
+  });
+  const serviceIds = [shop.serviceId, extra.serviceId];
+  const { starts } = await app.listAvailability({
+    businessId: shop.businessId,
+    workerId: shop.workerId,
+    serviceIds,
+    localDate: "2026-12-14",
+  });
+  const start = starts[0];
+  assert.ok(start);
+  const quoted = await app.quote({ businessId: shop.businessId, workerId: shop.workerId, serviceIds, start });
+  assert.equal(quoted.items[0]?.price, "25");
+  assert.equal(quoted.end.getTime() - start.getTime(), 2_700_000);
+  await app.updateService({
+    actorIdentityId: shop.actorIdentityId,
+    businessId: shop.businessId,
+    serviceId: shop.serviceId,
+    name: "Cut",
+    price: "40",
+    durationSeconds: 1800,
+    active: true,
+  });
+  const booked = await app.book({
+    actorIdentityId: shop.actorIdentityId,
+    businessId: shop.businessId,
+    workerId: shop.workerId,
+    serviceIds,
+    start,
+    customerName: "Casey Client",
+    customerContact: "casey@example.test",
+    idempotencyKey: "sequential-1",
+  });
+  const view = await bookedServices(app, booked.appointmentId);
+  assert.deepEqual(
+    view.services.map((item) => item.agreedPrice),
+    ["40", "10"],
+  );
+  assert.equal(view.services[0]?.agreedDurationSeconds, 1800);
+  assert.equal(view.services[1]?.agreedDurationSeconds, 900);
+  const occupancy = await app.ports.store.listOccupancy(shop.workerId);
+  assert.equal(occupancy.length, 1);
+  assert.equal(occupancy[0]?.end.getTime() - start.getTime(), 2_700_000);
+});
+
+test("amendment appends a revision and cancellation releases capacity once", async () => {
+  const app = createTestApp();
+  const shop = await configureShop(app);
+  const { starts } = await app.listAvailability({
+    businessId: shop.businessId,
+    workerId: shop.workerId,
+    serviceIds: [shop.serviceId],
+    localDate: "2026-12-14",
+  });
+  const start = starts[0];
+  const taken = new Date(start!.getTime() + 2 * 60 * 60 * 1000);
+  const moved = new Date(start!.getTime() + 3 * 60 * 60 * 1000);
+  assert.ok(start);
+  const first = await app.book({
+    actorIdentityId: shop.actorIdentityId,
+    businessId: shop.businessId,
+    workerId: shop.workerId,
+    serviceIds: [shop.serviceId],
+    start,
+    customerName: "Casey Client",
+    customerContact: "casey@example.test",
+    idempotencyKey: "amend-book-1",
+  });
+  await app.book({
+    actorIdentityId: shop.actorIdentityId,
+    businessId: shop.businessId,
+    workerId: shop.workerId,
+    serviceIds: [shop.serviceId],
+    start: taken,
+    customerName: "Riley Client",
+    customerContact: "riley@example.test",
+    idempotencyKey: "amend-book-2",
+  });
+  await app.updateService({
+    actorIdentityId: shop.actorIdentityId,
+    businessId: shop.businessId,
+    serviceId: shop.serviceId,
+    name: "Cut",
+    price: "40",
+    durationSeconds: 1800,
+    active: true,
+  });
+  const original = await bookedServices(app, first.appointmentId);
+  await assert.rejects(
+    () =>
+      app.amend({
+        actorIdentityId: shop.actorIdentityId,
+        businessId: shop.businessId,
+        appointmentId: first.appointmentId,
+        expectedRevisionId: original.revision.id,
+        workerId: shop.workerId,
+        serviceIds: [shop.serviceId],
+        start: moved,
+        accepted: false,
+        idempotencyKey: "amend-reject",
+      }),
+    ValidationError,
+  );
+  await assert.rejects(
+    () =>
+      app.amend({
+        actorIdentityId: shop.actorIdentityId,
+        businessId: shop.businessId,
+        appointmentId: first.appointmentId,
+        expectedRevisionId: original.revision.id,
+        workerId: shop.workerId,
+        serviceIds: [shop.serviceId],
+        start: taken,
+        accepted: true,
+        idempotencyKey: "amend-conflict",
+      }),
+    ValidationError,
+  );
+  assert.equal((await bookedServices(app, first.appointmentId)).revision.id, original.revision.id);
+  assert.equal((await app.ports.store.listOccupancy(shop.workerId)).some((row) => row.start.getTime() === start.getTime()), true);
+
+  const amended = await app.amend({
+    actorIdentityId: shop.actorIdentityId,
+    businessId: shop.businessId,
+    appointmentId: first.appointmentId,
+    expectedRevisionId: original.revision.id,
+    workerId: shop.workerId,
+    serviceIds: [shop.serviceId],
+    start: moved,
+    accepted: true,
+    idempotencyKey: "amend-ok",
+  });
+  const next = await bookedServices(app, first.appointmentId);
+  assert.equal(next.revision.id, amended.revisionId);
+  assert.equal(next.revision.revisionNumber, 2);
+  assert.equal(next.services[0]?.agreedPrice, "25");
+  assert.equal(next.appointment.customerId, original.appointment.customerId);
+  assert.equal((await app.ports.store.getRevision(original.revision.id))?.scheduledStart.getTime(), start.getTime());
+  const repeated = await app.amend({
+    actorIdentityId: shop.actorIdentityId,
+    businessId: shop.businessId,
+    appointmentId: first.appointmentId,
+    expectedRevisionId: original.revision.id,
+    workerId: shop.workerId,
+    serviceIds: [shop.serviceId],
+    start: moved,
+    accepted: true,
+    idempotencyKey: "amend-ok",
+  });
+  assert.equal(repeated.revisionId, amended.revisionId);
+  await assert.rejects(
+    () =>
+      app.amend({
+        actorIdentityId: shop.actorIdentityId,
+        businessId: shop.businessId,
+        appointmentId: first.appointmentId,
+        expectedRevisionId: original.revision.id,
+        workerId: shop.workerId,
+        serviceIds: [shop.serviceId],
+        start: new Date(moved.getTime() + 60 * 60 * 1000),
+        accepted: true,
+        idempotencyKey: "amend-stale",
+      }),
+    (error: unknown) => error instanceof ValidationError && error.message === "stale revision",
+  );
+
+  await app.cancel({
+    actorIdentityId: shop.actorIdentityId,
+    businessId: shop.businessId,
+    appointmentId: first.appointmentId,
+    idempotencyKey: "cancel-1",
+  });
+  assert.equal((await app.ports.store.getAppointment(first.appointmentId))?.status, "cancelled");
+  assert.equal((await app.ports.store.listOccupancy(shop.workerId)).some((row) => row.start.getTime() === moved.getTime()), false);
+  assert.equal((await app.ports.store.listOccupancy(shop.workerId)).length, 1);
+  await app.cancel({
+    actorIdentityId: shop.actorIdentityId,
+    businessId: shop.businessId,
+    appointmentId: first.appointmentId,
+    idempotencyKey: "cancel-2",
+  });
+  assert.ok(await app.ports.store.getRevision(original.revision.id));
+  assert.ok(await app.ports.store.getRevision(amended.revisionId));
+  await assert.rejects(
+    () =>
+      app.amend({
+        actorIdentityId: shop.actorIdentityId,
+        businessId: shop.businessId,
+        appointmentId: first.appointmentId,
+        expectedRevisionId: amended.revisionId,
+        workerId: shop.workerId,
+        serviceIds: [shop.serviceId],
+        start: moved,
+        accepted: true,
+        idempotencyKey: "amend-after-cancel",
+      }),
+    ValidationError,
+  );
+  assert.equal((await app.ports.store.getAppointment(first.appointmentId))?.status, "cancelled");
+});
+
+test("manual bookings keep their channel and only an immediate walk-in may start now", async () => {
+  const now = "2026-12-08T12:07:00.000Z";
+  const app = createTestApp(now);
+  const shop = await configureShop(app);
+  await app.setWeeklyHours({
+    actorIdentityId: shop.actorIdentityId,
+    businessId: shop.businessId,
+    workerId: shop.workerId,
+    weekday: 2,
+    startLocal: "07:00",
+    endLocal: "12:00",
+  });
+  const past = new Date("2026-12-07T15:00:00.000Z");
+  await assert.rejects(
+    () =>
+      app.book({
+        actorIdentityId: shop.actorIdentityId,
+        businessId: shop.businessId,
+        workerId: shop.workerId,
+        serviceIds: [shop.serviceId],
+        start: past,
+        customerName: "Casey Client",
+        customerContact: "casey@example.test",
+        idempotencyKey: "phone-past",
+        channel: "phone",
+      }),
+    ValidationError,
+  );
+  const walked = await app.book({
+    actorIdentityId: shop.actorIdentityId,
+    businessId: shop.businessId,
+    workerId: shop.workerId,
+    serviceIds: [shop.serviceId],
+    start: past,
+    customerName: "Casey Client",
+    customerContact: "casey@example.test",
+    idempotencyKey: "walk-now",
+    channel: "walk_in",
+    immediate: true,
+  });
+  const view = await bookedServices(app, walked.appointmentId);
+  assert.equal(view.appointment.channel, "walk_in");
+  assert.equal(view.revision.scheduledStart.toISOString(), now);
+  const registered = await app.registerAccount({ login: "walker@example.test", password: "example-owner-pass" });
+  await assert.rejects(
+    () =>
+      app.book({
+        actorIdentityId: registered.userIdentityId,
+        businessId: shop.businessId,
+        workerId: shop.workerId,
+        serviceIds: [shop.serviceId],
+        customerName: "Walker",
+        customerContact: "walker@example.test",
+        idempotencyKey: "customer-walk",
+        channel: "walk_in",
+        immediate: true,
+      }),
+    DenialError,
+  );
+});
+
+test("a registered booking reuses an owned linked customer and does not match an unlinked contact", async () => {
+  const app = createTestApp();
+  const shop = await configureShop(app);
+  const registered = await app.registerAccount({ login: "casey@example.test", password: "example-owner-pass" });
+  const { starts } = await app.listAvailability({
+    businessId: shop.businessId,
+    workerId: shop.workerId,
+    serviceIds: [shop.serviceId],
+    localDate: "2026-12-14",
+  });
+  const start = starts[0];
+  const second = starts[2];
+  assert.ok(start);
+  assert.ok(second);
+  const guest = await app.book({
+    actorIdentityId: shop.actorIdentityId,
+    businessId: shop.businessId,
+    workerId: shop.workerId,
+    serviceIds: [shop.serviceId],
+    start,
+    customerName: "Casey Client",
+    customerContact: "casey@example.test",
+    idempotencyKey: "guest-same-contact",
+  });
+  const own = await app.book({
+    actorIdentityId: registered.userIdentityId,
+    businessId: shop.businessId,
+    workerId: shop.workerId,
+    serviceIds: [shop.serviceId],
+    start: second,
+    customerName: "Casey Client",
+    customerContact: "casey@example.test",
+    idempotencyKey: "linked-book",
+  });
+  const guestView = await bookedServices(app, guest.appointmentId);
+  const ownView = await bookedServices(app, own.appointmentId);
+  assert.notEqual(guestView.appointment.customerId, ownView.appointment.customerId);
+  assert.equal((await app.ports.store.getCustomer(guestView.appointment.customerId))?.userIdentityId, undefined);
+  assert.equal((await app.ports.store.getCustomer(ownView.appointment.customerId))?.userIdentityId, registered.userIdentityId);
+  const again = await app.book({
+    actorIdentityId: registered.userIdentityId,
+    businessId: shop.businessId,
+    workerId: shop.workerId,
+    serviceIds: [shop.serviceId],
+    start: starts[4],
+    idempotencyKey: "linked-again",
+  });
+  assert.equal((await bookedServices(app, again.appointmentId)).appointment.customerId, ownView.appointment.customerId);
+  await assert.rejects(
+    () =>
+      app.book({
+        actorIdentityId: registered.userIdentityId,
+        businessId: shop.businessId,
+        workerId: shop.workerId,
+        serviceIds: [shop.serviceId],
+        start: starts[6],
+        customerId: guestView.appointment.customerId,
+        idempotencyKey: "linked-steal",
+      }),
+    DenialError,
+  );
+  const other = await app.ports.store.insertCustomer({
+    id: "second-linked",
+    businessId: shop.businessId,
+    name: "Casey Other",
+    contact: "other@example.test",
+    userIdentityId: registered.userIdentityId,
+  });
+  void other;
+  await assert.rejects(
+    () =>
+      app.book({
+        actorIdentityId: registered.userIdentityId,
+        businessId: shop.businessId,
+        workerId: shop.workerId,
+        serviceIds: [shop.serviceId],
+        start: starts[8],
+        customerName: "Casey Client",
+        customerContact: "casey@example.test",
+        idempotencyKey: "linked-ambiguous",
+      }),
+    (error: unknown) => error instanceof ValidationError && error.message === "select a customer",
+  );
+  const selected = await app.book({
+    actorIdentityId: registered.userIdentityId,
+    businessId: shop.businessId,
+    workerId: shop.workerId,
+    serviceIds: [shop.serviceId],
+    start: starts[8],
+    customerId: ownView.appointment.customerId,
+    idempotencyKey: "linked-selected",
+  });
+  assert.equal((await bookedServices(app, selected.appointmentId)).appointment.customerId, ownView.appointment.customerId);
+  const amended = await app.amend({
+    actorIdentityId: registered.userIdentityId,
+    businessId: shop.businessId,
+    appointmentId: own.appointmentId,
+    expectedRevisionId: ownView.revision.id,
+    workerId: shop.workerId,
+    serviceIds: [shop.serviceId],
+    start: starts[10]!,
+    accepted: true,
+    idempotencyKey: "linked-amend",
+  });
+  assert.equal((await bookedServices(app, amended.appointmentId)).appointment.customerId, ownView.appointment.customerId);
 });

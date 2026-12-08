@@ -93,6 +93,50 @@ export type ConfirmedOccupancy = {
   end: Date;
 };
 
+export type CustomerRecord = {
+  id: string;
+  businessId: string;
+  name: string;
+  contact: string;
+  userIdentityId: string | undefined;
+};
+
+export type AppointmentChannel = "online" | "phone" | "walk_in" | "other";
+
+export type AppointmentStatus = "confirmed" | "cancelled" | "completed" | "no_show" | "unserved";
+
+export type AppointmentRecord = {
+  id: string;
+  businessId: string;
+  customerId: string;
+  channel: AppointmentChannel;
+  status: AppointmentStatus;
+  createdAt: Date;
+  currentRevisionId: string | undefined;
+};
+
+export type RevisionRecord = {
+  id: string;
+  businessId: string;
+  appointmentId: string;
+  revisionNumber: number;
+  workerId: string;
+  scheduledStart: Date;
+  currency: string;
+};
+
+export type RevisionServiceRecord = {
+  serviceId: string;
+  position: number;
+  agreedPrice: Money;
+  agreedDurationSeconds: number;
+};
+
+export type IdempotencyRecord = {
+  command: "book" | "amend" | "cancel";
+  appointmentId: string;
+};
+
 export type OperationalStore = {
   insertBusiness(row: BusinessRecord): Promise<void>;
   updateBusiness(row: BusinessRecord): Promise<void>;
@@ -145,15 +189,22 @@ export type OperationalStore = {
   listClosures(businessId: string): Promise<BusinessClosureRecord[]>;
   listConfirmedOccupancy(businessId: string): Promise<ConfirmedOccupancy[]>;
   listOccupancy(workerId: string): Promise<OccupiedInterval[]>;
-  insertCustomer(row: { id: string; businessId: string; name: string; contact: string }): Promise<void>;
+  insertCustomer(row: CustomerRecord): Promise<void>;
+  getCustomer(id: string): Promise<CustomerRecord | undefined>;
+  listLinkedCustomers(businessId: string, userIdentityId: string): Promise<CustomerRecord[]>;
   insertAppointment(row: {
     id: string;
     businessId: string;
     customerId: string;
-    channel: string;
-    status: string;
+    channel: AppointmentChannel;
+    status: AppointmentStatus;
     createdAt: Date;
   }): Promise<void>;
+  getAppointment(id: string): Promise<AppointmentRecord | undefined>;
+  lockAppointment(id: string): Promise<AppointmentRecord | undefined>;
+  updateAppointmentStatus(appointmentId: string, businessId: string, status: AppointmentStatus): Promise<void>;
+  getRevision(id: string): Promise<RevisionRecord | undefined>;
+  listRevisionServices(revisionId: string): Promise<RevisionServiceRecord[]>;
   insertRevision(row: {
     id: string;
     businessId: string;
@@ -180,11 +231,12 @@ export type OperationalStore = {
     start: Date;
     end: Date;
   }): Promise<void>;
-  findIdempotency(businessId: string, key: string): Promise<string | undefined>;
+  deleteOccupancy(appointmentId: string): Promise<void>;
+  findIdempotency(businessId: string, key: string): Promise<IdempotencyRecord | undefined>;
   insertIdempotency(row: {
     businessId: string;
     key: string;
-    command: "book";
+    command: IdempotencyRecord["command"];
     appointmentId: string;
   }): Promise<void>;
 };
