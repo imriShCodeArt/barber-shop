@@ -1,24 +1,80 @@
 # Roadmap
 
-Milestones, not release-date commitments.
+**Status:** Proposed milestone plan. Sequence and completion criteria guide planning, not release-date commitments. Product scope is defined in [PRODUCT_SPEC.md](PRODUCT_SPEC.md); decisions remain subject to founder review.
 
-## Definition and architecture
+## Strategic objectives
 
-- [x] Draft generic MVP scope, workflows and essential rules.
-- [ ] Record founder acceptance of the proposed product baseline.
-- [ ] Refine the conceptual domain model; evaluate the `draft` prototype.
-- [ ] Choose stack, module boundaries, persistence and deployment model; establish build and test workflows.
+1. Build an independently usable, reliable Apache-2.0 framework for appointment-based applications.
+2. Prove reusability through two independently branded reference applications and a reproducible developer workflow.
+3. Expand business capabilities and developer tooling after the core works; develop optional commercial App Factory services separately.
 
-## Core MVP
+## Phase 1 — Product and domain definition (in progress)
 
-- [ ] Implement business, service, worker, schedule and access configuration.
-- [ ] Implement availability, bookings, rescheduling, cancellation, manual booking, outcomes and secure appointment retrieval.
-- [ ] Test scheduling, concurrency, lifecycle and authorization rules.
+- [x] Establish repository, governance and initial project scope.
+- [x] Draft MVP use cases, essential business rules and conceptual domain model.
+- [ ] Review scenarios and exceptions across setup, booking, arrival, service delivery, outcomes and disruptions; explicitly classify gaps as MVP or deferred ([#3](https://github.com/imriShCodeArt/barber-shop/issues/3), [#5](https://github.com/imriShCodeArt/barber-shop/issues/5)).
+- [ ] Resolve critical model and policy questions (including guest access/recovery, operational exceptions and booking rules); align scope and model; record founder acceptance ([#2](https://github.com/imriShCodeArt/barber-shop/issues/2)).
 
-## Reference apps and validation
+**Exit:** Concise, internally consistent MVP scope, use cases, essential acceptance checks and domain model; remaining non-blocking questions identified. No upfront external research gate.
 
-- [ ] Build a barber shop reference application and a second independently branded application without modifying the core.
-- [ ] Document integration, customization, testing and deployment; measure development effort and developer experience.
-- [ ] Gather feedback after a usable MVP; refine priorities.
+## Phase 2 — Domain decomposition and architecture
 
-Deferred functionality is listed in [PRODUCT_SPEC.md](PRODUCT_SPEC.md). No upfront external research is required.
+- [ ] Identify domain boundaries and responsibilities; validate them against MVP workflows.
+- [ ] Evaluate the experimental `draft` prototype for reusable code and design lessons without assuming its technology choices.
+- [ ] Define module responsibilities, public contracts, dependencies and customization/extension points ([#6](https://github.com/imriShCodeArt/barber-shop/issues/6), [#8](https://github.com/imriShCodeArt/barber-shop/issues/8)).
+- [ ] Select deployment/tenancy model, persistence and concurrency strategy, authentication integration, technology stack and repository structure; record decisions in [ARCHITECTURE.md](ARCHITECTURE.md) ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4), [#7](https://github.com/imriShCodeArt/barber-shop/issues/7)).
+
+**Exit:** Accepted architecture supports all MVP workflows and independent app customization, with explicit consistency and authorization boundaries.
+
+## Phase 3 — Engineering foundation
+
+- [ ] Set up repository/package structure, local development, builds, configuration, persistence/migrations and reproducible test fixtures.
+- [ ] Establish CI checks, automated unit/integration/end-to-end tests, secret handling and deployment workflow.
+- [ ] Deliver a minimal reference-app vertical slice through business configuration, availability and booking, including persistence and authorization.
+
+**Exit:** Reproducible development workflow and a tested end-to-end slice; no production-ready release claim.
+
+## Phase 4 — Core MVP implementation
+
+- [ ] Implement business setup and staff access, service categories/catalog, worker eligibility and effective price/duration.
+- [ ] Implement schedules, exceptions, closures, availability and atomic conflict prevention.
+- [ ] Implement sequential multi-service bookings, amendments/revision history, cancellation, walk-ins/manual bookings, appointment outcomes and secure guest retrieval.
+- [ ] Implement remaining approved Phase 1 workflows; add acceptance tests as each workflow is built.
+
+**Exit:** All accepted MVP use cases pass functional tests, including concurrency, failed amendments, schedule conflicts, time zones, authorization and data isolation. Core logic remains independent of presentation.
+
+## Phase 5 — Reference applications and MVP validation
+
+- [ ] Complete and deploy the barber shop app: customer booking/management and staff operations; verify accessibility, localization and responsive behavior.
+- [ ] Collect feedback once a usable app exists; fix core defects and refine priorities without automatically expanding scope.
+- [ ] Build and deploy a second independently branded application using the same public core interfaces without source modifications; choose its business type during planning.
+- [ ] Document integration, configuration, extension, testing and deployment; measure development effort and developer experience against equivalent bespoke functionality.
+
+**Exit:** Two usable, distinct reference apps built on the same core, with reproducible instructions and evidence of reuse. Mark the open-source MVP milestone complete only after these checks.
+
+## Phase 6 — Open-source stabilization and adoption
+
+- [ ] Resolve release-blocking defects; verify security, accessibility, performance, backup/restore and operational reliability for the supported deployment model.
+- [ ] Publish versioned packages or documented distribution, public APIs, examples, migration guidance and release notes; establish maintenance and compatibility policy.
+- [ ] Gather developer/community feedback and prioritize improvements. Publish a stable release when the founder accepts the quality and support criteria.
+
+**Exit:** A supported release that external developers can independently adopt, deploy and maintain. This milestone is separate from initial MVP validation.
+
+## Phase 7 — Post-MVP business capabilities and ecosystem
+
+Candidate extensions, prioritized by feedback and business value; not MVP requirements:
+
+- Transactional notifications/reminders, then consent-aware rebooking invitations and customer retention.
+- Payments, customer management, analytics, loyalty and marketing automation.
+- More advanced scheduling and policies: multi-worker/parallel services, shared resources, locations, recurring appointments, waitlists and other deferred product capabilities.
+- Developer tooling: templates, scaffolding, integration adapters, extension APIs, better onboarding and AI-agent-friendly workflows.
+
+**Exit:** Each extension has its own scoped use cases, compatibility criteria and tests; core remains usable without optional extensions.
+
+## Phase 8 — Commercial App Factory (separate initiative)
+
+Explore automated app generation, branding/configuration workflows, deployment automation and managed services built on the open core. Validate demand, commercial model and delivery approach before committing to implementation. Proprietary services are optional; the open-source framework must remain independently usable and deployable. No commercial launch or revenue commitment is implied by this roadmap.
+
+## Planning rules
+
+Derive weekly goals from the current phase and its exit criteria. Use issues for actionable work, PRs for changes and concise specification/architecture updates for decisions. Prefer working tested increments over additional documentation. Review this roadmap at milestone boundaries.
