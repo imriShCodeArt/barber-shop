@@ -8,6 +8,8 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 
 ### Added
 
+- Proposed independent repeating deployments as the MVP tenancy model, with Business as the isolation boundary and hosted multi-tenancy deferred.
+
 - Customization and extension points in ARCHITECTURE.md: core behavior versus configuration versus adapters, optional UI, and a two-app reuse example.
 
 - Conceptual module map in ARCHITECTURE.md: responsibilities, public contracts, dependency direction and cross-module coordination.
