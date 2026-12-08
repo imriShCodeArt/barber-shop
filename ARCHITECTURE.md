@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Domain boundaries and the conceptual module map are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6)). Stack, package layout, persistence and deployment remain undecided.
+**Status:** Domain boundaries and the conceptual module map are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6)). Customization and extension points are proposed for [issue #8](https://github.com/imriShCodeArt/barber-shop/issues/8). Stack, package layout, persistence and deployment remain undecided.
 
 ## Constraints
 
@@ -15,7 +15,7 @@
 | --- | --- | --- |
 | Domain boundaries and bounded contexts | [#52](https://github.com/imriShCodeArt/barber-shop/issues/52), accepted in [DOMAIN_MODEL.md](DOMAIN_MODEL.md) | Accepted |
 | Module responsibilities, dependencies and public contracts | [#6](https://github.com/imriShCodeArt/barber-shop/issues/6), accepted below | Accepted |
-| Customization and extension points | [#8](https://github.com/imriShCodeArt/barber-shop/issues/8) | Open |
+| Customization and extension points | [#8](https://github.com/imriShCodeArt/barber-shop/issues/8), proposed below | Proposed |
 | Stack, repository structure, build/test workflow | [#4](https://github.com/imriShCodeArt/barber-shop/issues/4) | Open |
 | Persistence, concurrency and authentication integration | [#22](https://github.com/imriShCodeArt/barber-shop/issues/22) | Open |
 | Independent deployment vs multi-tenancy | [#23](https://github.com/imriShCodeArt/barber-shop/issues/23) | Open |
@@ -138,31 +138,88 @@ Every operational reference stays inside one business. Persistence, isolation me
 | UC-15 | Access; Customers; Booking |
 | UC-16 | Access; Customers |
 
-### Ports for later issues
+### Ports
 
-These are required interfaces, not chosen vendors or packages. Detail belongs in [#8](https://github.com/imriShCodeArt/barber-shop/issues/8) and [#22](https://github.com/imriShCodeArt/barber-shop/issues/22):
+Required interfaces, not chosen vendors or packages. Adapter selection belongs in [#22](https://github.com/imriShCodeArt/barber-shop/issues/22). Which behavior is replaceable is defined in the customization section.
 
-- Trusted clock for walk-in start times.
-- Identity registration, authentication and account recovery.
-- Entitlement verification for guest recovery and customer linking.
-- Secure delivery of guest appointment credentials.
-- Persistence and a unit of work that can commit or reject a cross-module write as one result.
+- Trusted clock for walk-in start times (Booking).
+- Identity registration, authentication and account recovery (Access).
+- Entitlement verification for guest recovery and customer linking (Access).
+- Secure delivery of guest appointment credentials (Access).
+- Persistence and a unit of work that can commit or reject a cross-module write as one result (application boundary).
 
 The MVP needs no notification, payment or App Factory port.
 
 ### Open questions
 
-Non-blocking for this map, and not decided here:
+Non-blocking for the module map, and not decided here:
 
 - How packages and repositories group these modules ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4)).
 - Where the application composition boundary lives ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4)).
-- Customization versus fixed core rules, optional UI and adapter examples ([#8](https://github.com/imriShCodeArt/barber-shop/issues/8)).
 - Persistence, concurrency, identity adapters and credential format ([#22](https://github.com/imriShCodeArt/barber-shop/issues/22)).
 - Independent deployment versus shared tenancy ([#23](https://github.com/imriShCodeArt/barber-shop/issues/23)).
 
 ### Review points
 
 Accepted: the seven modules keep the accepted context ownership; Booking orchestrates quote and commitment rather than introducing a separate domain module; occupancy flows from Booking into Availability as an input; Access stays independent of Booking and Workforce; presentation and the App Factory stay outside the core.
+
+## Customization and extension points
+
+Proposal for [#8](https://github.com/imriShCodeArt/barber-shop/issues/8). Apps reuse the public contracts above. They do not fork core modules. This does not choose a stack, UI kit, identity vendor or packaging layout.
+
+### Core behavior, configuration and customization
+
+| Kind | Who changes it | What it includes |
+| --- | --- | --- |
+| Core behavior | Product change only | Invariants in [PRODUCT_SPEC.md](PRODUCT_SPEC.md) and [DOMAIN_MODEL.md](DOMAIN_MODEL.md): overlap, atomic commit and retry, amendment term rules, lifecycle, disruption without implicit cancellation, last-owner retention, business isolation, no contact matching, authorization and non-disclosure. |
+| Configuration | Operators through module contracts | Business identity, time zone, currency, slot interval, horizon, catalog, workers, hours, exceptions, closures, staff grants and permission scope, customer records. Policy values apply prospectively; they do not rewrite agreed revisions. |
+| Extension adapters | The app, behind a port | Clock, identity, entitlement verification, guest-credential delivery, persistence/unit of work. Same contract, replaceable implementation. |
+| App-owned | The app, outside the core | Branding, layout, copy, locale presentation, which use cases the UI exposes, optional UI components. |
+
+An app may hide a use case in its UI. The core still enforces the rule if that capability is invoked. An app may not replace a core rule with a different overlap, repricing, matching, or access-leak behavior.
+
+Staff own-worker versus business-wide appointment permission is Access configuration, not a custom policy engine. Slot interval and booking horizon are Business configuration, not a replaceable scheduler. Worker eligibility stays Catalog data, independent of login.
+
+### Ports and owning modules
+
+| Port | Owning module | MVP duty | Left to later issues |
+| --- | --- | --- | --- |
+| Trusted clock | Booking | Walk-in start at commitment | Source of time ([#22](https://github.com/imriShCodeArt/barber-shop/issues/22)) |
+| Identity | Access | Register, authenticate, sign out, recover an account | Vendor and credential format ([#22](https://github.com/imriShCodeArt/barber-shop/issues/22)) |
+| Entitlement verification | Access | Guest recovery and UC-16 linking | Channel and proof mechanism ([#22](https://github.com/imriShCodeArt/barber-shop/issues/22)) |
+| Guest credential delivery | Access | Hand a guest grant to an authorized channel | Delivery mechanism and expiry ([#22](https://github.com/imriShCodeArt/barber-shop/issues/22)) |
+| Persistence / unit of work | Application boundary | Atomic cross-module commit or reject | Store, locking, tenancy ([#22](https://github.com/imriShCodeArt/barber-shop/issues/22), [#23](https://github.com/imriShCodeArt/barber-shop/issues/23)) |
+
+No core module implements a specific identity product, mail provider or database. In-process or local adapters must be enough for the core to run. Localization strings, accessibility presentation and visual design are app-owned; the core keeps unambiguous instants and business-local dates.
+
+There is no MVP port for notifications, payments, automatic worker assignment, waitlists or the App Factory.
+
+### Optional UI
+
+The core has no required screens. Optional UI, if shipped later, may only call public contracts and may be omitted. Two apps can share no UI code and still share the core. Optional UI must not become the only way to reach a contract.
+
+### Two independently branded apps
+
+Both apps call the same Booking, Access, Catalog, Workforce, Availability, Customers and Business configuration contracts. Neither edits core source. Neither requires commercial hosting or the App Factory.
+
+- **Barber shop reference app:** guest and registered customer booking, staff walk-ins and outcomes, its own branding and layout. Configuration holds its services, workers and hours.
+- **Second reference app:** a different brand, layout and catalog. It may emphasize other surfaces (for example staff-first walk-in) and may use a different identity adapter. Guest booking remains available in the core even if this app's UI does not promote it. Its business type is chosen when that app is built, not here.
+
+A shared customer who visits both brands has separate customer records. Cross-business dashboards stay deferred.
+
+### Independent open core
+
+A developer must be able to run the core with their own adapters and no App Factory, notification service or paid identity platform. Commercial services may wrap the same ports later; they are optional.
+
+### Open questions
+
+- Adapter and credential details ([#22](https://github.com/imriShCodeArt/barber-shop/issues/22)).
+- Whether optional UI lives in the same repository ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4)).
+- Second reference app business type (Phase 5).
+
+### Review points
+
+Confirm that: core invariants cannot be overridden by adapters; configuration uses the #6 contracts; ports sit on Access, Booking and the application boundary; UI and the App Factory stay optional; two branded apps can share the core without source changes.
 
 ## Decision log
 

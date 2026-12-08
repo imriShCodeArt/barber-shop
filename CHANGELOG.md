@@ -8,6 +8,8 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 
 ### Added
 
+- Proposed customization and extension points in ARCHITECTURE.md: core behavior versus configuration versus adapters, optional UI, and a two-app reuse example.
+
 - Conceptual module map in ARCHITECTURE.md: responsibilities, public contracts, dependency direction and cross-module coordination.
 
 - Registered customer accounts alongside guest booking: optional Customer–UserIdentity association, personal appointments and verified guest record linking (UC-14–16).
