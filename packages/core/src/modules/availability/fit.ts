@@ -14,6 +14,7 @@ export function intervalFitsHours(input: {
   hours: WorkingHourRecord[];
   occupied: OccupiedInterval[];
   workerId: string;
+  closures?: { start: Date; end: Date }[];
 }): boolean {
   if (!(input.start < input.end)) {
     return false;
@@ -42,6 +43,11 @@ export function intervalFitsHours(input: {
     const from = parseTimeToMinutes(row.startLocal);
     const to = parseTimeToMinutes(row.endLocal);
     if (startMin < to && from < endMin) {
+      return false;
+    }
+  }
+  for (const closure of input.closures ?? []) {
+    if (input.start < closure.end && closure.start < input.end) {
       return false;
     }
   }

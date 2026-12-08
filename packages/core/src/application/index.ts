@@ -1,11 +1,27 @@
 import { randomUUID } from "node:crypto";
-import { ValidationError } from "../errors.js";
+import { DenialError, ValidationError } from "../errors.js";
 import { addMoney, parseMoney, type Money } from "../money.js";
 import { requireStaff } from "../modules/access/authorize.js";
 import { listCandidateStarts } from "../modules/availability/candidates.js";
 import { intervalFitsHours } from "../modules/availability/fit.js";
-import type { CorePorts } from "../ports/index.js";
-import { addSeconds, localDateDiffDays, minutesSinceMidnight, zonedParts } from "../time.js";
+import { hoursForDate } from "../modules/availability/hours.js";
+import type {
+  ConfirmedOccupancy,
+  CorePorts,
+  ScheduleExceptionRecord,
+  ScheduleInterval,
+  WorkingHourRecord,
+} from "../ports/index.js";
+import {
+  addSeconds,
+  formatLocalDate,
+  localDateDiffDays,
+  minutesSinceMidnight,
+  parseLocalDate,
+  parseTimeToMinutes,
+  tryZonedLocalToUtc,
+  zonedParts,
+} from "../time.js";
 
 export type Quote = {
   businessId: string;
@@ -51,6 +67,38 @@ export type ApplicationBoundary = {
     startLocal: string;
     endLocal: string;
   }): Promise<void>;
+  setWeeklySchedule(input: {
+    actorIdentityId: string;
+    businessId: string;
+    workerId: string;
+    weekday: number;
+    intervals: ScheduleInterval[];
+  }): Promise<void>;
+  setScheduleException(input: {
+    actorIdentityId: string;
+    businessId: string;
+    workerId: string;
+    localDate: string;
+    intervals: ScheduleInterval[];
+    isDisruption: boolean;
+  }): Promise<void>;
+  clearScheduleException(input: {
+    actorIdentityId: string;
+    businessId: string;
+    workerId: string;
+    localDate: string;
+  }): Promise<void>;
+  addBusinessClosure(input: {
+    actorIdentityId: string;
+    businessId: string;
+    start: Date;
+    end: Date;
+    isDisruption: boolean;
+  }): Promise<{ closureId: string }>;
+  listAffectedAppointments(input: {
+    actorIdentityId: string;
+    businessId: string;
+  }): Promise<{ appointmentId: string; workerId: string; start: Date; end: Date }[]>;
   listAvailability(input: {
     businessId: string;
     workerId: string;
@@ -235,6 +283,110 @@ function assertPassword(password: string): void {
   }
 }
 
+const LOCAL_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+function assertWeekday(weekday: number): void {
+  if (!Number.isInteger(weekday) || weekday < 1 || weekday > 7) {
+    throw new ValidationError("invalid weekday");
+  }
+}
+
+function assertScheduleIntervals(intervals: ScheduleInterval[]): void {
+  const parsed = intervals.map((interval) => {
+    if (!LOCAL_TIME.test(interval.startLocal) || !LOCAL_TIME.test(interval.endLocal)) {
+      throw new ValidationError("invalid schedule interval");
+    }
+    const start = parseTimeToMinutes(interval.startLocal);
+    const end = parseTimeToMinutes(interval.endLocal);
+    if (!(start < end)) {
+      throw new ValidationError("invalid schedule interval");
+    }
+    return { isBreak: interval.isBreak, start, end };
+  });
+  for (let i = 0; i < parsed.length; i += 1) {
+    for (let j = i + 1; j < parsed.length; j += 1) {
+      const left = parsed[i];
+      const right = parsed[j];
+      if (!left || !right || left.isBreak !== right.isBreak) {
+        continue;
+      }
+      if (left.start < right.end && right.start < left.end) {
+        throw new ValidationError("schedule intervals overlap");
+      }
+    }
+  }
+}
+
+function assertLocalDate(localDate: string): { year: number; month: number; day: number } {
+  try {
+    return parseLocalDate(localDate);
+  } catch {
+    throw new ValidationError("invalid local date");
+  }
+}
+
+function weekdayOfLocalDate(timeZone: string, localDate: string): number {
+  const date = assertLocalDate(localDate);
+  for (let hour = 0; hour < 24; hour += 1) {
+    const instant = tryZonedLocalToUtc(timeZone, date.year, date.month, date.day, hour, 0);
+    if (!instant) {
+      continue;
+    }
+    const parts = zonedParts(instant, timeZone);
+    if (parts.year === date.year && parts.month === date.month && parts.day === date.day) {
+      return parts.weekday;
+    }
+  }
+  throw new ValidationError("invalid local date");
+}
+
+function assertLocalEndpoints(timeZone: string, localDate: string, intervals: ScheduleInterval[]): void {
+  const date = assertLocalDate(localDate);
+  for (const interval of intervals) {
+    const [startHour, startMinute] = interval.startLocal.split(":").map(Number);
+    const [endHour, endMinute] = interval.endLocal.split(":").map(Number);
+    if (
+      startHour === undefined ||
+      startMinute === undefined ||
+      endHour === undefined ||
+      endMinute === undefined ||
+      !tryZonedLocalToUtc(timeZone, date.year, date.month, date.day, startHour, startMinute) ||
+      !tryZonedLocalToUtc(timeZone, date.year, date.month, date.day, endHour, endMinute)
+    ) {
+      throw new ValidationError("nonexistent or ambiguous local time");
+    }
+  }
+}
+
+type FitContext = {
+  timeZone: string;
+  weeklyByWorker: Map<string, WorkingHourRecord[]>;
+  exceptionsByWorker: Map<string, ScheduleExceptionRecord[]>;
+  closures: { start: Date; end: Date }[];
+  occupancy: ConfirmedOccupancy[];
+};
+
+function appointmentFits(appointment: ConfirmedOccupancy, context: FitContext): boolean {
+  const weekly = context.weeklyByWorker.get(appointment.workerId) ?? [];
+  const exceptions = context.exceptionsByWorker.get(appointment.workerId) ?? [];
+  const parts = zonedParts(appointment.start, context.timeZone);
+  const localDate = formatLocalDate(parts);
+  const exception = exceptions.find((row) => row.localDate === localDate);
+  const hours = hoursForDate(weekly, parts.weekday, exception ? exception.intervals : undefined);
+  const occupied = context.occupancy
+    .filter((row) => row.workerId === appointment.workerId && row.appointmentId !== appointment.appointmentId)
+    .map((row) => ({ workerId: row.workerId, start: row.start, end: row.end }));
+  return intervalFitsHours({
+    start: appointment.start,
+    end: appointment.end,
+    timeZone: context.timeZone,
+    hours,
+    occupied,
+    workerId: appointment.workerId,
+    closures: context.closures,
+  });
+}
+
 function assertOptionalTerms(priceOverride: Money | undefined, durationOverrideSeconds: number | undefined): void {
   if (priceOverride !== undefined) {
     assertPrice(priceOverride);
@@ -302,6 +454,45 @@ export function createApplicationBoundary(ports: CorePorts): ApplicationBoundary
     }
   }
 
+  async function loadFitContext(businessId: string): Promise<FitContext> {
+    const business = await ports.store.getBusiness(businessId);
+    if (!business) {
+      throw new ValidationError("business not found");
+    }
+    const occupancy = await ports.store.listConfirmedOccupancy(businessId);
+    const workerIds = [...new Set(occupancy.map((row) => row.workerId))];
+    const weeklyByWorker = new Map<string, WorkingHourRecord[]>();
+    const exceptionsByWorker = new Map<string, ScheduleExceptionRecord[]>();
+    for (const workerId of workerIds) {
+      weeklyByWorker.set(workerId, await ports.store.listWorkingHours(workerId));
+      exceptionsByWorker.set(workerId, await ports.store.listScheduleExceptions(workerId));
+    }
+    const closures = await ports.store.listClosures(businessId);
+    return { timeZone: business.timeZone, weeklyByWorker, exceptionsByWorker, closures, occupancy };
+  }
+
+  async function rejectUnlessBookingsFit(businessId: string, workerId: string | undefined, mutate: (context: FitContext) => void): Promise<void> {
+    const context = await loadFitContext(businessId);
+    if (workerId && !context.weeklyByWorker.has(workerId)) {
+      context.weeklyByWorker.set(workerId, await ports.store.listWorkingHours(workerId));
+      context.exceptionsByWorker.set(workerId, await ports.store.listScheduleExceptions(workerId));
+    }
+    mutate(context);
+    const relevant = workerId ? context.occupancy.filter((row) => row.workerId === workerId) : context.occupancy;
+    if (!relevant.every((appointment) => appointmentFits(appointment, context))) {
+      throw new ValidationError("resolve future bookings first");
+    }
+  }
+
+  async function hoursAndClosures(businessId: string, workerId: string, localDate: string, weekday: number) {
+    const weekly = await ports.store.listWorkingHours(workerId);
+    const exception = await ports.store.getScheduleException(workerId, localDate);
+    return {
+      hours: hoursForDate(weekly, weekday, exception ? exception.intervals : undefined),
+      closures: await ports.store.listClosures(businessId),
+    };
+  }
+
   async function quote(input: {
     businessId: string;
     workerId: string;
@@ -321,16 +512,18 @@ export function createApplicationBoundary(ports: CorePorts): ApplicationBoundary
       slotIntervalMinutes: business.slotIntervalMinutes,
       bookingHorizonDays: business.bookingHorizonDays,
     });
-    const hours = await ports.store.listWorkingHours(input.workerId);
+    const parts = zonedParts(input.start, business.timeZone);
+    const schedule = await hoursAndClosures(input.businessId, input.workerId, formatLocalDate(parts), parts.weekday);
     const occupied = await ports.store.listOccupancy(input.workerId);
     if (
       !intervalFitsHours({
         start: input.start,
         end,
         timeZone: business.timeZone,
-        hours,
+        hours: schedule.hours,
         occupied,
         workerId: input.workerId,
+        closures: schedule.closures,
       })
     ) {
       throw new ValidationError("time is not available");
@@ -431,21 +624,131 @@ export function createApplicationBoundary(ports: CorePorts): ApplicationBoundary
       });
     },
     async setWeeklyHours(input) {
+      assertWeekday(input.weekday);
+      assertScheduleIntervals([{ startLocal: input.startLocal, endLocal: input.endLocal, isBreak: false }]);
       await ports.unitOfWork.execute(async () => {
         requireStaff(await ports.store.findStaffAccess(input.businessId, input.actorIdentityId), "configure");
-        const worker = await ports.store.getWorker(input.workerId);
-        if (!worker || worker.businessId !== input.businessId) {
-          throw new ValidationError("worker unavailable");
-        }
-        await ports.store.replaceWeeklyHours({
-          id: randomUUID(),
+        await requireWorker(input.businessId, input.workerId);
+        await rejectUnlessBookingsFit(input.businessId, input.workerId, (context) => {
+          const current = context.weeklyByWorker.get(input.workerId) ?? [];
+          context.weeklyByWorker.set(input.workerId, [
+            ...current.filter((row) => row.weekday !== input.weekday),
+            { weekday: input.weekday, startLocal: input.startLocal, endLocal: input.endLocal, isBreak: false },
+          ]);
+        });
+        await ports.store.replaceWeekdayIntervals({
           businessId: input.businessId,
           workerId: input.workerId,
           weekday: input.weekday,
-          startLocal: input.startLocal,
-          endLocal: input.endLocal,
+          intervals: [{ id: randomUUID(), startLocal: input.startLocal, endLocal: input.endLocal, isBreak: false }],
         });
       });
+    },
+    async setWeeklySchedule(input) {
+      assertWeekday(input.weekday);
+      assertScheduleIntervals(input.intervals);
+      await ports.unitOfWork.execute(async () => {
+        requireStaff(await ports.store.findStaffAccess(input.businessId, input.actorIdentityId), "configure");
+        await requireWorker(input.businessId, input.workerId);
+        await rejectUnlessBookingsFit(input.businessId, input.workerId, (context) => {
+          const current = context.weeklyByWorker.get(input.workerId) ?? [];
+          context.weeklyByWorker.set(input.workerId, [
+            ...current.filter((row) => row.weekday !== input.weekday),
+            ...input.intervals.map((interval) => ({ weekday: input.weekday, ...interval })),
+          ]);
+        });
+        await ports.store.replaceWeekdayIntervals({
+          businessId: input.businessId,
+          workerId: input.workerId,
+          weekday: input.weekday,
+          intervals: input.intervals.map((interval) => ({ id: randomUUID(), ...interval })),
+        });
+      });
+    },
+    async setScheduleException(input) {
+      assertScheduleIntervals(input.intervals);
+      assertLocalDate(input.localDate);
+      await ports.unitOfWork.execute(async () => {
+        requireStaff(await ports.store.findStaffAccess(input.businessId, input.actorIdentityId), "configure");
+        await requireWorker(input.businessId, input.workerId);
+        const business = await ports.store.getBusiness(input.businessId);
+        if (!business) {
+          throw new ValidationError("business not found");
+        }
+        if (input.intervals.length > 0) {
+          assertLocalEndpoints(business.timeZone, input.localDate, input.intervals);
+        }
+        if (!input.isDisruption) {
+          await rejectUnlessBookingsFit(input.businessId, input.workerId, (context) => {
+            const current = context.exceptionsByWorker.get(input.workerId) ?? [];
+            context.exceptionsByWorker.set(input.workerId, [
+              ...current.filter((row) => row.localDate !== input.localDate),
+              { localDate: input.localDate, isDisruption: false, intervals: input.intervals },
+            ]);
+          });
+        }
+        await ports.store.upsertScheduleException({
+          id: randomUUID(),
+          businessId: input.businessId,
+          workerId: input.workerId,
+          localDate: input.localDate,
+          isDisruption: input.isDisruption,
+          intervals: input.intervals.map((interval) => ({ id: randomUUID(), ...interval })),
+        });
+      });
+    },
+    async clearScheduleException(input) {
+      assertLocalDate(input.localDate);
+      await ports.unitOfWork.execute(async () => {
+        requireStaff(await ports.store.findStaffAccess(input.businessId, input.actorIdentityId), "configure");
+        await requireWorker(input.businessId, input.workerId);
+        await rejectUnlessBookingsFit(input.businessId, input.workerId, (context) => {
+          const current = context.exceptionsByWorker.get(input.workerId) ?? [];
+          context.exceptionsByWorker.set(
+            input.workerId,
+            current.filter((row) => row.localDate !== input.localDate),
+          );
+        });
+        await ports.store.clearScheduleException(input.workerId, input.localDate);
+      });
+    },
+    async addBusinessClosure(input) {
+      if (!(input.start < input.end)) {
+        throw new ValidationError("invalid closure");
+      }
+      return ports.unitOfWork.execute(async () => {
+        requireStaff(await ports.store.findStaffAccess(input.businessId, input.actorIdentityId), "configure");
+        if (!input.isDisruption) {
+          await rejectUnlessBookingsFit(input.businessId, undefined, (context) => {
+            context.closures = [...context.closures, { start: input.start, end: input.end }];
+          });
+        }
+        const closureId = randomUUID();
+        await ports.store.insertClosure({
+          id: closureId,
+          businessId: input.businessId,
+          start: input.start,
+          end: input.end,
+          isDisruption: input.isDisruption,
+        });
+        return { closureId };
+      });
+    },
+    async listAffectedAppointments(input) {
+      const access = await ports.store.findStaffAccess(input.businessId, input.actorIdentityId);
+      if (!access || access.revokedAt) {
+        throw new DenialError();
+      }
+      const context = await loadFitContext(input.businessId);
+      const affected = context.occupancy.filter((row) => !appointmentFits(row, context));
+      const visible =
+        access.appointmentScope === "own_worker" ? affected.filter((row) => row.workerId === access.workerId) : affected;
+      return visible.map((row) => ({
+        appointmentId: row.appointmentId,
+        workerId: row.workerId,
+        start: row.start,
+        end: row.end,
+      }));
     },
     async listAvailability(input) {
       const business = await ports.store.getBusiness(input.businessId);
@@ -453,17 +756,19 @@ export function createApplicationBoundary(ports: CorePorts): ApplicationBoundary
         throw new ValidationError("business not found");
       }
       const terms = await effectiveTerms(ports, input.businessId, input.workerId, input.serviceIds);
-      const hours = await ports.store.listWorkingHours(input.workerId);
+      const weekday = weekdayOfLocalDate(business.timeZone, input.localDate);
+      const schedule = await hoursAndClosures(input.businessId, input.workerId, input.localDate, weekday);
       const occupied = await ports.store.listOccupancy(input.workerId);
       const starts = listCandidateStarts({
         localDate: input.localDate,
         timeZone: business.timeZone,
         slotIntervalMinutes: business.slotIntervalMinutes,
         durationSeconds: terms.durationSeconds,
-        hours,
+        hours: schedule.hours,
         occupied,
         workerId: input.workerId,
         now: ports.clock.now(),
+        closures: schedule.closures,
       });
       return { starts };
     },

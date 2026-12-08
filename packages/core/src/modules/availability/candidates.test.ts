@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { zonedLocalToUtc } from "../../time.js";
+import { zonedLocalToUtc, zonedParts } from "../../time.js";
 import { listCandidateStarts } from "./candidates.js";
 
 const timeZone = "America/New_York";
@@ -42,4 +42,20 @@ test("omits a start that overlaps supplied occupancy", () => {
     false,
   );
   assert.ok(starts.length < 31);
+});
+
+test("skips nonexistent local starts on the spring-forward Sunday", () => {
+  const starts = listCandidateStarts({
+    localDate: "2026-03-08",
+    timeZone,
+    slotIntervalMinutes: 15,
+    durationSeconds: 900,
+    hours: [{ weekday: 7, startLocal: "01:00", endLocal: "04:00", isBreak: false }],
+    occupied: [],
+    workerId,
+    now: new Date("2026-03-01T12:00:00.000Z"),
+  });
+  assert.equal(starts.some((start) => zonedParts(start, timeZone).hour === 2), false);
+  assert.ok(starts.some((start) => start.getTime() === zonedLocalToUtc(timeZone, 2026, 3, 8, 1, 0).getTime()));
+  assert.ok(starts.some((start) => start.getTime() === zonedLocalToUtc(timeZone, 2026, 3, 8, 3, 0).getTime()));
 });
