@@ -1,0 +1,26 @@
+{
+  "name": "@barber-shop/adapters",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "migrations", "fixtures"],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "node --env-file=../../.env.example --import tsx --test src/**/*.test.ts",
+    "migrate": "node --env-file=../../.env.example --import tsx src/bin/migrate.ts",
+    "fixture": "node --env-file=../../.env.example --import tsx src/bin/fixture.ts"
+  },
+  "dependencies": {
+    "@barber-shop/core": "0.0.0",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.15.6"
+  }
+}

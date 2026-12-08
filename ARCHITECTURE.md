@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Domain, module, customization, deployment, persistence, stack and decision-log format are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6), [issue #8](https://github.com/imriShCodeArt/barber-shop/issues/8), [issue #23](https://github.com/imriShCodeArt/barber-shop/issues/23), [issue #22](https://github.com/imriShCodeArt/barber-shop/issues/22), [issue #4](https://github.com/imriShCodeArt/barber-shop/issues/4), [issue #7](https://github.com/imriShCodeArt/barber-shop/issues/7)). Toolchain install and documented commands wait for Phase 3.
+**Status:** Domain, module, customization, deployment, persistence, stack and decision-log format are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6), [issue #8](https://github.com/imriShCodeArt/barber-shop/issues/8), [issue #23](https://github.com/imriShCodeArt/barber-shop/issues/23), [issue #22](https://github.com/imriShCodeArt/barber-shop/issues/22), [issue #4](https://github.com/imriShCodeArt/barber-shop/issues/4), [issue #7](https://github.com/imriShCodeArt/barber-shop/issues/7)). The monorepo, PostgreSQL migrations and documented commands are in the repository ([issue #25](https://github.com/imriShCodeArt/barber-shop/issues/25)). CI and the booking slice wait for later Phase 3 issues.
 
 ## Constraints
 
@@ -104,7 +104,7 @@ Rules:
 5. Access does not depend on other core modules. Other modules receive an authorization decision; they do not implement permission rules. A staff-to-worker link is an identifier, not a Workforce dependency.
 6. Supporting modules may read Business configuration when they need the business time zone or currency. They do not own that policy.
 
-An application boundary composes multi-module writes. Whether that boundary is a small core package or lives in each app is a packaging question for [#4](https://github.com/imriShCodeArt/barber-shop/issues/4). It is not an eighth domain module and it does not own appointments, hours or permissions.
+An application boundary composes multi-module writes. That boundary lives in `packages/core` (`createApplicationBoundary`). It is not an eighth domain module and it does not own appointments, hours or permissions.
 
 ### Cross-module coordination
 
@@ -153,12 +153,7 @@ The MVP needs no notification, payment or App Factory port.
 
 ### Open questions
 
-Non-blocking for the module map, and not decided here:
-
-- How packages and repositories group these modules ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4)).
-- Where the application composition boundary lives ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4)).
-- Persistence, concurrency, identity adapters and credential format ([#22](https://github.com/imriShCodeArt/barber-shop/issues/22)).
-- Independent deployment versus shared tenancy ([#23](https://github.com/imriShCodeArt/barber-shop/issues/23)).
+Resolved later in this document: packaging and the application composition boundary ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4), [#25](https://github.com/imriShCodeArt/barber-shop/issues/25)); persistence and identity adapters ([#22](https://github.com/imriShCodeArt/barber-shop/issues/22)); independent deployment ([#23](https://github.com/imriShCodeArt/barber-shop/issues/23)).
 
 ### Review points
 
@@ -214,9 +209,10 @@ A developer must be able to run the core with their own adapters and no App Fact
 
 ### Open questions
 
-- Adapter and credential details ([#22](https://github.com/imriShCodeArt/barber-shop/issues/22)).
-- Whether optional UI lives in the same repository ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4)).
+- Concrete credential and session encodings, expiry durations and recovery-message copy.
+- Optional UI package (omit-able; not required to use `core`).
 - Second reference app business type (Phase 5).
+- HTTP/UI library for `apps/barber-shop`.
 
 ### Review points
 
@@ -269,7 +265,7 @@ Accepted in [#22](https://github.com/imriShCodeArt/barber-shop/issues/22). This 
 | Document or event store only | Overlap exclusion, unique links and “failure changes nothing” are harder to enforce in the store. |
 | Shared multi-tenant cloud database | Conflicts with accepted independent deployment. Not the open-core default. |
 
-The SQL engine is proposed with the stack in [#4](https://github.com/imriShCodeArt/barber-shop/issues/4). The engine must support atomic transactions, uniqueness, and a way to reject overlapping worker intervals (exclusion, equivalent unique range, or serializable check plus a uniqueness constraint).
+PostgreSQL 16 is the SQL engine ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4), [#25](https://github.com/imriShCodeArt/barber-shop/issues/25)). Same-worker occupancy uses a GiST exclusion constraint on a half-open `tstzrange`.
 
 ### Concurrency
 
@@ -308,7 +304,7 @@ Accepted: one transactional store per deployment is the default; overlap, revisi
 
 ## Stack, repository layout and build/test workflow
 
-Accepted in [#4](https://github.com/imriShCodeArt/barber-shop/issues/4). This does not install a toolchain, packages or CI by itself. Phase 3 implements the layout and commands.
+Accepted in [#4](https://github.com/imriShCodeArt/barber-shop/issues/4). Layout, toolchain and commands are implemented in [#25](https://github.com/imriShCodeArt/barber-shop/issues/25). CI is [#26](https://github.com/imriShCodeArt/barber-shop/issues/26).
 
 ### Repository shape
 
@@ -333,33 +329,30 @@ Seven bounded contexts do not become seven packages. Optional UI, if added later
 
 | Choice | Alternative | Why this default |
 | --- | --- | --- |
-| TypeScript on Node.js (current LTS) for core, adapters and apps | JVM, .NET, Go, Python | One language for library and web apps; fits agencies and AI-agent contributors; in-process use of core (the core is not an HTTP server). |
-| PostgreSQL as the SQL engine | SQLite, MySQL, other SQL | Exclusion/range constraints can enforce same-worker `[start, end)` overlap in the store, matching [#22](https://github.com/imriShCodeArt/barber-shop/issues/22). One database per independent deployment. |
+| TypeScript on Node.js 24 (current LTS) for core, adapters and apps | JVM, .NET, Go, Python | One language for library and web apps; fits agencies and AI-agent contributors; in-process use of core (the core is not an HTTP server). |
+| PostgreSQL 16 as the SQL engine | SQLite, MySQL, other SQL | Exclusion/range constraints enforce same-worker `[start, end)` overlap in the store, matching [#22](https://github.com/imriShCodeArt/barber-shop/issues/22). One database per independent deployment. |
 | Versioned SQL migrations as the schema source of truth | ORM-generated schema | Overlap exclusion, uniqueness and append-only revisions stay explicit. An ORM is optional for queries, not the owner of the schema. |
-| Workspace tool (pnpm or npm workspaces) | Polyrepo publishes only | Enforces app → core → nothing-from-apps. Exact tool is an open question below. |
+| npm workspaces | pnpm, polyrepo publishes only | Ships with Node.js 24; enforces app → core → nothing-from-apps. |
 
 Apps own HTTP, routing and UI. The open core is called in-process. No mandatory cloud host, identity vendor or App Factory.
 
 ### Build and test
 
-Phase 3 documents and implements commands. Intended checks:
+Commands are documented in [CONTRIBUTING.md](CONTRIBUTING.md):
 
-- Install, typecheck, unit tests for `core`, adapter integration tests against PostgreSQL using synthetic fixtures, and a later app end-to-end path.
-- CI on pull requests to `main`. No secrets or personal data in fixtures.
-- Core tests must pass without `apps/` UI.
-
-Commands do not exist yet and must not be assumed ([CONTRIBUTING.md](CONTRIBUTING.md)).
+- Install, typecheck, unit tests for `core`, adapter integration tests against PostgreSQL using synthetic fixtures.
+- Core tests must pass without `apps/` UI and without PostgreSQL.
+- CI on pull requests to `main` is [#26](https://github.com/imriShCodeArt/barber-shop/issues/26). No secrets or personal data in fixtures.
+- App end-to-end booking is [#27](https://github.com/imriShCodeArt/barber-shop/issues/27).
 
 ### Open questions
 
 - Published package scope/name at first release.
-- Exact Node.js LTS and PostgreSQL major versions.
-- pnpm vs npm workspaces.
-- Whether the barber shop app’s HTTP/UI library is chosen with Phase 3 or left entirely to that app.
+- HTTP/UI library for `apps/barber-shop` (left to the app; not required to use `core`).
 
 ### Review points
 
-Accepted: this repository stays a monorepo; packages follow #6 dependency direction; one core package plus adapters, not one package per context; TypeScript/Node and PostgreSQL are the defaults; the core remains a library, not a required HTTP service; no toolchain is installed by accepting the text alone.
+Accepted: this repository stays a monorepo; packages follow #6 dependency direction; one core package plus adapters, not one package per context; TypeScript on Node.js 24, PostgreSQL 16 and npm workspaces are the defaults; the core remains a library, not a required HTTP service.
 
 ## Decision log
 

@@ -29,7 +29,27 @@ Thank you for contributing to the open-source appointment application framework.
 
 Keep business logic separate from presentation, preserve independent use of the open core, and avoid unnecessary dependencies. Consider accessibility, localization, security, privacy, and scheduling consistency. Never commit credentials, real customer data, or material you cannot license.
 
-Development commands will be documented once the toolchain is chosen. Do not assume planned functionality already exists.
+## Development commands
+
+Requires **Node.js 24** (current LTS) and **Docker** for PostgreSQL 16. npm workspaces are the package manager (npm ships with Node). Compose publishes Postgres on host port **5433** so it does not collide with a local server on 5432.
+
+```text
+npm install
+npm run typecheck
+npm test
+npm run db:up
+npm run db:migrate
+npm run db:fixture
+npm run test:adapters
+npm run test:app
+```
+
+- `npm test` runs `packages/core` unit tests and does not need PostgreSQL or `apps/` UI.
+- `npm run test:adapters` runs PostgreSQL integration tests against `TEST_DATABASE_URL` (defaults from `.env.example`).
+- `.env.example` holds local Compose credentials only. Copy to `.env` if you override them. Never commit `.env` or personal data.
+- Fixtures in `packages/adapters/fixtures/synthetic.sql` are synthetic.
+
+HTTP and UI libraries are not chosen yet. The barber shop app currently wires core ports to default adapters.
 
 ## Review and licensing
 
