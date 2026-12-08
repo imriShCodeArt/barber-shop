@@ -48,7 +48,7 @@ npm run deploy:local
 
 - `npm test` runs `packages/core` unit tests and does not need PostgreSQL or `apps/` UI.
 - `npm run test:adapters` runs PostgreSQL integration tests against `TEST_DATABASE_URL` (defaults from `.env.example`).
-- `npm run test:e2e` migrates, loads synthetic fixtures, and covers the booking slice: configure a business, list availability without reserving, persist a booking, and deny unauthorized callers. The e2e files share one database and run sequentially.
+- `npm run test:e2e` migrates, loads synthetic fixtures, and covers booking plus setup, staff access, catalog and customer account recovery. The e2e files share one database and run sequentially.
 - `.env.example` holds local Compose credentials only. Copy to `.env` if you override them. Never commit `.env`, `*.pem`, `*.key`, or personal data. See [SECURITY.md](SECURITY.md).
 - Fixtures in `packages/adapters/fixtures/synthetic.sql` are synthetic.
 

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { ValidationError } from "../errors.js";
-import { addMoney, type Money } from "../money.js";
+import { addMoney, parseMoney, type Money } from "../money.js";
 import { requireStaff } from "../modules/access/authorize.js";
 import { listCandidateStarts } from "../modules/availability/candidates.js";
 import { intervalFitsHours } from "../modules/availability/fit.js";
@@ -33,12 +33,15 @@ export type ApplicationBoundary = {
     name: string;
     price: Money;
     durationSeconds: number;
+    categoryId?: string;
   }): Promise<{ serviceId: string }>;
   assignWorkerService(input: {
     actorIdentityId: string;
     businessId: string;
     workerId: string;
     serviceId: string;
+    priceOverride?: Money;
+    durationOverrideSeconds?: number;
   }): Promise<void>;
   setWeeklyHours(input: {
     actorIdentityId: string;
@@ -66,6 +69,69 @@ export type ApplicationBoundary = {
     idempotencyKey: string;
     channel?: "online" | "phone" | "walk_in" | "other";
   }): Promise<{ appointmentId: string }>;
+  readBusiness(businessId: string): Promise<{
+    id: string;
+    name: string;
+    timeZone: string;
+    currency: string;
+    slotIntervalMinutes: number;
+    bookingHorizonDays: number;
+  }>;
+  updateBusinessProfile(input: {
+    actorIdentityId: string;
+    businessId: string;
+    name: string;
+    timeZone: string;
+    currency: string;
+  }): Promise<void>;
+  updateBookingPolicy(input: {
+    actorIdentityId: string;
+    businessId: string;
+    slotIntervalMinutes: number;
+    bookingHorizonDays: number;
+  }): Promise<void>;
+  grantStaffAccess(input: {
+    actorIdentityId: string;
+    businessId: string;
+    userIdentityId: string;
+    role: "owner" | "staff";
+    appointmentScope: "business" | "own_worker";
+    workerId?: string;
+  }): Promise<void>;
+  revokeStaffAccess(input: { actorIdentityId: string; businessId: string; userIdentityId: string }): Promise<void>;
+  updateWorker(input: { actorIdentityId: string; businessId: string; workerId: string; displayName: string }): Promise<void>;
+  setWorkerActive(input: { actorIdentityId: string; businessId: string; workerId: string; active: boolean }): Promise<void>;
+  addServiceCategory(input: { actorIdentityId: string; businessId: string; name: string }): Promise<{ categoryId: string }>;
+  updateService(input: {
+    actorIdentityId: string;
+    businessId: string;
+    serviceId: string;
+    name: string;
+    price: Money;
+    durationSeconds: number;
+    active: boolean;
+    categoryId?: string;
+  }): Promise<void>;
+  updateWorkerService(input: {
+    actorIdentityId: string;
+    businessId: string;
+    workerId: string;
+    serviceId: string;
+    priceOverride?: Money;
+    durationOverrideSeconds?: number;
+  }): Promise<void>;
+  removeWorkerService(input: { actorIdentityId: string; businessId: string; workerId: string; serviceId: string }): Promise<void>;
+  readEffectiveTerms(input: {
+    businessId: string;
+    workerId: string;
+    serviceIds: string[];
+  }): Promise<{ currency: string; items: Quote["items"]; durationSeconds: number; total: Money }>;
+  registerAccount(input: { login: string; password: string }): Promise<{ userIdentityId: string }>;
+  signIn(input: { login: string; password: string }): Promise<{ userIdentityId: string; sessionId: string } | undefined>;
+  signOut(input: { sessionId: string }): Promise<void>;
+  authenticatedIdentity(sessionId: string): Promise<string | undefined>;
+  requestAccountRecovery(input: { login: string }): Promise<{ secret: string } | undefined>;
+  completeAccountRecovery(input: { login: string; secret: string; newPassword: string }): Promise<void>;
 };
 
 async function effectiveTerms(
@@ -106,6 +172,78 @@ async function effectiveTerms(
   return { items, durationSeconds, total };
 }
 
+const RECOVERY_TTL_MS = 60 * 60 * 1000;
+
+function assertText(value: string, label: string): string {
+  const trimmed = value.trim();
+  if (trimmed.length === 0) {
+    throw new ValidationError(`${label} is required`);
+  }
+  return trimmed;
+}
+
+function assertTimeZone(timeZone: string): void {
+  try {
+    Intl.DateTimeFormat("en-US", { timeZone }).format();
+  } catch {
+    throw new ValidationError("invalid time zone");
+  }
+}
+
+function assertCurrency(currency: string): string {
+  const trimmed = currency.trim();
+  if (trimmed.length === 0) {
+    throw new ValidationError("currency is required");
+  }
+  return trimmed;
+}
+
+function assertPolicy(slotIntervalMinutes: number, bookingHorizonDays: number): void {
+  if (!Number.isInteger(slotIntervalMinutes) || slotIntervalMinutes <= 0) {
+    throw new ValidationError("slot interval must be positive");
+  }
+  if (!Number.isInteger(bookingHorizonDays) || bookingHorizonDays <= 0) {
+    throw new ValidationError("booking horizon must be positive");
+  }
+}
+
+function assertPrice(price: string): void {
+  try {
+    parseMoney(price);
+  } catch {
+    throw new ValidationError("invalid price");
+  }
+}
+
+function assertDuration(durationSeconds: number): void {
+  if (!Number.isInteger(durationSeconds) || durationSeconds <= 0) {
+    throw new ValidationError("duration must be positive");
+  }
+}
+
+function assertLogin(login: string): string {
+  const trimmed = login.trim();
+  if (trimmed.length < 3 || /\s/.test(trimmed)) {
+    throw new ValidationError("invalid login");
+  }
+  return trimmed;
+}
+
+function assertPassword(password: string): void {
+  if (password.length < 8) {
+    throw new ValidationError("password must be at least 8 characters");
+  }
+}
+
+function assertOptionalTerms(priceOverride: Money | undefined, durationOverrideSeconds: number | undefined): void {
+  if (priceOverride !== undefined) {
+    assertPrice(priceOverride);
+  }
+  if (durationOverrideSeconds !== undefined) {
+    assertDuration(durationOverrideSeconds);
+  }
+}
+
 function assertSlotAndHorizon(input: {
   start: Date;
   now: Date;
@@ -131,6 +269,39 @@ function assertSlotAndHorizon(input: {
 }
 
 export function createApplicationBoundary(ports: CorePorts): ApplicationBoundary {
+  async function requireCategory(businessId: string, categoryId: string | undefined): Promise<void> {
+    if (!categoryId) {
+      return;
+    }
+    const category = await ports.store.getCategory(categoryId);
+    if (!category || category.businessId !== businessId) {
+      throw new ValidationError("category unavailable");
+    }
+  }
+
+  async function requireWorker(businessId: string, workerId: string) {
+    const worker = await ports.store.getWorker(workerId);
+    if (!worker || worker.businessId !== businessId) {
+      throw new ValidationError("worker unavailable");
+    }
+    return worker;
+  }
+
+  async function requireService(businessId: string, serviceId: string) {
+    const service = await ports.store.getService(serviceId);
+    if (!service || service.businessId !== businessId) {
+      throw new ValidationError("service unavailable");
+    }
+    return service;
+  }
+
+  async function assertFutureBookingsAllow(businessId: string, blocked: (item: { workerId: string; serviceId: string }) => boolean): Promise<void> {
+    const items = await ports.store.listFutureConfirmedItems(businessId, ports.clock.now());
+    if (items.some(blocked)) {
+      throw new ValidationError("resolve future bookings first");
+    }
+  }
+
   async function quote(input: {
     businessId: string;
     workerId: string;
@@ -177,13 +348,20 @@ export function createApplicationBoundary(ports: CorePorts): ApplicationBoundary
   return {
     ports,
     async initializeBusiness(input) {
+      const name = assertText(input.name, "name");
+      assertTimeZone(input.timeZone);
+      const currency = assertCurrency(input.currency);
+      assertPolicy(input.slotIntervalMinutes, input.bookingHorizonDays);
       return ports.unitOfWork.execute(async () => {
+        if (!(await ports.identity.exists(input.actorIdentityId))) {
+          throw new ValidationError("owner identity is required");
+        }
         const businessId = randomUUID();
         await ports.store.insertBusiness({
           id: businessId,
-          name: input.name,
+          name,
           timeZone: input.timeZone,
-          currency: input.currency,
+          currency,
           slotIntervalMinutes: input.slotIntervalMinutes,
           bookingHorizonDays: input.bookingHorizonDays,
         });
@@ -200,26 +378,32 @@ export function createApplicationBoundary(ports: CorePorts): ApplicationBoundary
       });
     },
     async addWorker(input) {
+      const displayName = assertText(input.displayName, "display name");
       return ports.unitOfWork.execute(async () => {
         requireStaff(await ports.store.findStaffAccess(input.businessId, input.actorIdentityId), "configure");
         const workerId = randomUUID();
         await ports.store.insertWorker({
           id: workerId,
           businessId: input.businessId,
-          displayName: input.displayName,
+          displayName,
           active: true,
         });
         return { workerId };
       });
     },
     async addService(input) {
+      const name = assertText(input.name, "name");
+      assertPrice(input.price);
+      assertDuration(input.durationSeconds);
       return ports.unitOfWork.execute(async () => {
         requireStaff(await ports.store.findStaffAccess(input.businessId, input.actorIdentityId), "configure");
+        await requireCategory(input.businessId, input.categoryId);
         const serviceId = randomUUID();
         await ports.store.insertService({
           id: serviceId,
           businessId: input.businessId,
-          name: input.name,
+          categoryId: input.categoryId,
+          name,
           defaultPrice: input.price,
           defaultDurationSeconds: input.durationSeconds,
           active: true,
@@ -228,20 +412,21 @@ export function createApplicationBoundary(ports: CorePorts): ApplicationBoundary
       });
     },
     async assignWorkerService(input) {
-      await ports.unitOfWork.execute(async () => {
+      assertOptionalTerms(input.priceOverride, input.durationOverrideSeconds);
+      return ports.unitOfWork.execute(async () => {
         requireStaff(await ports.store.findStaffAccess(input.businessId, input.actorIdentityId), "configure");
-        const worker = await ports.store.getWorker(input.workerId);
-        const service = await ports.store.getService(input.serviceId);
-        if (!worker || !service || worker.businessId !== input.businessId || service.businessId !== input.businessId) {
-          throw new ValidationError("worker or service unavailable");
+        await requireWorker(input.businessId, input.workerId);
+        await requireService(input.businessId, input.serviceId);
+        if (await ports.store.getWorkerService(input.workerId, input.serviceId)) {
+          throw new ValidationError("already eligible");
         }
         await ports.store.insertWorkerService({
           id: randomUUID(),
           businessId: input.businessId,
           workerId: input.workerId,
           serviceId: input.serviceId,
-          priceOverride: undefined,
-          durationOverrideSeconds: undefined,
+          priceOverride: input.priceOverride,
+          durationOverrideSeconds: input.durationOverrideSeconds,
         });
       });
     },
@@ -352,6 +537,221 @@ export function createApplicationBoundary(ports: CorePorts): ApplicationBoundary
         });
         return { appointmentId };
       });
+    },
+    async readBusiness(businessId) {
+      const business = await ports.store.getBusiness(businessId);
+      if (!business) {
+        throw new ValidationError("business not found");
+      }
+      return business;
+    },
+    async updateBusinessProfile(input) {
+      const name = assertText(input.name, "name");
+      assertTimeZone(input.timeZone);
+      const currency = assertCurrency(input.currency);
+      return ports.unitOfWork.execute(async () => {
+        requireStaff(await ports.store.findStaffAccess(input.businessId, input.actorIdentityId), "administer");
+        const current = await ports.store.getBusiness(input.businessId);
+        if (!current) {
+          throw new ValidationError("business not found");
+        }
+        const localeChanged = input.timeZone !== current.timeZone || currency !== current.currency;
+        if (localeChanged && (await ports.store.countAppointments(input.businessId)) > 0) {
+          throw new ValidationError("time zone and currency are fixed after appointment history");
+        }
+        await ports.store.updateBusiness({ ...current, name, timeZone: input.timeZone, currency });
+      });
+    },
+    async updateBookingPolicy(input) {
+      assertPolicy(input.slotIntervalMinutes, input.bookingHorizonDays);
+      return ports.unitOfWork.execute(async () => {
+        requireStaff(await ports.store.findStaffAccess(input.businessId, input.actorIdentityId), "administer");
+        const current = await ports.store.getBusiness(input.businessId);
+        if (!current) {
+          throw new ValidationError("business not found");
+        }
+        await ports.store.updateBusiness({
+          ...current,
+          slotIntervalMinutes: input.slotIntervalMinutes,
+          bookingHorizonDays: input.bookingHorizonDays,
+        });
+      });
+    },
+    async grantStaffAccess(input) {
+      return ports.unitOfWork.execute(async () => {
+        requireStaff(await ports.store.findStaffAccess(input.businessId, input.actorIdentityId), "administer");
+        if (!(await ports.identity.exists(input.userIdentityId))) {
+          throw new ValidationError("identity not found");
+        }
+        if (input.appointmentScope === "own_worker" && !input.workerId) {
+          throw new ValidationError("own-worker access requires a worker");
+        }
+        if (input.workerId) {
+          await requireWorker(input.businessId, input.workerId);
+        }
+        const existing = await ports.store.findStaffAccess(input.businessId, input.userIdentityId);
+        if (existing?.role === "owner" && !existing.revokedAt && input.role !== "owner") {
+          const owners = await ports.store.lockActiveOwners(input.businessId);
+          if (owners.length <= 1) {
+            throw new ValidationError("last owner cannot be removed");
+          }
+        }
+        const next = {
+          id: existing?.id ?? randomUUID(),
+          businessId: input.businessId,
+          userIdentityId: input.userIdentityId,
+          role: input.role,
+          appointmentScope: input.appointmentScope,
+          workerId: input.workerId,
+          revokedAt: undefined,
+        };
+        if (existing) {
+          await ports.store.updateStaffAccess(next);
+        } else {
+          await ports.store.insertStaffAccess(next);
+        }
+      });
+    },
+    async revokeStaffAccess(input) {
+      return ports.unitOfWork.execute(async () => {
+        requireStaff(await ports.store.findStaffAccess(input.businessId, input.actorIdentityId), "administer");
+        const existing = await ports.store.findStaffAccess(input.businessId, input.userIdentityId);
+        if (!existing || existing.revokedAt) {
+          return;
+        }
+        if (existing.role === "owner") {
+          const owners = await ports.store.lockActiveOwners(input.businessId);
+          if (owners.length <= 1) {
+            throw new ValidationError("last owner cannot be removed");
+          }
+        }
+        await ports.store.updateStaffAccess({ ...existing, revokedAt: ports.clock.now() });
+      });
+    },
+    async updateWorker(input) {
+      const displayName = assertText(input.displayName, "display name");
+      return ports.unitOfWork.execute(async () => {
+        requireStaff(await ports.store.findStaffAccess(input.businessId, input.actorIdentityId), "configure");
+        const worker = await requireWorker(input.businessId, input.workerId);
+        await ports.store.updateWorker({ ...worker, displayName });
+      });
+    },
+    async setWorkerActive(input) {
+      return ports.unitOfWork.execute(async () => {
+        requireStaff(await ports.store.findStaffAccess(input.businessId, input.actorIdentityId), "configure");
+        const worker = await requireWorker(input.businessId, input.workerId);
+        if (!input.active) {
+          await assertFutureBookingsAllow(input.businessId, (item) => item.workerId === input.workerId);
+        }
+        await ports.store.updateWorker({ ...worker, active: input.active });
+      });
+    },
+    async addServiceCategory(input) {
+      const name = assertText(input.name, "name");
+      return ports.unitOfWork.execute(async () => {
+        requireStaff(await ports.store.findStaffAccess(input.businessId, input.actorIdentityId), "configure");
+        const categoryId = randomUUID();
+        await ports.store.insertCategory({ id: categoryId, businessId: input.businessId, name });
+        return { categoryId };
+      });
+    },
+    async updateService(input) {
+      const name = assertText(input.name, "name");
+      assertPrice(input.price);
+      assertDuration(input.durationSeconds);
+      return ports.unitOfWork.execute(async () => {
+        requireStaff(await ports.store.findStaffAccess(input.businessId, input.actorIdentityId), "configure");
+        const service = await requireService(input.businessId, input.serviceId);
+        await requireCategory(input.businessId, input.categoryId);
+        if (!input.active) {
+          await assertFutureBookingsAllow(input.businessId, (item) => item.serviceId === input.serviceId);
+        }
+        await ports.store.updateService({
+          ...service,
+          name,
+          defaultPrice: input.price,
+          defaultDurationSeconds: input.durationSeconds,
+          active: input.active,
+          categoryId: input.categoryId,
+        });
+      });
+    },
+    async updateWorkerService(input) {
+      assertOptionalTerms(input.priceOverride, input.durationOverrideSeconds);
+      return ports.unitOfWork.execute(async () => {
+        requireStaff(await ports.store.findStaffAccess(input.businessId, input.actorIdentityId), "configure");
+        await requireWorker(input.businessId, input.workerId);
+        await requireService(input.businessId, input.serviceId);
+        const existing = await ports.store.getWorkerService(input.workerId, input.serviceId);
+        if (!existing) {
+          throw new ValidationError("worker is not eligible");
+        }
+        await ports.store.updateWorkerService({
+          workerId: input.workerId,
+          serviceId: input.serviceId,
+          priceOverride: input.priceOverride,
+          durationOverrideSeconds: input.durationOverrideSeconds,
+        });
+      });
+    },
+    async removeWorkerService(input) {
+      return ports.unitOfWork.execute(async () => {
+        requireStaff(await ports.store.findStaffAccess(input.businessId, input.actorIdentityId), "configure");
+        await assertFutureBookingsAllow(
+          input.businessId,
+          (item) => item.workerId === input.workerId && item.serviceId === input.serviceId,
+        );
+        await ports.store.deleteWorkerService(input.workerId, input.serviceId);
+      });
+    },
+    async readEffectiveTerms(input) {
+      const business = await ports.store.getBusiness(input.businessId);
+      if (!business) {
+        throw new ValidationError("business not found");
+      }
+      const terms = await effectiveTerms(ports, input.businessId, input.workerId, input.serviceIds);
+      return { currency: business.currency, ...terms };
+    },
+    async registerAccount(input) {
+      const login = assertLogin(input.login);
+      assertPassword(input.password);
+      const userIdentityId = await ports.identity.register({ login, password: input.password });
+      return { userIdentityId };
+    },
+    async signIn(input) {
+      const userIdentityId = await ports.identity.authenticate({ login: input.login.trim(), password: input.password });
+      if (!userIdentityId) {
+        return undefined;
+      }
+      const sessionId = await ports.identity.openSession(userIdentityId);
+      return { userIdentityId, sessionId };
+    },
+    async signOut(input) {
+      await ports.identity.signOut(input.sessionId);
+    },
+    async authenticatedIdentity(sessionId) {
+      return ports.identity.resolveSession(sessionId);
+    },
+    async requestAccountRecovery(input) {
+      const now = ports.clock.now();
+      const secret = await ports.identity.beginAccountRecovery({
+        login: input.login.trim(),
+        now,
+        expiresAt: new Date(now.getTime() + RECOVERY_TTL_MS),
+      });
+      return secret ? { secret } : undefined;
+    },
+    async completeAccountRecovery(input) {
+      assertPassword(input.newPassword);
+      const recovered = await ports.identity.completeAccountRecovery({
+        login: input.login.trim(),
+        secret: input.secret,
+        newPassword: input.newPassword,
+        now: ports.clock.now(),
+      });
+      if (!recovered) {
+        throw new ValidationError("recovery rejected");
+      }
     },
   };
 }

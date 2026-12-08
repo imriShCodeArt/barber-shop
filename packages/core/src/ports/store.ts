@@ -27,13 +27,28 @@ export type WorkerRecord = {
   active: boolean;
 };
 
+export type ServiceCategoryRecord = {
+  id: string;
+  businessId: string;
+  name: string;
+};
+
 export type ServiceRecord = {
   id: string;
   businessId: string;
+  categoryId: string | undefined;
   name: string;
   defaultPrice: Money;
   defaultDurationSeconds: number;
   active: boolean;
+};
+
+export type FutureConfirmedItem = {
+  appointmentId: string;
+  workerId: string;
+  serviceId: string;
+  agreedPrice: Money;
+  agreedDurationSeconds: number;
 };
 
 export type WorkerServiceRecord = {
@@ -52,15 +67,26 @@ export type WorkingHourRecord = {
 
 export type OperationalStore = {
   insertBusiness(row: BusinessRecord): Promise<void>;
+  updateBusiness(row: BusinessRecord): Promise<void>;
   getBusiness(id: string): Promise<BusinessRecord | undefined>;
+  countAppointments(businessId: string): Promise<number>;
   insertStaffAccess(row: StaffAccessRecord): Promise<void>;
+  updateStaffAccess(row: StaffAccessRecord): Promise<void>;
   findStaffAccess(businessId: string, userIdentityId: string): Promise<StaffAccessRecord | undefined>;
+  lockActiveOwners(businessId: string): Promise<StaffAccessRecord[]>;
   insertWorker(row: WorkerRecord): Promise<void>;
+  updateWorker(row: WorkerRecord): Promise<void>;
   getWorker(id: string): Promise<WorkerRecord | undefined>;
+  insertCategory(row: ServiceCategoryRecord): Promise<void>;
+  getCategory(id: string): Promise<ServiceCategoryRecord | undefined>;
   insertService(row: ServiceRecord): Promise<void>;
+  updateService(row: ServiceRecord): Promise<void>;
   getService(id: string): Promise<ServiceRecord | undefined>;
   insertWorkerService(row: WorkerServiceRecord & { id: string; businessId: string }): Promise<void>;
+  updateWorkerService(row: WorkerServiceRecord): Promise<void>;
+  deleteWorkerService(workerId: string, serviceId: string): Promise<void>;
   getWorkerService(workerId: string, serviceId: string): Promise<WorkerServiceRecord | undefined>;
+  listFutureConfirmedItems(businessId: string, now: Date): Promise<FutureConfirmedItem[]>;
   replaceWeeklyHours(input: {
     id: string;
     businessId: string;

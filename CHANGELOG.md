@@ -6,6 +6,10 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 
 ## [Unreleased]
 
+### Added
+
+- Business setup, staff access, workers, service categories and effective price/duration, plus customer registration, sign-in, sign-out and account recovery (issue #29). Registration grants no staff access. Catalog edits do not change agreed bookings. Guest booking remains available.
+
 ## [0.1.1] - 2026-12-08
 
 ### Added

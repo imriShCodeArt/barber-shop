@@ -5,7 +5,9 @@ export type { GuestCredentialDelivery } from "./guest-delivery.js";
 export type { UnitOfWork } from "./unit-of-work.js";
 export type {
   BusinessRecord,
+  FutureConfirmedItem,
   OperationalStore,
+  ServiceCategoryRecord,
   ServiceRecord,
   StaffAccessRecord,
   WorkerRecord,

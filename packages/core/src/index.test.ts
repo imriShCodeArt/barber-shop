@@ -13,6 +13,12 @@ test("public surface exports composition and overlap without adapters", () => {
     identity: {
       register: async () => "id",
       authenticate: async () => undefined,
+      exists: async () => false,
+      openSession: async () => "session",
+      signOut: async () => undefined,
+      resolveSession: async () => undefined,
+      beginAccountRecovery: async () => undefined,
+      completeAccountRecovery: async () => false,
     },
     entitlement: { verify: async () => ({ verified: false }) },
     guestDelivery: { deliver: async () => undefined },
