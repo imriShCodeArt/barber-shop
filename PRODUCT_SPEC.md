@@ -1,6 +1,6 @@
 # Product Specification
 
-**Status:** Proposed MVP baseline; founder acceptance of detailed business rules remains pending.
+**Status:** Accepted MVP baseline ([issue #19](https://github.com/imriShCodeArt/barber-shop/issues/19)). Non-blocking implementation questions remain.
 
 ## Goal
 
@@ -67,7 +67,7 @@ Multi-worker bookings, duplicate service selection, parallel services, processin
 | Registered customer books, signs in or views history | Reuse/create a linked record; show only their appointments in the current business; no staff privilege (UC-04/14/15). |
 | Guest record claim, conflicting claim or contact match | Independently verify entitlement to the entire record; reject conflicts or insufficient proof; repeat safely; preserve reservations and prior customer references (UC-16). |
 
-Non-blocking for domain decomposition (resolve before the affected implementation): exact account and guest credential/verification mechanisms and expiry duration, secure account recovery and guest delivery interfaces, implementation-specific policy limits, choice of second reference app, persistence and identity integration. Proposed policy defaults remain subject to founder acceptance.
+Non-blocking for implementation: exact account and guest credential/verification mechanisms and expiry duration, secure account recovery and guest delivery interfaces, implementation-specific policy limits, choice of second reference app, persistence and identity integration.
 
 ## Success criteria
 
