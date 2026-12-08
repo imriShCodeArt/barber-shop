@@ -20,6 +20,7 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 
 ### Changed
 
+- Proposed MVP domain boundaries and bounded contexts in DOMAIN_MODEL.md. Withdrew evaluation of the experimental `draft` branch.
 - Completed the draft MVP scenario review; proposed manual disruption handling, minimal customer management, guest access recovery and basic booking policies; retained advanced automation outside MVP.
 
 - Expanded the milestone roadmap from product definition through architecture, MVP delivery, adoption and optional post-MVP initiatives.

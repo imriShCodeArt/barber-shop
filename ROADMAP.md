@@ -19,8 +19,7 @@
 
 ## Phase 2 — Domain decomposition and architecture
 
-- [ ] Identify domain boundaries and responsibilities; validate them against MVP workflows.
-- [ ] Evaluate the experimental `draft` prototype for reusable code and design lessons without assuming its technology choices.
+- [ ] Identify domain boundaries and responsibilities; validate them against MVP workflows ([#52](https://github.com/imriShCodeArt/barber-shop/issues/52)).
 - [ ] Define module responsibilities, public contracts, dependencies and customization/extension points ([#6](https://github.com/imriShCodeArt/barber-shop/issues/6), [#8](https://github.com/imriShCodeArt/barber-shop/issues/8)).
 - [ ] Select deployment/tenancy model, persistence and concurrency strategy, authentication integration, technology stack and repository structure; record decisions in [ARCHITECTURE.md](ARCHITECTURE.md) ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4), [#7](https://github.com/imriShCodeArt/barber-shop/issues/7)).
 

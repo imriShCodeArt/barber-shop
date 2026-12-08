@@ -1,6 +1,6 @@
 # Agent Guidelines
 
-Read [PRODUCT_SPEC.md](PRODUCT_SPEC.md), [DOMAIN_MODEL.md](DOMAIN_MODEL.md), [ARCHITECTURE.md](ARCHITECTURE.md), [ROADMAP.md](ROADMAP.md) and [CONTRIBUTING.md](CONTRIBUTING.md). `main` is authoritative; `draft` is experimental and must not be copied, merged wholesale or deleted without founder approval.
+Read [PRODUCT_SPEC.md](PRODUCT_SPEC.md), [DOMAIN_MODEL.md](DOMAIN_MODEL.md), [ARCHITECTURE.md](ARCHITECTURE.md), [ROADMAP.md](ROADMAP.md) and [CONTRIBUTING.md](CONTRIBUTING.md). `main` is authoritative. Do not recreate an experimental prototype branch, or copy one into `main`, without an explicit founder decision.
 
 - Work from an issue or explicit maintainer request; discuss substantial scope, public API and architecture decisions first.
 - Product scope and behavior govern domain and architecture. Surface conflicts and update affected docs together. Record significant decisions in `ARCHITECTURE.md`; only the founder accepts them. No upfront external research required.

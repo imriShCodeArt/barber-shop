@@ -22,7 +22,6 @@ Thank you for contributing to the open-source appointment application framework.
 ## Branches
 
 - `main`: authoritative documentation and approved implementation; protected against direct contributions.
-- `draft`: retained experimental prototype for evaluation, not a target for routine contributions or an approved architecture. Do not delete or merge it wholesale without an explicit founder decision.
 - Temporary branches: focused contributions, normally removed after successful merging.
 
 ## Quality expectations

@@ -13,13 +13,14 @@
 
 | Topic | Related issue |
 | --- | --- |
+| Domain boundaries and bounded contexts | [#52](https://github.com/imriShCodeArt/barber-shop/issues/52), proposed in [DOMAIN_MODEL.md](DOMAIN_MODEL.md) |
 | Stack, repository structure, build/test workflow | [#4](https://github.com/imriShCodeArt/barber-shop/issues/4) |
 | Module responsibilities, dependencies and public contracts | [#6](https://github.com/imriShCodeArt/barber-shop/issues/6) |
 | Customization and extension points | [#8](https://github.com/imriShCodeArt/barber-shop/issues/8) |
 | Persistence, concurrency and authentication integration | Evaluate against [PRODUCT_SPEC.md](PRODUCT_SPEC.md) |
 | Independent deployment vs multi-tenancy | Open |
 
-Evaluate the experimental `draft` branch against the product requirements; do not assume its stack or merge it wholesale. Define development commands and quantitative reliability/performance targets when the relevant decisions are made.
+A bounded context in DOMAIN_MODEL.md does not decide a module, package, database, or API. Define development commands and quantitative reliability/performance targets when the relevant decisions are made.
 
 ## Decision log
 

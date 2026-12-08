@@ -1,6 +1,6 @@
 # Domain Model
 
-**Status:** Proposed conceptual model for [issue #2](https://github.com/imriShCodeArt/barber-shop/issues/2), aligned with [PRODUCT_SPEC.md](PRODUCT_SPEC.md). Not a database schema, API or accepted architecture.
+**Status:** Proposed conceptual model for [issue #2](https://github.com/imriShCodeArt/barber-shop/issues/2), aligned with [PRODUCT_SPEC.md](PRODUCT_SPEC.md). The domain boundaries below are a proposal for [issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52). Not a database schema, API, module map, or accepted architecture.
 
 ## Core concepts
 
@@ -71,6 +71,38 @@ Cardinalities are conceptual, not storage instructions. Each appointment has exa
 
 ## Open decisions
 
-Non-blocking for domain boundaries: exact guest credential, verification and secure delivery mechanisms/expiry; identity, persistence, concurrency and deployment/tenancy mechanisms; implementation-specific policy limits. Business-scoped explicit customer reuse, slot/horizon defaults, no duplicate services and fixed time zone/currency after booking history are proposed in PRODUCT_SPEC.md. Cross-business scheduling, locations, in-service amendments, conditional add-ons and bundles remain deferred.
+Non-blocking for these boundaries: exact guest credential, verification and secure delivery mechanisms/expiry; identity, persistence, concurrency and deployment/tenancy mechanisms; implementation-specific policy limits. Business-scoped explicit customer reuse, slot/horizon defaults, no duplicate services and fixed time zone/currency after booking history are proposed in PRODUCT_SPEC.md. Cross-business scheduling, locations, in-service amendments, conditional add-ons and bundles remain deferred.
 
-See [PRODUCT_SPEC.md](PRODUCT_SPEC.md) for behavioral rules. Next: record founder acceptance of the revised MVP baseline, then identify domain boundaries and evaluate the experimental `draft` prototype.
+See [PRODUCT_SPEC.md](PRODUCT_SPEC.md) for behavioral rules. This boundary proposal is ready for founder review (#52). Module boundaries ([#6](https://github.com/imriShCodeArt/barber-shop/issues/6)) follow acceptance of the map.
+
+## Domain boundaries
+
+Proposal for [#52](https://github.com/imriShCodeArt/barber-shop/issues/52). These are business boundaries. A context does not decide a package, database, or API, and it does not have to become one module. Capabilities listed as deferred in PRODUCT_SPEC.md stay outside the map. The MVP has no generic subdomain: the authentication mechanism, credential format, persistence, and deployment remain architecture choices.
+
+| Context | Role | Owns | Use cases |
+| --- | --- | --- | --- |
+| Business configuration | Supporting | Business identity, time zone, currency, slot interval, and booking horizon | UC-10 |
+| Catalog | Supporting | ServiceCategory, Service, and WorkerService, including eligibility and price or duration overrides | UC-01 |
+| Workforce | Supporting | Worker display identity and active status, independent of login | UC-11 |
+| Availability | Supporting | WorkingSchedule, ScheduleException, BusinessClosure, and the calculation of effective hours | UC-02 schedule configuration; the time query in UC-03 |
+| Customers | Supporting | Customer name and contact method | UC-13; creating or selecting the customer in UC-04 and UC-07 |
+| Booking | Core | Appointment, AppointmentRevision, AppointmentService, channel, lifecycle, and the current capacity-blocking interval | UC-04, UC-05, UC-06, UC-07, and UC-08. UC-03 discovers times and does not write a reservation |
+| Access | Supporting | UserIdentity, StaffAccess, and AppointmentAccess | UC-09, the initial owner grant in UC-10, UC-12, and the permission check on every protected operation |
+
+Names stay the ones in the concept table. Contexts do not rename service, worker, customer, or appointment.
+
+### Cross-context rules
+
+- Only Booking creates, replaces, or releases a capacity-blocking interval. Availability stores hours, exceptions, and closures, then subtracts Booking's current blocking intervals. Availability does not store reservations.
+- A quote reads Catalog for effective terms, Workforce for the active worker, Business configuration for the slot grid and horizon, and Availability for an interval that fits. Discovery exposes no other customer's details and does not reserve capacity.
+- Commitment rechecks eligibility, availability, quoted terms, and Access. Booking copies the agreed worker, order, price, duration, and start onto an immutable revision. Later catalog edits do not change that revision.
+- An amendment stays in Booking. It keeps the same appointment, business, and customer. Time-only changes and retained items for the same worker keep agreed terms. New items, and every item after a worker change, read current Catalog terms. The conflict check ignores that appointment's current interval. Failure leaves the previous revision in place. A repeated cancellation changes nothing.
+- A normal Catalog or Workforce change that would invalidate a future confirmed appointment waits until those appointments are resolved. An explicit disruption is the exception: Availability records the worker exception, closure, or overrun immediately and blocks new commitments there. Booking lists the affected confirmed appointments for a manual amendment, cancellation, or later outcome. No context cancels, reassigns, or reprices them automatically.
+- Outcomes stay in Booking. Completed, No-show, and Unserved keep the reserved interval, so an early finish is not new Availability. An overrun is a disruption. Later bookings are not shifted.
+- A guest booking may create a customer, and a manual booking may select one explicitly. Booking does not change the customer on an existing appointment. Correcting contact details does not transfer AppointmentAccess.
+- Access authorizes each protected operation. Worker eligibility is not staff permission. A staff member's optional link to a worker is a reference from Access to Workforce. Guest recovery replaces access and does not change the reservation. The first owner grant is created with the business.
+- Every operational reference stays inside one Business. That business is the isolation boundary for every context.
+
+### Review points
+
+The map is proposed, not accepted. The ownership choices to confirm are: Worker belongs to Workforce and WorkerService belongs to Catalog; schedules and closures belong to Availability rather than to the worker record or to business policy; staff grants and guest appointment grants share Access; outcomes remain inside Booking.
