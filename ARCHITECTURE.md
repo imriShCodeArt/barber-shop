@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Domain boundaries, the conceptual module map, customization/extension points, independent repeating deployment, and persistence/concurrency/authentication are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6), [issue #8](https://github.com/imriShCodeArt/barber-shop/issues/8), [issue #23](https://github.com/imriShCodeArt/barber-shop/issues/23), [issue #22](https://github.com/imriShCodeArt/barber-shop/issues/22)). Stack, repository layout and build/test workflow are proposed for [issue #4](https://github.com/imriShCodeArt/barber-shop/issues/4).
+**Status:** Domain, module, customization, deployment, persistence and stack choices are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6), [issue #8](https://github.com/imriShCodeArt/barber-shop/issues/8), [issue #23](https://github.com/imriShCodeArt/barber-shop/issues/23), [issue #22](https://github.com/imriShCodeArt/barber-shop/issues/22), [issue #4](https://github.com/imriShCodeArt/barber-shop/issues/4)). Toolchain install and documented commands wait for Phase 3. Decision-log confirmation is [issue #7](https://github.com/imriShCodeArt/barber-shop/issues/7).
 
 ## Constraints
 
@@ -16,7 +16,7 @@
 | Domain boundaries and bounded contexts | [#52](https://github.com/imriShCodeArt/barber-shop/issues/52), accepted in [DOMAIN_MODEL.md](DOMAIN_MODEL.md) | Accepted |
 | Module responsibilities, dependencies and public contracts | [#6](https://github.com/imriShCodeArt/barber-shop/issues/6), accepted below | Accepted |
 | Customization and extension points | [#8](https://github.com/imriShCodeArt/barber-shop/issues/8), accepted below | Accepted |
-| Stack, repository structure, build/test workflow | [#4](https://github.com/imriShCodeArt/barber-shop/issues/4), proposed below | Proposed |
+| Stack, repository structure, build/test workflow | [#4](https://github.com/imriShCodeArt/barber-shop/issues/4), accepted below | Accepted |
 | Persistence, concurrency and authentication integration | [#22](https://github.com/imriShCodeArt/barber-shop/issues/22), accepted below | Accepted |
 | Independent deployment vs multi-tenancy | [#23](https://github.com/imriShCodeArt/barber-shop/issues/23), accepted below | Accepted |
 
@@ -307,18 +307,18 @@ Accepted: one transactional store per deployment is the default; overlap, revisi
 
 ## Stack, repository layout and build/test workflow
 
-Proposal for [#4](https://github.com/imriShCodeArt/barber-shop/issues/4). Nothing in this section is committed until founder acceptance. This change does not add a toolchain, packages or CI.
+Accepted in [#4](https://github.com/imriShCodeArt/barber-shop/issues/4). This does not install a toolchain, packages or CI by itself. Phase 3 implements the layout and commands.
 
 ### Repository shape
 
 | Option | Trade-off |
 | --- | --- |
-| Monorepo: core packages and reference apps in this repository (recommended) | One `main`, shared CI, contracts stay aligned with the barber shop app. A second app can be added as another `apps/` tree without forking core. Early MVP APIs change often; one PR can update core and the first app together. |
+| Monorepo: core packages and reference apps in this repository (chosen) | One `main`, shared CI, contracts stay aligned with the barber shop app. A second app can be added as another `apps/` tree without forking core. Early MVP APIs change often; one PR can update core and the first app together. |
 | Separate repositories for core and each app | Cleaner independent versioning. Costly while contracts are still forming: apps lag, CI duplicates, and “same core without source changes” is harder to prove. Better after a stable release. |
 
-**Recommendation:** keep a **monorepo**. Each branded app is still an independent deployment ([#23](https://github.com/imriShCodeArt/barber-shop/issues/23)): the repo ships more than one deployable; it does not ship one shared SaaS host.
+**Choice:** keep a **monorepo**. Each branded app is still an independent deployment ([#23](https://github.com/imriShCodeArt/barber-shop/issues/23)): the repo ships more than one deployable; it does not ship one shared SaaS host.
 
-Proposed trees:
+Trees:
 
 - `packages/core` — seven modules as internal areas, public contracts, application-boundary composition and unit of work. Apps must not import module internals. Core must not depend on apps.
 - `packages/adapters` — default SQL persistence, local identity, clock and guest-grant hashing. Adapters depend on `core`. Apps may replace them through the #8 ports.
@@ -341,7 +341,7 @@ Apps own HTTP, routing and UI. The open core is called in-process. No mandatory 
 
 ### Build and test
 
-When this proposal is accepted, Phase 3 documents and implements commands. Intended checks:
+Phase 3 documents and implements commands. Intended checks:
 
 - Install, typecheck, unit tests for `core`, adapter integration tests against PostgreSQL using synthetic fixtures, and a later app end-to-end path.
 - CI on pull requests to `main`. No secrets or personal data in fixtures.
@@ -358,7 +358,7 @@ Commands do not exist yet and must not be assumed ([CONTRIBUTING.md](CONTRIBUTIN
 
 ### Review points
 
-Confirm that: this repository stays a monorepo; packages follow #6 dependency direction; one core package plus adapters, not one package per context; TypeScript/Node and PostgreSQL are the proposed defaults; the core remains a library, not a required HTTP service; no toolchain is installed by accepting the text alone.
+Accepted: this repository stays a monorepo; packages follow #6 dependency direction; one core package plus adapters, not one package per context; TypeScript/Node and PostgreSQL are the defaults; the core remains a library, not a required HTTP service; no toolchain is installed by accepting the text alone.
 
 ## Decision log
 
@@ -397,5 +397,14 @@ For significant decisions, record the date, status (proposed/accepted/rejected/s
 - **Context:** Choose persistence, concurrency and authentication integration that can enforce MVP consistency and authorization ([#22](https://github.com/imriShCodeArt/barber-shop/issues/22)).
 - **Alternatives:** A store per module; document or event store only; shared multi-tenant cloud database; required commercial identity provider.
 - **Choice:** One transactional SQL store per independent deployment; one unit of work per commit with overlap, revision and idempotency checks; local identity; hashed, expiring, independently revocable guest grants. No commercial identity provider is required.
-- **Consequences:** The SQL engine, migrations and repository layout remain [#4](https://github.com/imriShCodeArt/barber-shop/issues/4). Apps may replace the identity adapter; the core must run with the local adapter alone.
+- **Consequences:** PostgreSQL, versioned SQL migrations and the monorepo layout are chosen in [#4](https://github.com/imriShCodeArt/barber-shop/issues/4). Apps may replace the identity adapter; the core must run with the local adapter alone.
 - **Decision:** [Founder comment on #22](https://github.com/imriShCodeArt/barber-shop/issues/22#issuecomment-7517549414).
+
+### 2026-12-08 — Monorepo and TypeScript/PostgreSQL stack
+
+- **Status:** Accepted
+- **Context:** Choose repository structure, stack and build/test workflow for reusable core packages and branded apps ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4)).
+- **Alternatives:** Separate repositories; one package per bounded context; JVM/.NET/Go/Python; SQLite or ORM-owned schema.
+- **Choice:** Monorepo with `packages/core`, `packages/adapters` and `apps/barber-shop`; TypeScript on Node.js; PostgreSQL; versioned SQL migrations; core as an in-process library.
+- **Consequences:** Phase 3 installs the toolchain and documents commands. Apps own HTTP and UI. A second app is another `apps/` tree and a separate deployment.
+- **Decision:** [Founder comment on #4](https://github.com/imriShCodeArt/barber-shop/issues/4#issuecomment-7517734712).
