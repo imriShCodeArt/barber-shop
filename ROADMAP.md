@@ -12,8 +12,8 @@
 
 - [x] Establish repository, governance and initial project scope.
 - [x] Draft MVP use cases, essential business rules and conceptual domain model.
-- [ ] Review scenarios and exceptions across setup, booking, arrival, service delivery, outcomes and disruptions; explicitly classify gaps as MVP or deferred ([#3](https://github.com/imriShCodeArt/barber-shop/issues/3), [#5](https://github.com/imriShCodeArt/barber-shop/issues/5)).
-- [ ] Resolve critical model and policy questions (including guest access/recovery, operational exceptions and booking rules); align scope and model; record founder acceptance ([#2](https://github.com/imriShCodeArt/barber-shop/issues/2)).
+- [x] Draft scenario and exception review across setup, booking, arrival, service delivery, outcomes and disruptions; propose MVP/deferred classification ([#3](https://github.com/imriShCodeArt/barber-shop/issues/3), [#5](https://github.com/imriShCodeArt/barber-shop/issues/5)).
+- [ ] Review proposed model and policy decisions (including guest access/recovery, operational exceptions and booking rules); record founder acceptance of aligned scope and model ([#2](https://github.com/imriShCodeArt/barber-shop/issues/2)).
 
 **Exit:** Concise, internally consistent MVP scope, use cases, essential acceptance checks and domain model; remaining non-blocking questions identified. No upfront external research gate.
 
@@ -38,7 +38,7 @@
 
 - [ ] Implement business setup and staff access, service categories/catalog, worker eligibility and effective price/duration.
 - [ ] Implement schedules, exceptions, closures, availability and atomic conflict prevention.
-- [ ] Implement sequential multi-service bookings, amendments/revision history, cancellation, walk-ins/manual bookings, appointment outcomes and secure guest retrieval.
+- [ ] Implement sequential multi-service bookings, amendments/revision history, cancellation, walk-ins/manual bookings, appointment outcomes, secure guest retrieval/recovery and minimal staff customer management.
 - [ ] Implement remaining approved Phase 1 workflows; add acceptance tests as each workflow is built.
 
 **Exit:** All accepted MVP use cases pass functional tests, including concurrency, failed amendments, schedule conflicts, time zones, authorization and data isolation. Core logic remains independent of presentation.
