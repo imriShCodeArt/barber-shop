@@ -6,6 +6,7 @@ Thank you for contributing to the open-source appointment application framework.
 
 - Read the [product specification](PRODUCT_SPEC.md), [roadmap](ROADMAP.md), [governance](GOVERNANCE.md), and [code of conduct](CODE_OF_CONDUCT.md).
 - Consult [DOMAIN_MODEL.md](DOMAIN_MODEL.md) and [ARCHITECTURE.md](ARCHITECTURE.md) for current proposals.
+- Record significant architecture decisions in the [ARCHITECTURE.md](ARCHITECTURE.md) decision log. Do not add a standalone ADR unless that log says the decision needs its own file.
 - Search existing issues and pull requests to avoid duplication.
 - Discuss significant features, architectural changes, and changes to public interfaces in an issue before implementing them.
 - Documentation fixes and small improvements may be submitted directly as pull requests.

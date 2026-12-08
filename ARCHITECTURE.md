@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Domain boundaries, the conceptual module map, customization/extension points, independent repeating deployment, and persistence/concurrency/authentication are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6), [issue #8](https://github.com/imriShCodeArt/barber-shop/issues/8), [issue #23](https://github.com/imriShCodeArt/barber-shop/issues/23), [issue #22](https://github.com/imriShCodeArt/barber-shop/issues/22)). Stack and package layout remain undecided ([issue #4](https://github.com/imriShCodeArt/barber-shop/issues/4)).
+**Status:** Domain boundaries, the conceptual module map, customization/extension points, independent repeating deployment, and persistence/concurrency/authentication are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6), [issue #8](https://github.com/imriShCodeArt/barber-shop/issues/8), [issue #23](https://github.com/imriShCodeArt/barber-shop/issues/23), [issue #22](https://github.com/imriShCodeArt/barber-shop/issues/22)). Stack and package layout are accepted in [issue #4](https://github.com/imriShCodeArt/barber-shop/issues/4); the layout text is in [PR #62](https://github.com/imriShCodeArt/barber-shop/pull/62). Decision-log format is proposed in [issue #7](https://github.com/imriShCodeArt/barber-shop/issues/7).
 
 ## Constraints
 
@@ -16,9 +16,10 @@
 | Domain boundaries and bounded contexts | [#52](https://github.com/imriShCodeArt/barber-shop/issues/52), accepted in [DOMAIN_MODEL.md](DOMAIN_MODEL.md) | Accepted |
 | Module responsibilities, dependencies and public contracts | [#6](https://github.com/imriShCodeArt/barber-shop/issues/6), accepted below | Accepted |
 | Customization and extension points | [#8](https://github.com/imriShCodeArt/barber-shop/issues/8), accepted below | Accepted |
-| Stack, repository structure, build/test workflow | [#4](https://github.com/imriShCodeArt/barber-shop/issues/4) | Open |
+| Stack, repository structure, build/test workflow | [#4](https://github.com/imriShCodeArt/barber-shop/issues/4), accepted; layout text in [PR #62](https://github.com/imriShCodeArt/barber-shop/pull/62) | Accepted |
 | Persistence, concurrency and authentication integration | [#22](https://github.com/imriShCodeArt/barber-shop/issues/22), accepted below | Accepted |
 | Independent deployment vs multi-tenancy | [#23](https://github.com/imriShCodeArt/barber-shop/issues/23), accepted below | Accepted |
+| Architecture decision recording | [#7](https://github.com/imriShCodeArt/barber-shop/issues/7), proposed below | Proposed |
 
 A bounded context does not decide a package, database, or HTTP API, and it does not have to become one module. Define development commands and quantitative reliability/performance targets when those decisions are made.
 
@@ -308,7 +309,48 @@ Accepted: one transactional store per deployment is the default; overlap, revisi
 
 ## Decision log
 
-For significant decisions, record the date, status (proposed/accepted/rejected/superseded), context, alternatives, choice, consequences and linked issue/PR here. Keep previous decisions traceable; use separate ADR files only when the decision warrants them. Founder acceptance is explicit ([GOVERNANCE.md](GOVERNANCE.md); [issue #7](https://github.com/imriShCodeArt/barber-shop/issues/7)).
+Proposed in [#7](https://github.com/imriShCodeArt/barber-shop/issues/7). This confirms how architecture decisions are written. It does not choose a stack, store, host, or API.
+
+### Recording format
+
+Keep one log in this file. Do not add an ADR template or a `docs/adr/` directory until a decision is too large for this log.
+
+For each significant architecture decision, add a heading `YYYY-MM-DD — Short title` (oldest first) with:
+
+- **Status:** `Proposed`, `Accepted`, `Rejected`, or `Superseded`
+- **Context:** the question and linked issue
+- **Alternatives:** options that were considered
+- **Choice:** what was selected
+- **Consequences:** what follows, including what remains open
+- **Decision:** link to the founder comment and the issue or PR that holds the text
+
+Rules:
+
+1. Significant architecture and domain-boundary choices belong here. Product scope stays in [PRODUCT_SPEC.md](PRODUCT_SPEC.md). Implementation details that do not change a choice do not need an entry.
+2. Write the entry when the proposal is opened (`Proposed`). Change **Status** and **Decision** only after an explicit founder comment. Merging a proposal PR is not acceptance ([GOVERNANCE.md](GOVERNANCE.md)).
+3. Leave previous entries in place. To change a choice, add a new entry and mark the old one `Superseded`.
+4. A separate ADR file is warranted only when the trade-off needs its own document (length, diagrams, or a long supersession chain). Link that file from this log. No template is required first.
+
+### Index of Phase 2 decisions
+
+| Decision | Issue | Status | Where recorded |
+| --- | --- | --- | --- |
+| Domain boundaries and bounded contexts | [#52](https://github.com/imriShCodeArt/barber-shop/issues/52) | Accepted | Below; detail in [DOMAIN_MODEL.md](DOMAIN_MODEL.md) |
+| Conceptual module map | [#6](https://github.com/imriShCodeArt/barber-shop/issues/6) | Accepted | Below |
+| Customization and extension points | [#8](https://github.com/imriShCodeArt/barber-shop/issues/8) | Accepted | Below |
+| Independent repeating deployment | [#23](https://github.com/imriShCodeArt/barber-shop/issues/23) | Accepted | Below |
+| Persistence, concurrency and authentication | [#22](https://github.com/imriShCodeArt/barber-shop/issues/22) | Accepted | Below |
+| Monorepo and TypeScript/PostgreSQL stack | [#4](https://github.com/imriShCodeArt/barber-shop/issues/4) | Accepted | [PR #62](https://github.com/imriShCodeArt/barber-shop/pull/62) (layout text not yet on `main`) |
+| Decision recording format | [#7](https://github.com/imriShCodeArt/barber-shop/issues/7) | Proposed | Below |
+
+### 2026-12-08 — Domain boundaries and bounded contexts
+
+- **Status:** Accepted
+- **Context:** Identify business subdomains and bounded contexts from the MVP workflows without choosing modules or a stack ([#52](https://github.com/imriShCodeArt/barber-shop/issues/52)).
+- **Alternatives:** Merge Catalog with Workforce; let Availability own reservations; split Access into identity versus authorization; treat each context as a future package.
+- **Choice:** Seven contexts matching the concept names: Business configuration, Catalog, Workforce, Availability, Customers, Booking (core), and Access. Occupancy is a Booking output; Availability consumes it. A context is not a package, database, or API.
+- **Consequences:** Module design ([#6](https://github.com/imriShCodeArt/barber-shop/issues/6)) may follow these contexts one-to-one but is not required to. Deferred product capabilities stay outside the map. Persistence, identity vendors and deployment remain later issues.
+- **Decision:** [Founder comment on #52](https://github.com/imriShCodeArt/barber-shop/issues/52#issuecomment-7516226539); boundaries recorded in [PR #53](https://github.com/imriShCodeArt/barber-shop/pull/53).
 
 ### 2026-12-08 — Conceptual module map
 
@@ -345,3 +387,12 @@ For significant decisions, record the date, status (proposed/accepted/rejected/s
 - **Choice:** One transactional SQL store per independent deployment; one unit of work per commit with overlap, revision and idempotency checks; local identity; hashed, expiring, independently revocable guest grants. No commercial identity provider is required.
 - **Consequences:** The SQL engine, migrations and repository layout remain [#4](https://github.com/imriShCodeArt/barber-shop/issues/4). Apps may replace the identity adapter; the core must run with the local adapter alone.
 - **Decision:** [Founder comment on #22](https://github.com/imriShCodeArt/barber-shop/issues/22#issuecomment-7517549414).
+
+### 2026-12-08 — Decision recording format
+
+- **Status:** Proposed
+- **Context:** Choose a lightweight way to record architecture decisions without introducing an ADR template early ([#7](https://github.com/imriShCodeArt/barber-shop/issues/7)).
+- **Alternatives:** A `docs/adr/` tree and numbered template from the start; keep decisions only in issue comments; this in-file log with optional separate ADRs later.
+- **Choice:** Use the in-file log and fields above. Add a standalone ADR only when a decision warrants its own document. The format makes no technical decision.
+- **Consequences:** Phase 2 choices stay traceable in one place. Contributors do not invent a template or numbering scheme. Founder comments remain the acceptance record.
+- **Decision:** Pending founder review of this proposal.
