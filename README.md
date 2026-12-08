@@ -8,7 +8,7 @@ An Apache-2.0 open-source framework for developers, agencies and AI development 
 
 Early development: MVP definition and architecture selection. The first milestone is a barber shop reference application, followed by a second independently branded application using the same core without modifying it.
 
-No supported production release or finalized installation commands yet. `main` is the authoritative documentation and implementation branch; the [draft branch](https://github.com/imriShCodeArt/barber-shop/tree/draft) is an experimental prototype, not an approved architecture.
+No supported production release or finalized installation commands yet. `main` is the authoritative documentation and implementation branch.
 
 ## Documentation
 
