@@ -1,0 +1,38 @@
+name: Package independent deployment
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Upload one-app deployable
+        uses: actions/upload-artifact@v4
+        with:
+          name: barber-shop-independent-deployment
+          path: |
+            package.json
+            package-lock.json
+            docker-compose.yml
+            .env.example
+            packages/core/dist
+            packages/adapters/dist
+            packages/adapters/migrations
+            packages/adapters/fixtures
+            apps/barber-shop/dist
+          if-no-files-found: error
+
+      # This workflow does not publish to a shared host. Each operator
+      # deploys their own instance (ARCHITECTURE.md independent repeating
+      # deployments).

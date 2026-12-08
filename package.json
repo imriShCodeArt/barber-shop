@@ -17,9 +17,11 @@
     "test": "npm run test -w @barber-shop/core",
     "test:adapters": "npm run test -w @barber-shop/adapters",
     "test:app": "npm run test -w @barber-shop/barber-shop",
+    "test:e2e": "npm run test:e2e -w @barber-shop/barber-shop",
     "db:up": "docker compose up -d --wait",
     "db:migrate": "npm run migrate -w @barber-shop/adapters",
-    "db:fixture": "npm run fixture -w @barber-shop/adapters"
+    "db:fixture": "npm run fixture -w @barber-shop/adapters",
+    "deploy:local": "npm run db:up && npm run db:migrate"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",

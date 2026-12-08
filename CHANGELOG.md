@@ -8,6 +8,8 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 
 ### Added
 
+- CI on pull requests to `main`, unit/integration/e2e test entry points, secret-handling notes, and an independent per-instance deploy workflow (issue #26). No production host.
+
 - Monorepo packages, PostgreSQL 16 migrations, synthetic fixtures and documented local development commands (issue #25). No HTTP/UI kit yet.
 
 - Proposed confirming the ARCHITECTURE.md decision-log format and recording accepted Phase 2 decisions there (issue #7). No ADR template.

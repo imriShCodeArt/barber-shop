@@ -42,14 +42,30 @@ npm run db:migrate
 npm run db:fixture
 npm run test:adapters
 npm run test:app
+npm run test:e2e
+npm run deploy:local
 ```
 
 - `npm test` runs `packages/core` unit tests and does not need PostgreSQL or `apps/` UI.
 - `npm run test:adapters` runs PostgreSQL integration tests against `TEST_DATABASE_URL` (defaults from `.env.example`).
-- `.env.example` holds local Compose credentials only. Copy to `.env` if you override them. Never commit `.env` or personal data.
+- `npm run test:e2e` is the end-to-end entry: migrate, synthetic fixtures, and the reference-app runtime. Booking use cases are [#27](https://github.com/imriShCodeArt/barber-shop/issues/27).
+- `.env.example` holds local Compose credentials only. Copy to `.env` if you override them. Never commit `.env`, `*.pem`, `*.key`, or personal data. See [SECURITY.md](SECURITY.md).
 - Fixtures in `packages/adapters/fixtures/synthetic.sql` are synthetic.
 
-HTTP and UI libraries are not chosen yet. The barber shop app currently wires core ports to default adapters.
+Pull requests to `main` run `.github/workflows/ci.yml` (typecheck, unit, integration, app wiring, e2e entry). CI uses an ephemeral PostgreSQL 16 service. Those passwords are not production secrets.
+
+## Independent deployment
+
+Each branded app is a separate operator-owned instance ([ARCHITECTURE.md](ARCHITECTURE.md)). There is no shared SaaS host in this workflow.
+
+1. Copy `.env.example` to `.env` and set `DATABASE_URL` for that instance only.
+2. `npm install` (or `npm ci` on a clean host).
+3. `npm run deploy:local` starts that instance's PostgreSQL and applies migrations.
+4. Run the reference app against that database. HTTP/UI are not chosen yet; wiring is `createBarberShopRuntime`.
+
+A second brand is another `apps/` tree and another Compose/database. Do not point two brands at one shared production database unless they are the same operator instance with isolated businesses.
+
+`npm run deploy:local` is not a production-ready release. Optional packaging of one app's build is the **Package independent deployment** GitHub Actions workflow (`workflow_dispatch`); it uploads an artifact and does not publish to a commercial host.
 
 ## Review and licensing
 
