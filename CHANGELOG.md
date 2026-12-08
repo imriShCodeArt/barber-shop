@@ -8,7 +8,7 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 
 ### Added
 
-- Proposed conceptual module map in ARCHITECTURE.md: responsibilities, public contracts, dependency direction and cross-module coordination for issue #6.
+- Conceptual module map in ARCHITECTURE.md: responsibilities, public contracts, dependency direction and cross-module coordination.
 
 - Registered customer accounts alongside guest booking: optional Customer–UserIdentity association, personal appointments and verified guest record linking (UC-14–16).
 
@@ -24,7 +24,8 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 
 ### Changed
 
-- Recorded founder acceptance of the MVP baseline and domain boundaries; proposed module boundaries remain open for review.
+- Recorded founder acceptance of the conceptual module map; stack, package layout, persistence and deployment remain open.
+- Recorded founder acceptance of the MVP baseline and domain boundaries.
 
 - Proposed MVP domain boundaries and bounded contexts in DOMAIN_MODEL.md. Withdrew evaluation of the experimental `draft` branch.
 - Completed the draft MVP scenario review; proposed manual disruption handling, minimal customer management, guest access recovery and basic booking policies; retained advanced automation outside MVP.

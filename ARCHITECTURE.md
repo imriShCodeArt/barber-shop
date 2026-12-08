@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Stack, package layout, persistence and deployment remain undecided. Domain boundaries are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52)). The module map below is a proposal for [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6). Not an accepted architecture.
+**Status:** Domain boundaries and the conceptual module map are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6)). Stack, package layout, persistence and deployment remain undecided.
 
 ## Constraints
 
@@ -14,17 +14,17 @@
 | Topic | Related issue | Status |
 | --- | --- | --- |
 | Domain boundaries and bounded contexts | [#52](https://github.com/imriShCodeArt/barber-shop/issues/52), accepted in [DOMAIN_MODEL.md](DOMAIN_MODEL.md) | Accepted |
-| Module responsibilities, dependencies and public contracts | [#6](https://github.com/imriShCodeArt/barber-shop/issues/6), proposed below | Proposed |
-| Customization and extension points | [#8](https://github.com/imriShCodeArt/barber-shop/issues/8) | Open; blocked by #6 |
-| Stack, repository structure, build/test workflow | [#4](https://github.com/imriShCodeArt/barber-shop/issues/4) | Open; blocked by #6 |
-| Persistence, concurrency and authentication integration | [#22](https://github.com/imriShCodeArt/barber-shop/issues/22) | Open; blocked by #6 |
+| Module responsibilities, dependencies and public contracts | [#6](https://github.com/imriShCodeArt/barber-shop/issues/6), accepted below | Accepted |
+| Customization and extension points | [#8](https://github.com/imriShCodeArt/barber-shop/issues/8) | Open |
+| Stack, repository structure, build/test workflow | [#4](https://github.com/imriShCodeArt/barber-shop/issues/4) | Open |
+| Persistence, concurrency and authentication integration | [#22](https://github.com/imriShCodeArt/barber-shop/issues/22) | Open |
 | Independent deployment vs multi-tenancy | [#23](https://github.com/imriShCodeArt/barber-shop/issues/23) | Open |
 
 A bounded context does not decide a package, database, or HTTP API, and it does not have to become one module. Define development commands and quantitative reliability/performance targets when those decisions are made.
 
-## Proposed module map
+## Module map
 
-Proposal for [#6](https://github.com/imriShCodeArt/barber-shop/issues/6). A module is a unit of responsibility and public contract. Packaging, repositories and transport belong to later issues. Names stay the ones in [DOMAIN_MODEL.md](DOMAIN_MODEL.md). Deferred product capabilities stay outside the core.
+Accepted in [#6](https://github.com/imriShCodeArt/barber-shop/issues/6). A module is a unit of responsibility and public contract. Packaging, repositories and transport belong to later issues. Names stay the ones in [DOMAIN_MODEL.md](DOMAIN_MODEL.md). Deferred product capabilities stay outside the core.
 
 Presentation, branding and the commercial App Factory consume these contracts. They are not core modules and must not be required to use the open core.
 
@@ -162,8 +162,17 @@ Non-blocking for this map, and not decided here:
 
 ### Review points
 
-Confirm that: the seven modules keep the accepted context ownership; Booking orchestrates quote and commitment rather than introducing a separate domain module; occupancy flows from Booking into Availability as an input; Access stays independent of Booking and Workforce; presentation and the App Factory stay outside the core.
+Accepted: the seven modules keep the accepted context ownership; Booking orchestrates quote and commitment rather than introducing a separate domain module; occupancy flows from Booking into Availability as an input; Access stays independent of Booking and Workforce; presentation and the App Factory stay outside the core.
 
 ## Decision log
 
-No accepted technical decisions yet. For significant decisions, record the date, status (proposed/accepted/rejected/superseded), context, alternatives, choice, consequences and linked issue/PR here. Keep previous decisions traceable; use separate ADR files only when the decision warrants them. Founder acceptance is explicit ([GOVERNANCE.md](GOVERNANCE.md); [issue #7](https://github.com/imriShCodeArt/barber-shop/issues/7)).
+For significant decisions, record the date, status (proposed/accepted/rejected/superseded), context, alternatives, choice, consequences and linked issue/PR here. Keep previous decisions traceable; use separate ADR files only when the decision warrants them. Founder acceptance is explicit ([GOVERNANCE.md](GOVERNANCE.md); [issue #7](https://github.com/imriShCodeArt/barber-shop/issues/7)).
+
+### 2026-12-08 — Conceptual module map
+
+- **Status:** Accepted
+- **Context:** Translate the accepted bounded contexts into software module responsibilities without choosing a stack or package layout ([#6](https://github.com/imriShCodeArt/barber-shop/issues/6)).
+- **Alternatives:** Merge Catalog with Workforce; add a separate orchestration module; let Availability depend on Booking for occupancy.
+- **Choice:** Seven modules matching the seven contexts; Booking orchestrates quote and commitment; occupancy and affected-appointment lists are Booking outputs consumed as inputs; Access stays independent of Booking and Workforce; UI and the App Factory stay outside the core.
+- **Consequences:** Public contracts and dependency direction are the baseline for extension points ([#8](https://github.com/imriShCodeArt/barber-shop/issues/8)), packaging ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4)), and persistence/authentication ([#22](https://github.com/imriShCodeArt/barber-shop/issues/22)). No stack, package layout, database, or HTTP API is chosen.
+- **Decision:** [Founder comment on #6](https://github.com/imriShCodeArt/barber-shop/issues/6#issuecomment-7516918342); map recorded in [PR #56](https://github.com/imriShCodeArt/barber-shop/pull/56).

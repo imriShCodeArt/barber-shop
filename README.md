@@ -14,7 +14,7 @@ No supported production release or finalized installation commands yet. `main` i
 
 - [Product specification](PRODUCT_SPEC.md) — MVP scope, use cases and requirements.
 - [Domain model](DOMAIN_MODEL.md) — concepts, relationships and invariants.
-- [Architecture](ARCHITECTURE.md) — proposed module map, technical decisions and open questions.
+- [Architecture](ARCHITECTURE.md) — accepted module map, technical decisions and open questions.
 - [Roadmap](ROADMAP.md) — milestones.
 - [Agent guidelines](AGENTS.md) — instructions for AI-assisted contributions.
 
