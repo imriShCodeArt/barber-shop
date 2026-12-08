@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Domain boundaries, the conceptual module map and customization/extension points are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6), [issue #8](https://github.com/imriShCodeArt/barber-shop/issues/8)). Independent repeating deployment is proposed for [issue #23](https://github.com/imriShCodeArt/barber-shop/issues/23). Stack, package layout and persistence remain undecided.
+**Status:** Domain boundaries, the conceptual module map, customization/extension points and independent repeating deployment are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6), [issue #8](https://github.com/imriShCodeArt/barber-shop/issues/8), [issue #23](https://github.com/imriShCodeArt/barber-shop/issues/23)). Persistence, concurrency and authentication are proposed for [issue #22](https://github.com/imriShCodeArt/barber-shop/issues/22). Stack and package layout remain undecided.
 
 ## Constraints
 
@@ -17,8 +17,8 @@
 | Module responsibilities, dependencies and public contracts | [#6](https://github.com/imriShCodeArt/barber-shop/issues/6), accepted below | Accepted |
 | Customization and extension points | [#8](https://github.com/imriShCodeArt/barber-shop/issues/8), accepted below | Accepted |
 | Stack, repository structure, build/test workflow | [#4](https://github.com/imriShCodeArt/barber-shop/issues/4) | Open |
-| Persistence, concurrency and authentication integration | [#22](https://github.com/imriShCodeArt/barber-shop/issues/22) | Open |
-| Independent deployment vs multi-tenancy | [#23](https://github.com/imriShCodeArt/barber-shop/issues/23), proposed below | Proposed |
+| Persistence, concurrency and authentication integration | [#22](https://github.com/imriShCodeArt/barber-shop/issues/22), proposed below | Proposed |
+| Independent deployment vs multi-tenancy | [#23](https://github.com/imriShCodeArt/barber-shop/issues/23), accepted below | Accepted |
 
 A bounded context does not decide a package, database, or HTTP API, and it does not have to become one module. Define development commands and quantitative reliability/performance targets when those decisions are made.
 
@@ -223,7 +223,7 @@ Accepted: core invariants cannot be overridden by adapters; configuration uses t
 
 ## Deployment and tenancy
 
-Proposal for [#23](https://github.com/imriShCodeArt/barber-shop/issues/23). This does not choose a host, orchestrator, database or packaging layout.
+Accepted in [#23](https://github.com/imriShCodeArt/barber-shop/issues/23). This does not choose a host, orchestrator, database or packaging layout.
 
 ### Options
 
@@ -232,7 +232,7 @@ Proposal for [#23](https://github.com/imriShCodeArt/barber-shop/issues/23). This
 | Independent repeating deployment | Each branded app is deployed and operated on its own. The open core runs in that instance with the app's adapters. | Matches “not a booking SaaS.” Isolation and failure stay with one operator. Two reference apps do not share a control plane. Agencies deploy per client. |
 | Shared multi-tenant hosting | Several businesses, or several branded apps, share one platform: routing, identity, and usually one store. | Fits a later hosted product. Harder non-disclosure and “does this appointment exist?” leaks. Pulls the core toward commercial hosting and a global identity service. |
 
-### Recommendation
+### Choice
 
 Support **independent repeating deployments** for the open core and reference apps.
 
@@ -247,12 +247,64 @@ The open-source core must run without commercial hosting.
 
 ### Open questions
 
-- How a single-operator store enforces business isolation and atomic writes ([#22](https://github.com/imriShCodeArt/barber-shop/issues/22)).
 - Whether packaging ships one deployable per app ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4)).
 
 ### Review points
 
-Confirm that: repeating independent deployments are the supported MVP model; Business stays the isolation boundary; multiple businesses in one operator instance are allowed but never mixed; hosted multi-tenancy stays out of the open-core MVP.
+Accepted: repeating independent deployments are the supported MVP model; Business stays the isolation boundary; multiple businesses in one operator instance are allowed but never mixed; hosted multi-tenancy stays out of the open-core MVP.
+
+## Persistence, concurrency and authentication
+
+Proposal for [#22](https://github.com/imriShCodeArt/barber-shop/issues/22). This chooses integration semantics for the #8 ports. It does not choose a programming language, repository layout or HTTP API ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4)).
+
+### Persistence
+
+**Default:** one transactional SQL store per independent deployment, used through the persistence / unit-of-work port. Every operational record carries its Business. Modules do not each own a database. Reference history is preserved; referenced rows are not hard-deleted.
+
+| Alternative | Consequence |
+| --- | --- |
+| One SQL database per deployment (recommended) | One transaction can commit Booking, Customers and Access together. Business isolation is a constraint plus query scoping. Fits repeating deployments. |
+| Separate store per module | Cross-module booking/guest-grant commits need distributed transactions the MVP should not require. |
+| Document or event store only | Overlap exclusion, unique links and “failure changes nothing” are harder to enforce in the store. |
+| Shared multi-tenant cloud database | Conflicts with accepted independent deployment. Not the open-core default. |
+
+The exact SQL engine is chosen with the stack in [#4](https://github.com/imriShCodeArt/barber-shop/issues/4). The engine must support atomic transactions, uniqueness, and a way to reject overlapping worker intervals (exclusion, equivalent unique range, or serializable check plus a uniqueness constraint).
+
+### Concurrency
+
+The application boundary runs each committing use case in **one unit of work**. Commit all writes or reject all of them.
+
+- **Same-worker conflict:** persist only the current capacity-blocking interval per appointment as a half-open range `[start, end)`. For one worker, two intervals conflict when `startA < endB` and `startB < endA`. Adjacent intervals may meet. Different workers do not conflict. Cancelled appointments drop their blocking interval; Completed, No-show and Unserved keep it.
+- **Amendments:** the unit of work checks the caller’s expected revision, ignores only that appointment’s current interval, writes the new interval and appends an immutable revision. A mismatch or any check failure rolls back; the previous revision and interval remain.
+- **Retries:** callers supply an idempotency key on book, amend and cancel. A repeated successful key returns the original appointment and creates no extra customer, grant or reservation. Repeated authorized cancellation of an already cancelled appointment is a no-op.
+- **Races with configuration:** ordinary Catalog, Workforce or Availability writes that would invalidate future confirmed bookings, and Booking commits, run in transactions that cannot both succeed if they conflict. Disruptions persist immediately and do not rewrite existing appointments.
+- **Stale cancel vs amend:** status and revision are checked together so a completed cancellation cannot be undone by an in-flight amendment.
+
+Unauthorized reads and writes return a generic denial and must not reveal whether an inaccessible appointment exists.
+
+### Authentication and access
+
+Authentication is the Identity port on Access. It is not Worker eligibility and not a required commercial provider.
+
+| Concern | Default in this deployment | Replaceable |
+| --- | --- | --- |
+| UserIdentity | Stored in the local identity realm (this deployment). One identity may hold StaffAccess and linked Customer records in businesses of this instance only. | Identity adapter ([#8](https://github.com/imriShCodeArt/barber-shop/issues/8)) |
+| Staff | Business-scoped StaffAccess. Last owner cannot be removed. Optional worker id is a reference, not login. Sessions are re-checked after revocation. | Same port; permission rules stay core |
+| Registered customer | Register, sign in, sign out, recover account through the Identity port. Authentication grants no staff permission and no access to unlinked customers. Personal history is current-business only. | Same port |
+| Guest AppointmentAccess | Opaque high-entropy secret shown once; store only a hash, expiry and revoked-at. Replacement revokes the prior grant in the same unit of work. Linking a customer identity does not widen or transfer these grants. | Delivery and expiry adapter |
+| Entitlement verification | Staff-assisted recovery and UC-16 linking record that proof succeeded; contact match or one appointment token is not enough. | Verification channel adapter |
+| Customer link | At most one UserIdentity per Customer; reject a second identity. Repeat of the same authorized link is a no-op. No merge, no contact-only match. | Not replaceable |
+
+Account recovery must not grant staff permissions. There is no global identity service across independent deployments. Apps may later plug in an external identity provider behind the same port; the core and reference path must run with the local adapter alone.
+
+### Open questions
+
+- SQL engine and migration tooling ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4)).
+- Concrete credential and session encodings, expiry durations and recovery-message copy (adapter configuration, not product rules).
+
+### Review points
+
+Confirm that: one transactional store per deployment is the default; overlap, revision and idempotency are enforced in the unit of work; identity stays local and optional to replace; guest grants stay hashed, expiring and independently revocable; no commercial identity or hosted database is required.
 
 ## Decision log
 
@@ -275,3 +327,12 @@ For significant decisions, record the date, status (proposed/accepted/rejected/s
 - **Choice:** Core invariants stay fixed; configuration uses the #6 contracts; apps supply clock, identity, entitlement, guest-delivery and persistence adapters plus branding/UI. Optional UI and the App Factory are not required.
 - **Consequences:** Two independently branded apps can share the core without source changes. Adapter vendors, package layout and persistence technology remain [#22](https://github.com/imriShCodeArt/barber-shop/issues/22) and [#4](https://github.com/imriShCodeArt/barber-shop/issues/4).
 - **Decision:** [Founder comment on #8](https://github.com/imriShCodeArt/barber-shop/issues/8#issuecomment-7517202281).
+
+### 2026-12-08 — Independent repeating deployment
+
+- **Status:** Accepted
+- **Context:** Choose whether each application is deployed independently or several businesses share a hosted platform ([#23](https://github.com/imriShCodeArt/barber-shop/issues/23)).
+- **Alternatives:** Shared multi-tenant hosting as the open-core default; one business per process with no in-instance multiplicity.
+- **Choice:** Independent repeating deployments; Business is the isolation boundary; one operator instance may hold several isolated businesses; hosted multi-tenancy stays with the optional App Factory.
+- **Consequences:** Persistence assumes a single-operator store. No tenant router or commercial host is required. Identity realm is per deployment.
+- **Decision:** [Founder comment on #23](https://github.com/imriShCodeArt/barber-shop/issues/23#issuecomment-7517413483).
