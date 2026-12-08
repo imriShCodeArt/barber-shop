@@ -8,7 +8,7 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 
 ### Added
 
-- Proposed persistence, concurrency and authentication semantics: one transactional SQL store per deployment, unit-of-work overlap/revision/idempotency, and local identity with hashed guest grants.
+- Persistence, concurrency and authentication semantics: one transactional SQL store per deployment, unit-of-work overlap/revision/idempotency, and local identity with hashed guest grants.
 
 - Proposed independent repeating deployments as the MVP tenancy model, with Business as the isolation boundary and hosted multi-tenancy deferred.
 
@@ -30,8 +30,9 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 
 ### Changed
 
+- Recorded founder acceptance of persistence, concurrency and authentication; stack and package layout remain open.
 - Recorded founder acceptance of independent repeating deployments.
-- Recorded founder acceptance of customization and extension points; stack, package layout and persistence remain open.
+- Recorded founder acceptance of customization and extension points.
 - Recorded founder acceptance of the conceptual module map.
 - Recorded founder acceptance of the MVP baseline and domain boundaries.
 
