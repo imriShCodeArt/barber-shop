@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Domain, module, customization, deployment, persistence, stack and decision-log format are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6), [issue #8](https://github.com/imriShCodeArt/barber-shop/issues/8), [issue #23](https://github.com/imriShCodeArt/barber-shop/issues/23), [issue #22](https://github.com/imriShCodeArt/barber-shop/issues/22), [issue #4](https://github.com/imriShCodeArt/barber-shop/issues/4), [issue #7](https://github.com/imriShCodeArt/barber-shop/issues/7)). The monorepo, PostgreSQL migrations and documented commands are in the repository ([issue #25](https://github.com/imriShCodeArt/barber-shop/issues/25)). CI and the booking slice wait for later Phase 3 issues.
+**Status:** Domain, module, customization, deployment, persistence, stack and decision-log format are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6), [issue #8](https://github.com/imriShCodeArt/barber-shop/issues/8), [issue #23](https://github.com/imriShCodeArt/barber-shop/issues/23), [issue #22](https://github.com/imriShCodeArt/barber-shop/issues/22), [issue #4](https://github.com/imriShCodeArt/barber-shop/issues/4), [issue #7](https://github.com/imriShCodeArt/barber-shop/issues/7)). The monorepo, PostgreSQL migrations, CI and a booking vertical slice are in the repository ([issue #25](https://github.com/imriShCodeArt/barber-shop/issues/25), [issue #26](https://github.com/imriShCodeArt/barber-shop/issues/26), [issue #27](https://github.com/imriShCodeArt/barber-shop/issues/27)).
 
 ## Constraints
 
@@ -343,7 +343,7 @@ Commands are documented in [CONTRIBUTING.md](CONTRIBUTING.md):
 - Install, typecheck, unit tests for `core`, adapter integration tests against PostgreSQL using synthetic fixtures.
 - Core tests must pass without `apps/` UI and without PostgreSQL.
 - CI on pull requests to `main` is `.github/workflows/ci.yml` ([#26](https://github.com/imriShCodeArt/barber-shop/issues/26)). No secrets or personal data in fixtures.
-- End-to-end entry (`npm run test:e2e`) migrates and reads synthetic fixtures through the app runtime. Booking use cases are [#27](https://github.com/imriShCodeArt/barber-shop/issues/27).
+- End-to-end tests (`npm run test:e2e`) migrate, load synthetic fixtures, and cover a booking path: configure a business, list availability without reserving, persist a booking, and deny unauthorized callers ([#27](https://github.com/imriShCodeArt/barber-shop/issues/27)). Schedule exceptions, amendments and the concurrency matrix remain Phase 4.
 - Independent deployment is `npm run deploy:local` per operator instance. CI does not publish to a shared host.
 
 ### Open questions

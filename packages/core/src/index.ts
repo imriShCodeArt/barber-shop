@@ -1,6 +1,8 @@
-export { createApplicationBoundary, type ApplicationBoundary } from "./application/index.js";
+export { createApplicationBoundary, type ApplicationBoundary, type Quote } from "./application/index.js";
+export { DenialError, ValidationError } from "./errors.js";
 export { addMoney, formatMoney, parseMoney, type Money } from "./money.js";
 export { occupancyOverlaps, type OccupiedInterval } from "./modules/booking/index.js";
+export { intervalFitsHours } from "./modules/availability/fit.js";
 export type { BookingPolicy, BusinessId } from "./modules/business-configuration/index.js";
 export type { ServiceCategoryId, ServiceId } from "./modules/catalog/index.js";
 export type { WorkerId } from "./modules/workforce/index.js";
@@ -8,11 +10,18 @@ export type { BusinessClosureId, ScheduleExceptionId } from "./modules/availabil
 export type { CustomerId } from "./modules/customers/index.js";
 export type { AppointmentAccessId, AppointmentScope, StaffAccessId, StaffRole } from "./modules/access/index.js";
 export type {
+  BusinessRecord,
   Clock,
   CorePorts,
   EntitlementVerification,
   GuestCredentialDelivery,
   IdentityPort,
+  OperationalStore,
+  ServiceRecord,
+  StaffAccessRecord,
   UnitOfWork,
   UserIdentityId,
+  WorkerRecord,
+  WorkerServiceRecord,
+  WorkingHourRecord,
 } from "./ports/index.js";

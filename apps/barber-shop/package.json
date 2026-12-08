@@ -12,7 +12,7 @@
   "scripts": {
     "build": "tsc -b",
     "test": "node --import tsx --test src/index.test.ts",
-    "test:e2e": "node --env-file=../../.env.example --import tsx --test src/e2e/*.test.ts"
+    "test:e2e": "node --env-file=../../.env.example --import tsx --test --test-concurrency=1 src/e2e/*.test.ts"
   },
   "dependencies": {
     "@barber-shop/adapters": "0.0.0",

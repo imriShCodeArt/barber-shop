@@ -3,11 +3,28 @@ export type { IdentityPort, UserIdentityId } from "./identity.js";
 export type { EntitlementVerification } from "./entitlement.js";
 export type { GuestCredentialDelivery } from "./guest-delivery.js";
 export type { UnitOfWork } from "./unit-of-work.js";
+export type {
+  BusinessRecord,
+  OperationalStore,
+  ServiceRecord,
+  StaffAccessRecord,
+  WorkerRecord,
+  WorkerServiceRecord,
+  WorkingHourRecord,
+} from "./store.js";
+
+import type { Clock } from "./clock.js";
+import type { IdentityPort } from "./identity.js";
+import type { EntitlementVerification } from "./entitlement.js";
+import type { GuestCredentialDelivery } from "./guest-delivery.js";
+import type { UnitOfWork } from "./unit-of-work.js";
+import type { OperationalStore } from "./store.js";
 
 export type CorePorts = {
-  clock: import("./clock.js").Clock;
-  identity: import("./identity.js").IdentityPort;
-  entitlement: import("./entitlement.js").EntitlementVerification;
-  guestDelivery: import("./guest-delivery.js").GuestCredentialDelivery;
-  unitOfWork: import("./unit-of-work.js").UnitOfWork;
+  clock: Clock;
+  identity: IdentityPort;
+  entitlement: EntitlementVerification;
+  guestDelivery: GuestCredentialDelivery;
+  unitOfWork: UnitOfWork;
+  store: OperationalStore;
 };

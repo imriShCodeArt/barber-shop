@@ -25,11 +25,11 @@
 
 **Exit:** Accepted architecture supports all MVP workflows and independent app customization, with explicit consistency and authorization boundaries.
 
-## Phase 3 — Engineering foundation
+## Phase 3 — Engineering foundation (complete)
 
 - [x] Set up repository/package structure, local development, builds, configuration, persistence/migrations and reproducible test fixtures.
 - [x] Establish CI checks, automated unit/integration/end-to-end tests, secret handling and deployment workflow.
-- [ ] Deliver a minimal reference-app vertical slice through business configuration, availability and booking, including persistence and authorization.
+- [x] Deliver a minimal reference-app vertical slice through business configuration, availability and booking, including persistence and authorization.
 
 **Exit:** Reproducible development workflow and a tested end-to-end slice; no production-ready release claim.
 

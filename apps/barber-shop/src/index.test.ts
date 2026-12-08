@@ -7,6 +7,7 @@ test("reference app wires public core ports without importing module internals",
   try {
     assert.ok(runtime.app.ports.clock.now() instanceof Date);
     assert.ok(runtime.app.ports.unitOfWork);
+    assert.ok(runtime.app.ports.store);
   } finally {
     await runtime.pool.end();
   }
