@@ -8,6 +8,8 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 
 ### Added
 
+- Proposed confirming the ARCHITECTURE.md decision-log format and recording accepted Phase 2 decisions there (issue #7). No ADR template.
+
 - Persistence, concurrency and authentication semantics: one transactional SQL store per deployment, unit-of-work overlap/revision/idempotency, and local identity with hashed guest grants.
 
 - Proposed independent repeating deployments as the MVP tenancy model, with Business as the isolation boundary and hosted multi-tenancy deferred.
