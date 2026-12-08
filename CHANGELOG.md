@@ -20,6 +20,8 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 
 ### Changed
 
+- Expanded the milestone roadmap from product definition through architecture, MVP delivery, adoption and optional post-MVP initiatives.
+
 - Consolidated product and technical documentation into PRODUCT_SPEC.md, DOMAIN_MODEL.md and ARCHITECTURE.md; retained prior detailed specifications in Git history.
 
 - Clarified the experimental `draft` branch and the protected, founder-led contribution workflow.
