@@ -1,4 +1,9 @@
-import { ValidationError, type OccupiedInterval, type OperationalStore } from "@barber-shop/core";
+import {
+  ValidationError,
+  type OccupiedInterval,
+  type OperationalStore,
+  type StaffAccessRecord,
+} from "@barber-shop/core";
 import type { Pool } from "pg";
 import { currentClient } from "./unit-of-work.js";
 
@@ -15,6 +20,26 @@ function asDate(value: Date | string): Date {
 
 function asLocalTime(value: string): string {
   return value.slice(0, 5);
+}
+
+function mapStaff(row: {
+  id: string;
+  business_id: string;
+  user_identity_id: string;
+  role: "owner" | "staff";
+  appointment_scope: "business" | "own_worker";
+  worker_id: string | null;
+  revoked_at: Date | null;
+}): StaffAccessRecord {
+  return {
+    id: row.id,
+    businessId: row.business_id,
+    userIdentityId: row.user_identity_id,
+    role: row.role,
+    appointmentScope: row.appointment_scope,
+    workerId: row.worker_id ?? undefined,
+    revokedAt: row.revoked_at ?? undefined,
+  };
 }
 
 export function createPostgresStore(pool: Pool): OperationalStore {
@@ -50,11 +75,34 @@ export function createPostgresStore(pool: Pool): OperationalStore {
         bookingHorizonDays: row.booking_horizon_days,
       };
     },
+    async updateBusiness(row) {
+      await db().query(
+        `UPDATE businesses
+         SET name = $2, time_zone = $3, currency = $4, slot_interval_minutes = $5, booking_horizon_days = $6
+         WHERE id = $1`,
+        [row.id, row.name, row.timeZone, row.currency, row.slotIntervalMinutes, row.bookingHorizonDays],
+      );
+    },
+    async countAppointments(businessId) {
+      const result = await db().query<{ n: number }>(
+        "SELECT count(*)::int AS n FROM appointments WHERE business_id = $1",
+        [businessId],
+      );
+      return result.rows[0]?.n ?? 0;
+    },
     async insertStaffAccess(row) {
       await db().query(
         `INSERT INTO staff_access (id, business_id, user_identity_id, role, appointment_scope, worker_id, revoked_at)
          VALUES ($1, $2, $3, $4, $5, $6, $7)`,
         [row.id, row.businessId, row.userIdentityId, row.role, row.appointmentScope, row.workerId ?? null, row.revokedAt ?? null],
+      );
+    },
+    async updateStaffAccess(row) {
+      await db().query(
+        `UPDATE staff_access
+         SET role = $3, appointment_scope = $4, worker_id = $5, revoked_at = $6
+         WHERE id = $1 AND business_id = $2`,
+        [row.id, row.businessId, row.role, row.appointmentScope, row.workerId ?? null, row.revokedAt ?? null],
       );
     },
     async findStaffAccess(businessId, userIdentityId) {
@@ -75,15 +123,25 @@ export function createPostgresStore(pool: Pool): OperationalStore {
       if (!row) {
         return undefined;
       }
-      return {
-        id: row.id,
-        businessId: row.business_id,
-        userIdentityId: row.user_identity_id,
-        role: row.role,
-        appointmentScope: row.appointment_scope,
-        workerId: row.worker_id ?? undefined,
-        revokedAt: row.revoked_at ?? undefined,
-      };
+      return mapStaff(row);
+    },
+    async lockActiveOwners(businessId) {
+      const result = await db().query<{
+        id: string;
+        business_id: string;
+        user_identity_id: string;
+        role: "owner" | "staff";
+        appointment_scope: "business" | "own_worker";
+        worker_id: string | null;
+        revoked_at: Date | null;
+      }>(
+        `SELECT id, business_id, user_identity_id, role, appointment_scope, worker_id, revoked_at
+         FROM staff_access
+         WHERE business_id = $1 AND role = 'owner' AND revoked_at IS NULL
+         FOR UPDATE`,
+        [businessId],
+      );
+      return result.rows.map(mapStaff);
     },
     async insertWorker(row) {
       await db().query(`INSERT INTO workers (id, business_id, display_name, active) VALUES ($1, $2, $3, $4)`, [
@@ -91,6 +149,14 @@ export function createPostgresStore(pool: Pool): OperationalStore {
         row.businessId,
         row.displayName,
         row.active,
+      ]);
+    },
+    async updateWorker(row) {
+      await db().query(`UPDATE workers SET display_name = $2, active = $3 WHERE id = $1 AND business_id = $4`, [
+        row.id,
+        row.displayName,
+        row.active,
+        row.businessId,
       ]);
     },
     async getWorker(id) {
@@ -109,22 +175,52 @@ export function createPostgresStore(pool: Pool): OperationalStore {
         active: row.active,
       };
     },
+    async insertCategory(row) {
+      await db().query(`INSERT INTO service_categories (id, business_id, name) VALUES ($1, $2, $3)`, [
+        row.id,
+        row.businessId,
+        row.name,
+      ]);
+    },
+    async getCategory(id) {
+      const result = await db().query<{ id: string; business_id: string; name: string }>(
+        "SELECT id, business_id, name FROM service_categories WHERE id = $1",
+        [id],
+      );
+      const row = result.rows[0];
+      if (!row) {
+        return undefined;
+      }
+      return { id: row.id, businessId: row.business_id, name: row.name };
+    },
     async insertService(row) {
       await db().query(
-        `INSERT INTO services (id, business_id, name, default_price, default_duration_seconds, active)
-         VALUES ($1, $2, $3, $4, $5, $6)`,
-        [row.id, row.businessId, row.name, row.defaultPrice, row.defaultDurationSeconds, row.active],
+        `INSERT INTO services (id, business_id, category_id, name, default_price, default_duration_seconds, active)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [row.id, row.businessId, row.categoryId ?? null, row.name, row.defaultPrice, row.defaultDurationSeconds, row.active],
+      );
+    },
+    async updateService(row) {
+      await db().query(
+        `UPDATE services
+         SET category_id = $3, name = $4, default_price = $5, default_duration_seconds = $6, active = $7
+         WHERE id = $1 AND business_id = $2`,
+        [row.id, row.businessId, row.categoryId ?? null, row.name, row.defaultPrice, row.defaultDurationSeconds, row.active],
       );
     },
     async getService(id) {
       const result = await db().query<{
         id: string;
         business_id: string;
+        category_id: string | null;
         name: string;
         default_price: string;
         default_duration_seconds: number;
         active: boolean;
-      }>("SELECT id, business_id, name, default_price::text, default_duration_seconds, active FROM services WHERE id = $1", [id]);
+      }>(
+        "SELECT id, business_id, category_id, name, default_price::text, default_duration_seconds, active FROM services WHERE id = $1",
+        [id],
+      );
       const row = result.rows[0];
       if (!row) {
         return undefined;
@@ -132,6 +228,7 @@ export function createPostgresStore(pool: Pool): OperationalStore {
       return {
         id: row.id,
         businessId: row.business_id,
+        categoryId: row.category_id ?? undefined,
         name: row.name,
         defaultPrice: row.default_price,
         defaultDurationSeconds: row.default_duration_seconds,
@@ -144,6 +241,17 @@ export function createPostgresStore(pool: Pool): OperationalStore {
          VALUES ($1, $2, $3, $4, $5, $6)`,
         [row.id, row.businessId, row.workerId, row.serviceId, row.priceOverride ?? null, row.durationOverrideSeconds ?? null],
       );
+    },
+    async updateWorkerService(row) {
+      await db().query(
+        `UPDATE worker_services
+         SET price_override = $3, duration_override_seconds = $4
+         WHERE worker_id = $1 AND service_id = $2`,
+        [row.workerId, row.serviceId, row.priceOverride ?? null, row.durationOverrideSeconds ?? null],
+      );
+    },
+    async deleteWorkerService(workerId, serviceId) {
+      await db().query("DELETE FROM worker_services WHERE worker_id = $1 AND service_id = $2", [workerId, serviceId]);
     },
     async getWorkerService(workerId, serviceId) {
       const result = await db().query<{
@@ -166,6 +274,29 @@ export function createPostgresStore(pool: Pool): OperationalStore {
         priceOverride: row.price_override ?? undefined,
         durationOverrideSeconds: row.duration_override_seconds ?? undefined,
       };
+    },
+    async listFutureConfirmedItems(businessId, now) {
+      const result = await db().query<{
+        appointment_id: string;
+        worker_id: string;
+        service_id: string;
+        agreed_price: string;
+        agreed_duration_seconds: number;
+      }>(
+        `SELECT a.id AS appointment_id, r.worker_id, s.service_id, s.agreed_price::text, s.agreed_duration_seconds
+         FROM appointments a
+         JOIN appointment_revisions r ON r.id = a.current_revision_id AND r.business_id = a.business_id
+         JOIN appointment_services s ON s.revision_id = r.id AND s.business_id = a.business_id
+         WHERE a.business_id = $1 AND a.status = 'confirmed' AND r.scheduled_start > $2`,
+        [businessId, now],
+      );
+      return result.rows.map((row) => ({
+        appointmentId: row.appointment_id,
+        workerId: row.worker_id,
+        serviceId: row.service_id,
+        agreedPrice: row.agreed_price,
+        agreedDurationSeconds: row.agreed_duration_seconds,
+      }));
     },
     async replaceWeeklyHours(input) {
       await db().query("DELETE FROM working_hours WHERE worker_id = $1 AND weekday = $2", [input.workerId, input.weekday]);

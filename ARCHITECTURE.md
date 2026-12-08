@@ -343,7 +343,7 @@ Commands are documented in [CONTRIBUTING.md](CONTRIBUTING.md):
 - Install, typecheck, unit tests for `core`, adapter integration tests against PostgreSQL using synthetic fixtures.
 - Core tests must pass without `apps/` UI and without PostgreSQL.
 - CI on pull requests to `main` is `.github/workflows/ci.yml` ([#26](https://github.com/imriShCodeArt/barber-shop/issues/26)). No secrets or personal data in fixtures.
-- End-to-end tests (`npm run test:e2e`) migrate, load synthetic fixtures, and cover a booking path: configure a business, list availability without reserving, persist a booking, and deny unauthorized callers ([#27](https://github.com/imriShCodeArt/barber-shop/issues/27)). Schedule exceptions, amendments and the concurrency matrix remain Phase 4.
+- End-to-end tests (`npm run test:e2e`) migrate, load synthetic fixtures, cover the booking path ([#27](https://github.com/imriShCodeArt/barber-shop/issues/27)), and cover setup, staff access, catalog terms and customer account recovery ([#29](https://github.com/imriShCodeArt/barber-shop/issues/29)). Schedule exceptions, amendments and the concurrency matrix remain later Phase 4 work.
 - Independent deployment is `npm run deploy:local` per operator instance. CI does not publish to a shared host.
 
 ### Open questions

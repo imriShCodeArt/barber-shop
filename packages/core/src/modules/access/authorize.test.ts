@@ -26,9 +26,13 @@ test("denies missing or revoked staff without naming a record", () => {
   }
 });
 
-test("owners may configure and book; own-worker staff may not configure another worker's book", () => {
+test("owners may administer, configure and book; business staff may configure but not administer", () => {
+  requireStaff(owner, "administer");
   requireStaff(owner, "configure");
   requireStaff(owner, "book", "worker-1");
+  const businessStaff: StaffAccessRecord = { ...owner, role: "staff", appointmentScope: "business" };
+  requireStaff(businessStaff, "configure");
+  assert.throws(() => requireStaff(businessStaff, "administer"), DenialError);
   const limited: StaffAccessRecord = {
     ...owner,
     role: "staff",
