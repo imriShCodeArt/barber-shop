@@ -76,7 +76,7 @@ Cardinalities are conceptual, not storage instructions. Each appointment has exa
 
 Non-blocking for these boundaries: exact account and guest credential, verification, recovery and secure delivery mechanisms/expiry; identity, persistence, concurrency and deployment/tenancy mechanisms; implementation-specific policy limits. Business-scoped explicit customer reuse, slot/horizon defaults, no duplicate services and fixed time zone/currency after booking history are accepted in PRODUCT_SPEC.md. Cross-business scheduling, locations, in-service amendments, conditional add-ons and bundles remain deferred.
 
-See [PRODUCT_SPEC.md](PRODUCT_SPEC.md) for behavioral rules. The conceptual module map is proposed in [ARCHITECTURE.md](ARCHITECTURE.md) ([#6](https://github.com/imriShCodeArt/barber-shop/issues/6)).
+See [PRODUCT_SPEC.md](PRODUCT_SPEC.md) for behavioral rules. The conceptual module map is accepted in [ARCHITECTURE.md](ARCHITECTURE.md) ([#6](https://github.com/imriShCodeArt/barber-shop/issues/6)).
 
 ## Domain boundaries
 
