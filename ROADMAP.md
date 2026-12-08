@@ -17,11 +17,11 @@
 
 **Exit:** Concise, internally consistent MVP scope, use cases, essential acceptance checks and domain model; remaining non-blocking questions identified. No upfront external research gate.
 
-## Phase 2 — Domain decomposition and architecture
+## Phase 2 — Domain decomposition and architecture (complete)
 
 - [x] Identify domain boundaries and responsibilities; validate them against MVP workflows ([#52](https://github.com/imriShCodeArt/barber-shop/issues/52)).
 - [x] Define module responsibilities, public contracts, dependencies and customization/extension points ([#6](https://github.com/imriShCodeArt/barber-shop/issues/6), [#8](https://github.com/imriShCodeArt/barber-shop/issues/8)).
-- [ ] Select deployment/tenancy model, persistence and concurrency strategy, authentication integration, technology stack and repository structure; record decisions in [ARCHITECTURE.md](ARCHITECTURE.md) ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4), [#7](https://github.com/imriShCodeArt/barber-shop/issues/7)).
+- [x] Select deployment/tenancy model, persistence and concurrency strategy, authentication integration, technology stack and repository structure; record decisions in [ARCHITECTURE.md](ARCHITECTURE.md) ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4), [#7](https://github.com/imriShCodeArt/barber-shop/issues/7)).
 
 **Exit:** Accepted architecture supports all MVP workflows and independent app customization, with explicit consistency and authorization boundaries.
 
