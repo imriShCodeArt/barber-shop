@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Domain boundaries, the conceptual module map and customization/extension points are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6), [issue #8](https://github.com/imriShCodeArt/barber-shop/issues/8)). Stack, package layout, persistence and deployment remain undecided.
+**Status:** Domain boundaries, the conceptual module map and customization/extension points are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6), [issue #8](https://github.com/imriShCodeArt/barber-shop/issues/8)). Independent repeating deployment is proposed for [issue #23](https://github.com/imriShCodeArt/barber-shop/issues/23). Stack, package layout and persistence remain undecided.
 
 ## Constraints
 
@@ -18,7 +18,7 @@
 | Customization and extension points | [#8](https://github.com/imriShCodeArt/barber-shop/issues/8), accepted below | Accepted |
 | Stack, repository structure, build/test workflow | [#4](https://github.com/imriShCodeArt/barber-shop/issues/4) | Open |
 | Persistence, concurrency and authentication integration | [#22](https://github.com/imriShCodeArt/barber-shop/issues/22) | Open |
-| Independent deployment vs multi-tenancy | [#23](https://github.com/imriShCodeArt/barber-shop/issues/23) | Open |
+| Independent deployment vs multi-tenancy | [#23](https://github.com/imriShCodeArt/barber-shop/issues/23), proposed below | Proposed |
 
 A bounded context does not decide a package, database, or HTTP API, and it does not have to become one module. Define development commands and quantitative reliability/performance targets when those decisions are made.
 
@@ -220,6 +220,39 @@ A developer must be able to run the core with their own adapters and no App Fact
 ### Review points
 
 Accepted: core invariants cannot be overridden by adapters; configuration uses the #6 contracts; ports sit on Access, Booking and the application boundary; UI and the App Factory stay optional; two branded apps can share the core without source changes.
+
+## Deployment and tenancy
+
+Proposal for [#23](https://github.com/imriShCodeArt/barber-shop/issues/23). This does not choose a host, orchestrator, database or packaging layout.
+
+### Options
+
+| Model | What it means | Consequences |
+| --- | --- | --- |
+| Independent repeating deployment | Each branded app is deployed and operated on its own. The open core runs in that instance with the app's adapters. | Matches “not a booking SaaS.” Isolation and failure stay with one operator. Two reference apps do not share a control plane. Agencies deploy per client. |
+| Shared multi-tenant hosting | Several businesses, or several branded apps, share one platform: routing, identity, and usually one store. | Fits a later hosted product. Harder non-disclosure and “does this appointment exist?” leaks. Pulls the core toward commercial hosting and a global identity service. |
+
+### Recommendation
+
+Support **independent repeating deployments** for the open core and reference apps.
+
+- Each reference app has its own deployment. The second branded app does not run inside the barber shop deployment.
+- **Business remains the isolation boundary** for operational records and permissions. Every Catalog, Workforce, Availability, Customers, Booking and Access operation is scoped to one business. No cross-business scheduling, customer directory, appointment listing or dashboard.
+- One instance **may** contain more than one Business (an operator with two shops). That is still one operator's deployment, not a shared SaaS. Those businesses stay isolated from each other.
+- Identity realm is per deployment. The same person using two independently deployed apps has separate records. Linking customer records across deployments is out of MVP.
+- Persistence ([#22](https://github.com/imriShCodeArt/barber-shop/issues/22)) should assume a single-operator store with business on every operational record. No tenant router or commercial host is required.
+- Hosted multi-tenancy, a shared control plane and mandatory cloud isolation belong with the optional App Factory (Phase 8), wrapping the same contracts. They are not MVP architecture.
+
+The open-source core must run without commercial hosting.
+
+### Open questions
+
+- How a single-operator store enforces business isolation and atomic writes ([#22](https://github.com/imriShCodeArt/barber-shop/issues/22)).
+- Whether packaging ships one deployable per app ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4)).
+
+### Review points
+
+Confirm that: repeating independent deployments are the supported MVP model; Business stays the isolation boundary; multiple businesses in one operator instance are allowed but never mixed; hosted multi-tenancy stays out of the open-core MVP.
 
 ## Decision log
 
