@@ -34,6 +34,7 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 
 ### Changed
 
+- Recorded founder acceptance of the architecture decision-log format.
 - Recorded founder acceptance of the monorepo layout and TypeScript/Node + PostgreSQL stack.
 - Recorded founder acceptance of persistence, concurrency and authentication.
 - Recorded founder acceptance of independent repeating deployments.

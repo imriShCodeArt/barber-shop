@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Domain, module, customization, deployment, persistence and stack choices are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6), [issue #8](https://github.com/imriShCodeArt/barber-shop/issues/8), [issue #23](https://github.com/imriShCodeArt/barber-shop/issues/23), [issue #22](https://github.com/imriShCodeArt/barber-shop/issues/22), [issue #4](https://github.com/imriShCodeArt/barber-shop/issues/4)). Toolchain install and documented commands wait for Phase 3. Decision-log format is proposed in [issue #7](https://github.com/imriShCodeArt/barber-shop/issues/7).
+**Status:** Domain, module, customization, deployment, persistence, stack and decision-log format are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6), [issue #8](https://github.com/imriShCodeArt/barber-shop/issues/8), [issue #23](https://github.com/imriShCodeArt/barber-shop/issues/23), [issue #22](https://github.com/imriShCodeArt/barber-shop/issues/22), [issue #4](https://github.com/imriShCodeArt/barber-shop/issues/4), [issue #7](https://github.com/imriShCodeArt/barber-shop/issues/7)). Toolchain install and documented commands wait for Phase 3.
 
 ## Constraints
 
@@ -19,7 +19,7 @@
 | Stack, repository structure, build/test workflow | [#4](https://github.com/imriShCodeArt/barber-shop/issues/4), accepted below | Accepted |
 | Persistence, concurrency and authentication integration | [#22](https://github.com/imriShCodeArt/barber-shop/issues/22), accepted below | Accepted |
 | Independent deployment vs multi-tenancy | [#23](https://github.com/imriShCodeArt/barber-shop/issues/23), accepted below | Accepted |
-| Architecture decision recording | [#7](https://github.com/imriShCodeArt/barber-shop/issues/7), proposed below | Proposed |
+| Architecture decision recording | [#7](https://github.com/imriShCodeArt/barber-shop/issues/7), accepted below | Accepted |
 
 A bounded context does not decide a package, database, or HTTP API, and it does not have to become one module. Development commands and quantitative reliability/performance targets wait for Phase 3.
 
@@ -363,7 +363,7 @@ Accepted: this repository stays a monorepo; packages follow #6 dependency direct
 
 ## Decision log
 
-Proposed in [#7](https://github.com/imriShCodeArt/barber-shop/issues/7). This confirms how architecture decisions are written. It does not choose a stack, store, host, or API.
+Accepted in [#7](https://github.com/imriShCodeArt/barber-shop/issues/7). This confirms how architecture decisions are written. It does not choose a stack, store, host, or API.
 
 ### Recording format
 
@@ -395,7 +395,7 @@ Rules:
 | Independent repeating deployment | [#23](https://github.com/imriShCodeArt/barber-shop/issues/23) | Accepted | Below |
 | Persistence, concurrency and authentication | [#22](https://github.com/imriShCodeArt/barber-shop/issues/22) | Accepted | Below |
 | Monorepo and TypeScript/PostgreSQL stack | [#4](https://github.com/imriShCodeArt/barber-shop/issues/4) | Accepted | Below |
-| Decision recording format | [#7](https://github.com/imriShCodeArt/barber-shop/issues/7) | Proposed | Below |
+| Decision recording format | [#7](https://github.com/imriShCodeArt/barber-shop/issues/7) | Accepted | Below |
 
 ### 2026-12-08 — Domain boundaries and bounded contexts
 
@@ -453,9 +453,9 @@ Rules:
 
 ### 2026-12-08 — Decision recording format
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** Choose a lightweight way to record architecture decisions without introducing an ADR template early ([#7](https://github.com/imriShCodeArt/barber-shop/issues/7)).
 - **Alternatives:** A `docs/adr/` tree and numbered template from the start; keep decisions only in issue comments; this in-file log with optional separate ADRs later.
 - **Choice:** Use the in-file log and fields above. Add a standalone ADR only when a decision warrants its own document. The format makes no technical decision.
 - **Consequences:** Phase 2 choices stay traceable in one place. Contributors do not invent a template or numbering scheme. Founder comments remain the acceptance record.
-- **Decision:** Pending founder review of this proposal.
+- **Decision:** [Founder comment on #7](https://github.com/imriShCodeArt/barber-shop/issues/7#issuecomment-7518039530).
