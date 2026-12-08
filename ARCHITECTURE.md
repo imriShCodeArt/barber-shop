@@ -17,7 +17,7 @@
 | Stack, repository structure, build/test workflow | [#4](https://github.com/imriShCodeArt/barber-shop/issues/4) |
 | Module responsibilities, dependencies and public contracts | [#6](https://github.com/imriShCodeArt/barber-shop/issues/6) |
 | Customization and extension points | [#8](https://github.com/imriShCodeArt/barber-shop/issues/8) |
-| Persistence, concurrency and authentication integration | Evaluate against [PRODUCT_SPEC.md](PRODUCT_SPEC.md) |
+| Persistence, concurrency and authentication integration | [#22](https://github.com/imriShCodeArt/barber-shop/issues/22): registered identities, verified customer linking, guest grants, staff access and consistency per [PRODUCT_SPEC.md](PRODUCT_SPEC.md) |
 | Independent deployment vs multi-tenancy | Open |
 
 A bounded context in DOMAIN_MODEL.md does not decide a module, package, database, or API. Define development commands and quantitative reliability/performance targets when the relevant decisions are made.

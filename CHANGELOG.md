@@ -8,6 +8,8 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 
 ### Added
 
+- Registered customer accounts alongside guest booking: optional Customer–UserIdentity association, personal appointments and verified guest record linking (UC-14–16).
+
 - Project governance and decision-making policy.
 - Changelog for tracking notable changes.
 - AI agent contribution guidelines (`AGENTS.md`).
