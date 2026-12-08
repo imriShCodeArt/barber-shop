@@ -8,7 +8,7 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 
 ### Added
 
-- Proposed customization and extension points in ARCHITECTURE.md: core behavior versus configuration versus adapters, optional UI, and a two-app reuse example.
+- Customization and extension points in ARCHITECTURE.md: core behavior versus configuration versus adapters, optional UI, and a two-app reuse example.
 
 - Conceptual module map in ARCHITECTURE.md: responsibilities, public contracts, dependency direction and cross-module coordination.
 
@@ -26,7 +26,8 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 
 ### Changed
 
-- Recorded founder acceptance of the conceptual module map; stack, package layout, persistence and deployment remain open.
+- Recorded founder acceptance of customization and extension points; stack, package layout, persistence and deployment remain open.
+- Recorded founder acceptance of the conceptual module map.
 - Recorded founder acceptance of the MVP baseline and domain boundaries.
 
 - Proposed MVP domain boundaries and bounded contexts in DOMAIN_MODEL.md. Withdrew evaluation of the experimental `draft` branch.

@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Domain boundaries and the conceptual module map are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6)). Customization and extension points are proposed for [issue #8](https://github.com/imriShCodeArt/barber-shop/issues/8). Stack, package layout, persistence and deployment remain undecided.
+**Status:** Domain boundaries, the conceptual module map and customization/extension points are accepted ([issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52), [issue #6](https://github.com/imriShCodeArt/barber-shop/issues/6), [issue #8](https://github.com/imriShCodeArt/barber-shop/issues/8)). Stack, package layout, persistence and deployment remain undecided.
 
 ## Constraints
 
@@ -15,7 +15,7 @@
 | --- | --- | --- |
 | Domain boundaries and bounded contexts | [#52](https://github.com/imriShCodeArt/barber-shop/issues/52), accepted in [DOMAIN_MODEL.md](DOMAIN_MODEL.md) | Accepted |
 | Module responsibilities, dependencies and public contracts | [#6](https://github.com/imriShCodeArt/barber-shop/issues/6), accepted below | Accepted |
-| Customization and extension points | [#8](https://github.com/imriShCodeArt/barber-shop/issues/8), proposed below | Proposed |
+| Customization and extension points | [#8](https://github.com/imriShCodeArt/barber-shop/issues/8), accepted below | Accepted |
 | Stack, repository structure, build/test workflow | [#4](https://github.com/imriShCodeArt/barber-shop/issues/4) | Open |
 | Persistence, concurrency and authentication integration | [#22](https://github.com/imriShCodeArt/barber-shop/issues/22) | Open |
 | Independent deployment vs multi-tenancy | [#23](https://github.com/imriShCodeArt/barber-shop/issues/23) | Open |
@@ -165,7 +165,7 @@ Accepted: the seven modules keep the accepted context ownership; Booking orchest
 
 ## Customization and extension points
 
-Proposal for [#8](https://github.com/imriShCodeArt/barber-shop/issues/8). Apps reuse the public contracts above. They do not fork core modules. This does not choose a stack, UI kit, identity vendor or packaging layout.
+Accepted in [#8](https://github.com/imriShCodeArt/barber-shop/issues/8). Apps reuse the public contracts above. They do not fork core modules. This does not choose a stack, UI kit, identity vendor or packaging layout.
 
 ### Core behavior, configuration and customization
 
@@ -219,7 +219,7 @@ A developer must be able to run the core with their own adapters and no App Fact
 
 ### Review points
 
-Confirm that: core invariants cannot be overridden by adapters; configuration uses the #6 contracts; ports sit on Access, Booking and the application boundary; UI and the App Factory stay optional; two branded apps can share the core without source changes.
+Accepted: core invariants cannot be overridden by adapters; configuration uses the #6 contracts; ports sit on Access, Booking and the application boundary; UI and the App Factory stay optional; two branded apps can share the core without source changes.
 
 ## Decision log
 
@@ -233,3 +233,12 @@ For significant decisions, record the date, status (proposed/accepted/rejected/s
 - **Choice:** Seven modules matching the seven contexts; Booking orchestrates quote and commitment; occupancy and affected-appointment lists are Booking outputs consumed as inputs; Access stays independent of Booking and Workforce; UI and the App Factory stay outside the core.
 - **Consequences:** Public contracts and dependency direction are the baseline for extension points ([#8](https://github.com/imriShCodeArt/barber-shop/issues/8)), packaging ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4)), and persistence/authentication ([#22](https://github.com/imriShCodeArt/barber-shop/issues/22)). No stack, package layout, database, or HTTP API is chosen.
 - **Decision:** [Founder comment on #6](https://github.com/imriShCodeArt/barber-shop/issues/6#issuecomment-7516918342); map recorded in [PR #56](https://github.com/imriShCodeArt/barber-shop/pull/56).
+
+### 2026-12-08 — Customization and extension points
+
+- **Status:** Accepted
+- **Context:** Define what apps can customize without changing the core, using the accepted module contracts ([#8](https://github.com/imriShCodeArt/barber-shop/issues/8)).
+- **Alternatives:** Allow adapters to override scheduling or access rules; require a commercial identity or UI kit; treat configuration as replaceable code rather than module-contract data.
+- **Choice:** Core invariants stay fixed; configuration uses the #6 contracts; apps supply clock, identity, entitlement, guest-delivery and persistence adapters plus branding/UI. Optional UI and the App Factory are not required.
+- **Consequences:** Two independently branded apps can share the core without source changes. Adapter vendors, package layout and persistence technology remain [#22](https://github.com/imriShCodeArt/barber-shop/issues/22) and [#4](https://github.com/imriShCodeArt/barber-shop/issues/4).
+- **Decision:** [Founder comment on #8](https://github.com/imriShCodeArt/barber-shop/issues/8#issuecomment-7517202281).
