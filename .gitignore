@@ -19,5 +19,8 @@ Desktop.ini
 *.tmp
 *.log
 
-# Add toolchain-specific dependency, cache, build and coverage paths
-# when the technology stack is selected.
+# Toolchain
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
