@@ -65,6 +65,34 @@ export type WorkingHourRecord = {
   isBreak: boolean;
 };
 
+export type ScheduleInterval = {
+  startLocal: string;
+  endLocal: string;
+  isBreak: boolean;
+};
+
+export type ScheduleExceptionRecord = {
+  localDate: string;
+  isDisruption: boolean;
+  intervals: ScheduleInterval[];
+};
+
+export type BusinessClosureRecord = {
+  id: string;
+  businessId: string;
+  start: Date;
+  end: Date;
+  isDisruption: boolean;
+};
+
+export type ConfirmedOccupancy = {
+  appointmentId: string;
+  businessId: string;
+  workerId: string;
+  start: Date;
+  end: Date;
+};
+
 export type OperationalStore = {
   insertBusiness(row: BusinessRecord): Promise<void>;
   updateBusiness(row: BusinessRecord): Promise<void>;
@@ -95,7 +123,27 @@ export type OperationalStore = {
     startLocal: string;
     endLocal: string;
   }): Promise<void>;
+  replaceWeekdayIntervals(input: {
+    businessId: string;
+    workerId: string;
+    weekday: number;
+    intervals: { id: string; startLocal: string; endLocal: string; isBreak: boolean }[];
+  }): Promise<void>;
   listWorkingHours(workerId: string): Promise<WorkingHourRecord[]>;
+  getScheduleException(workerId: string, localDate: string): Promise<ScheduleExceptionRecord | undefined>;
+  listScheduleExceptions(workerId: string): Promise<ScheduleExceptionRecord[]>;
+  upsertScheduleException(input: {
+    id: string;
+    businessId: string;
+    workerId: string;
+    localDate: string;
+    isDisruption: boolean;
+    intervals: { id: string; startLocal: string; endLocal: string; isBreak: boolean }[];
+  }): Promise<void>;
+  clearScheduleException(workerId: string, localDate: string): Promise<void>;
+  insertClosure(row: BusinessClosureRecord): Promise<void>;
+  listClosures(businessId: string): Promise<BusinessClosureRecord[]>;
+  listConfirmedOccupancy(businessId: string): Promise<ConfirmedOccupancy[]>;
   listOccupancy(workerId: string): Promise<OccupiedInterval[]>;
   insertCustomer(row: { id: string; businessId: string; name: string; contact: string }): Promise<void>;
   insertAppointment(row: {

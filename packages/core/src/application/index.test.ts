@@ -2,8 +2,17 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { DenialError, ValidationError } from "../errors.js";
-import { occupancyOverlaps, type OccupiedInterval } from "../modules/booking/overlap.js";
-import type { CorePorts, FutureConfirmedItem, IdentityPort, OperationalStore, WorkingHourRecord } from "../ports/index.js";
+import { occupancyOverlaps } from "../modules/booking/overlap.js";
+import type {
+  BusinessClosureRecord,
+  ConfirmedOccupancy,
+  CorePorts,
+  FutureConfirmedItem,
+  IdentityPort,
+  OperationalStore,
+  ScheduleExceptionRecord,
+  WorkingHourRecord,
+} from "../ports/index.js";
 import { createApplicationBoundary } from "./index.js";
 
 function createMemoryIdentity(): IdentityPort {
@@ -86,7 +95,9 @@ function createMemoryStore(): OperationalStore {
   const services = new Map<string, NonNullable<Awaited<ReturnType<OperationalStore["getService"]>>>>();
   const workerServices = new Map<string, NonNullable<Awaited<ReturnType<OperationalStore["getWorkerService"]>>>>();
   const hours = new Map<string, WorkingHourRecord[]>();
-  const occupancy: OccupiedInterval[] = [];
+  const exceptions = new Map<string, ScheduleExceptionRecord[]>();
+  const closures: BusinessClosureRecord[] = [];
+  const occupancy: ConfirmedOccupancy[] = [];
   const idempotency = new Map<string, string>();
   const appointments = new Map<string, { id: string; businessId: string; status: string; revisionId?: string }>();
   const revisions = new Map<string, { id: string; workerId: string; scheduledStart: Date }>();
@@ -177,17 +188,71 @@ function createMemoryStore(): OperationalStore {
       return items;
     },
     async replaceWeeklyHours(input) {
+      await this.replaceWeekdayIntervals({
+        businessId: input.businessId,
+        workerId: input.workerId,
+        weekday: input.weekday,
+        intervals: [{ id: input.id, startLocal: input.startLocal, endLocal: input.endLocal, isBreak: false }],
+      });
+    },
+    async replaceWeekdayIntervals(input) {
       const current = hours.get(input.workerId) ?? [];
       hours.set(input.workerId, [
         ...current.filter((row) => row.weekday !== input.weekday),
-        { weekday: input.weekday, startLocal: input.startLocal, endLocal: input.endLocal, isBreak: false },
+        ...input.intervals.map((interval) => ({
+          weekday: input.weekday,
+          startLocal: interval.startLocal,
+          endLocal: interval.endLocal,
+          isBreak: interval.isBreak,
+        })),
       ]);
     },
     async listWorkingHours(workerId) {
       return hours.get(workerId) ?? [];
     },
+    async getScheduleException(workerId, localDate) {
+      return (exceptions.get(workerId) ?? []).find((row) => row.localDate === localDate);
+    },
+    async listScheduleExceptions(workerId) {
+      return exceptions.get(workerId) ?? [];
+    },
+    async upsertScheduleException(input) {
+      const current = exceptions.get(input.workerId) ?? [];
+      exceptions.set(input.workerId, [
+        ...current.filter((row) => row.localDate !== input.localDate),
+        {
+          localDate: input.localDate,
+          isDisruption: input.isDisruption,
+          intervals: input.intervals.map((interval) => ({
+            startLocal: interval.startLocal,
+            endLocal: interval.endLocal,
+            isBreak: interval.isBreak,
+          })),
+        },
+      ]);
+    },
+    async clearScheduleException(workerId, localDate) {
+      exceptions.set(
+        workerId,
+        (exceptions.get(workerId) ?? []).filter((row) => row.localDate !== localDate),
+      );
+    },
+    async insertClosure(row) {
+      closures.push(row);
+    },
+    async listClosures(businessId) {
+      return closures.filter((row) => row.businessId === businessId);
+    },
+    async listConfirmedOccupancy(businessId) {
+      return occupancy.filter((row) => {
+        const appointment = appointments.get(row.appointmentId);
+        return row.businessId === businessId && appointment?.status === "confirmed";
+      });
+    },
     async listOccupancy(workerId) {
-      return occupancy.filter((row) => row.workerId === workerId);
+      return occupancy
+        .filter((row) => row.workerId === workerId)
+        .map((row) => ({ workerId: row.workerId, start: row.start, end: row.end }));
     },
     async insertCustomer() {},
     async insertAppointment(row) {
@@ -211,7 +276,13 @@ function createMemoryStore(): OperationalStore {
       }
     },
     async insertOccupancy(row) {
-      const interval: OccupiedInterval = { workerId: row.workerId, start: row.start, end: row.end };
+      const interval: ConfirmedOccupancy = {
+        appointmentId: row.appointmentId,
+        businessId: row.businessId,
+        workerId: row.workerId,
+        start: row.start,
+        end: row.end,
+      };
       if (occupancy.some((existing) => occupancyOverlaps(existing, interval))) {
         throw new ValidationError("time is not available");
       }
@@ -546,4 +617,164 @@ test("registration does not grant staff and recovery replaces the password", asy
     () => app.completeAccountRecovery({ login: "guest@example.test", secret: recovery.secret, newPassword: "another-pass-1" }),
     ValidationError,
   );
+});
+
+test("adjacent bookings succeed, ordinary schedule edits wait, and a disruption lists affected appointments", async () => {
+  const app = createTestApp();
+  const shop = await configureShop(app);
+  const { starts } = await app.listAvailability({
+    businessId: shop.businessId,
+    workerId: shop.workerId,
+    serviceIds: [shop.serviceId],
+    localDate: "2026-12-14",
+  });
+  const first = starts[0];
+  assert.ok(first);
+  const adjacent = new Date(first.getTime() + 30 * 60 * 1000);
+  assert.ok(starts.some((start) => start.getTime() === adjacent.getTime()));
+  await app.book({
+    actorIdentityId: shop.actorIdentityId,
+    businessId: shop.businessId,
+    workerId: shop.workerId,
+    serviceIds: [shop.serviceId],
+    start: first,
+    customerName: "Casey Client",
+    customerContact: "casey@example.test",
+    idempotencyKey: "adjacent-1",
+  });
+  const second = await app.book({
+    actorIdentityId: shop.actorIdentityId,
+    businessId: shop.businessId,
+    workerId: shop.workerId,
+    serviceIds: [shop.serviceId],
+    start: adjacent,
+    customerName: "Riley Client",
+    customerContact: "riley@example.test",
+    idempotencyKey: "adjacent-2",
+  });
+  assert.equal((await app.ports.store.listOccupancy(shop.workerId)).length, 2);
+  await assert.rejects(
+    () =>
+      app.book({
+        actorIdentityId: shop.actorIdentityId,
+        businessId: shop.businessId,
+        workerId: shop.workerId,
+        serviceIds: [shop.serviceId],
+        start: first,
+        customerName: "Casey Client",
+        customerContact: "casey@example.test",
+        idempotencyKey: "adjacent-overlap",
+      }),
+    ValidationError,
+  );
+
+  await assert.rejects(
+    () =>
+      app.setWeeklyHours({
+        actorIdentityId: shop.actorIdentityId,
+        businessId: shop.businessId,
+        workerId: shop.workerId,
+        weekday: 1,
+        startLocal: "12:00",
+        endLocal: "17:00",
+      }),
+    ValidationError,
+  );
+  assert.equal((await app.ports.store.listWorkingHours(shop.workerId)).find((row) => row.weekday === 1)?.startLocal, "09:00");
+  await assert.rejects(
+    () =>
+      app.setWeeklySchedule({
+        actorIdentityId: shop.actorIdentityId,
+        businessId: shop.businessId,
+        workerId: shop.workerId,
+        weekday: 1,
+        intervals: [
+          { startLocal: "09:00", endLocal: "17:00", isBreak: false },
+          { startLocal: "09:00", endLocal: "10:00", isBreak: true },
+        ],
+      }),
+    ValidationError,
+  );
+  assert.equal((await app.ports.store.listWorkingHours(shop.workerId)).some((row) => row.isBreak), false);
+  await assert.rejects(
+    () =>
+      app.addBusinessClosure({
+        actorIdentityId: shop.actorIdentityId,
+        businessId: shop.businessId,
+        start: first,
+        end: adjacent,
+        isDisruption: false,
+      }),
+    ValidationError,
+  );
+  assert.equal((await app.ports.store.listClosures(shop.businessId)).length, 0);
+
+  await app.addBusinessClosure({
+    actorIdentityId: shop.actorIdentityId,
+    businessId: shop.businessId,
+    start: first,
+    end: adjacent,
+    isDisruption: true,
+  });
+  const affected = await app.listAffectedAppointments({
+    actorIdentityId: shop.actorIdentityId,
+    businessId: shop.businessId,
+  });
+  assert.deepEqual(
+    affected.map((row) => row.appointmentId),
+    [(await app.ports.store.listConfirmedOccupancy(shop.businessId)).find((row) => row.start.getTime() === first.getTime())?.appointmentId],
+  );
+  assert.equal(Object.hasOwn(affected[0] ?? {}, "customerName"), false);
+  const open = await app.listAvailability({
+    businessId: shop.businessId,
+    workerId: shop.workerId,
+    serviceIds: [shop.serviceId],
+    localDate: "2026-12-14",
+  });
+  assert.equal(open.starts.some((start) => start.getTime() === first.getTime()), false);
+  assert.equal((await app.ports.store.listOccupancy(shop.workerId)).length, 2);
+
+  await app.setScheduleException({
+    actorIdentityId: shop.actorIdentityId,
+    businessId: shop.businessId,
+    workerId: shop.workerId,
+    localDate: "2026-12-14",
+    intervals: [],
+    isDisruption: true,
+  });
+  const both = await app.listAffectedAppointments({ actorIdentityId: shop.actorIdentityId, businessId: shop.businessId });
+  assert.equal(both.length, 2);
+  assert.ok(both.some((row) => row.appointmentId === second.appointmentId));
+  const closedDay = await app.listAvailability({
+    businessId: shop.businessId,
+    workerId: shop.workerId,
+    serviceIds: [shop.serviceId],
+    localDate: "2026-12-14",
+  });
+  assert.equal(closedDay.starts.length, 0);
+  await assert.rejects(
+    () =>
+      app.clearScheduleException({
+        actorIdentityId: shop.actorIdentityId,
+        businessId: shop.businessId,
+        workerId: shop.workerId,
+        localDate: "2026-12-14",
+      }),
+    ValidationError,
+  );
+  assert.equal((await app.ports.store.getScheduleException(shop.workerId, "2026-12-14"))?.intervals.length, 0);
+
+  await assert.rejects(
+    () =>
+      app.setScheduleException({
+        actorIdentityId: shop.actorIdentityId,
+        businessId: shop.businessId,
+        workerId: shop.workerId,
+        localDate: "2026-03-08",
+        intervals: [{ startLocal: "02:30", endLocal: "03:30", isBreak: false }],
+        isDisruption: true,
+      }),
+    (error: unknown) => error instanceof ValidationError && error.message === "nonexistent or ambiguous local time",
+  );
+  assert.equal(await app.ports.store.getScheduleException(shop.workerId, "2026-03-08"), undefined);
 });

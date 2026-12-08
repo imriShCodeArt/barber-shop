@@ -78,6 +78,10 @@ export function tzOffsetMs(date: Date, timeZone: string): number {
   return asUtc - date.getTime();
 }
 
+function matchesLocal(parts: LocalParts, year: number, month: number, day: number, hour: number, minute: number): boolean {
+  return parts.year === year && parts.month === month && parts.day === day && parts.hour === hour && parts.minute === minute;
+}
+
 export function zonedLocalToUtc(
   timeZone: string,
   year: number,
@@ -86,14 +90,41 @@ export function zonedLocalToUtc(
   hour: number,
   minute: number,
 ): Date {
-  const guess = new Date(Date.UTC(year, month - 1, day, hour, minute, 0));
-  const offset = tzOffsetMs(guess, timeZone);
-  const instant = new Date(guess.getTime() - offset);
-  const check = partsFrom(instant, timeZone);
-  if (check.year !== year || check.month !== month || check.day !== day || check.hour !== hour || check.minute !== minute) {
+  const asUtc = Date.UTC(year, month - 1, day, hour, minute, 0);
+  let instant = new Date(asUtc);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    instant = new Date(asUtc - tzOffsetMs(instant, timeZone));
+  }
+  if (!matchesLocal(partsFrom(instant, timeZone), year, month, day, hour, minute)) {
     throw new Error("nonexistent or ambiguous local time");
   }
+  const current = tzOffsetMs(instant, timeZone);
+  for (const delta of [-3_600_000, 3_600_000]) {
+    const offset = tzOffsetMs(new Date(instant.getTime() + delta), timeZone);
+    if (offset === current) {
+      continue;
+    }
+    const other = new Date(asUtc - offset);
+    if (matchesLocal(partsFrom(other, timeZone), year, month, day, hour, minute) && other.getTime() !== instant.getTime()) {
+      throw new Error("nonexistent or ambiguous local time");
+    }
+  }
   return instant;
+}
+
+export function tryZonedLocalToUtc(
+  timeZone: string,
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number,
+): Date | undefined {
+  try {
+    return zonedLocalToUtc(timeZone, year, month, day, hour, minute);
+  } catch {
+    return undefined;
+  }
 }
 
 export function parseLocalDate(value: string): { year: number; month: number; day: number } {

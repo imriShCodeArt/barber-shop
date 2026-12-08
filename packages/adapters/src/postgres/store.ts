@@ -4,7 +4,7 @@ import {
   type OperationalStore,
   type StaffAccessRecord,
 } from "@barber-shop/core";
-import type { Pool } from "pg";
+import type { Pool, QueryResultRow } from "pg";
 import { currentClient } from "./unit-of-work.js";
 
 function pgCode(error: unknown): string | undefined {
@@ -40,6 +40,57 @@ function mapStaff(row: {
     workerId: row.worker_id ?? undefined,
     revokedAt: row.revoked_at ?? undefined,
   };
+}
+
+type ExceptionRow = {
+  local_date: string;
+  is_disruption: boolean;
+  start_local: string | null;
+  end_local: string | null;
+  is_break: boolean | null;
+};
+
+async function listExceptionRows(
+  queryable: { query: Pool["query"] },
+  workerId: string,
+  localDate?: string,
+): Promise<ExceptionRow[]> {
+  const result = await queryable.query<ExceptionRow & QueryResultRow>(
+    `SELECT to_char(e.local_date, 'YYYY-MM-DD') AS local_date, e.is_disruption,
+            to_char(h.start_local, 'HH24:MI') AS start_local,
+            to_char(h.end_local, 'HH24:MI') AS end_local,
+            h.is_break
+     FROM schedule_exceptions e
+     LEFT JOIN schedule_exception_hours h ON h.exception_id = e.id
+     WHERE e.worker_id = $1
+       AND ($2::date IS NULL OR e.local_date = $2::date)
+     ORDER BY e.local_date, h.start_local`,
+    [workerId, localDate ?? null],
+  );
+  return result.rows;
+}
+
+function groupExceptions(rows: ExceptionRow[]): {
+  localDate: string;
+  isDisruption: boolean;
+  intervals: { startLocal: string; endLocal: string; isBreak: boolean }[];
+}[] {
+  const grouped = new Map<string, { localDate: string; isDisruption: boolean; intervals: { startLocal: string; endLocal: string; isBreak: boolean }[] }>();
+  for (const row of rows) {
+    let record = grouped.get(row.local_date);
+    if (!record) {
+      record = { localDate: row.local_date, isDisruption: row.is_disruption, intervals: [] };
+      grouped.set(row.local_date, record);
+    }
+    if (row.start_local && row.end_local && row.is_break !== null) {
+      record.intervals.push({
+        startLocal: asLocalTime(row.start_local),
+        endLocal: asLocalTime(row.end_local),
+        isBreak: row.is_break,
+      });
+    }
+  }
+  return [...grouped.values()];
 }
 
 export function createPostgresStore(pool: Pool): OperationalStore {
@@ -299,12 +350,22 @@ export function createPostgresStore(pool: Pool): OperationalStore {
       }));
     },
     async replaceWeeklyHours(input) {
+      await this.replaceWeekdayIntervals({
+        businessId: input.businessId,
+        workerId: input.workerId,
+        weekday: input.weekday,
+        intervals: [{ id: input.id, startLocal: input.startLocal, endLocal: input.endLocal, isBreak: false }],
+      });
+    },
+    async replaceWeekdayIntervals(input) {
       await db().query("DELETE FROM working_hours WHERE worker_id = $1 AND weekday = $2", [input.workerId, input.weekday]);
-      await db().query(
-        `INSERT INTO working_hours (id, business_id, worker_id, weekday, start_local, end_local, is_break)
-         VALUES ($1, $2, $3, $4, $5, $6, false)`,
-        [input.id, input.businessId, input.workerId, input.weekday, input.startLocal, input.endLocal],
-      );
+      for (const interval of input.intervals) {
+        await db().query(
+          `INSERT INTO working_hours (id, business_id, worker_id, weekday, start_local, end_local, is_break)
+           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+          [interval.id, input.businessId, input.workerId, input.weekday, interval.startLocal, interval.endLocal, interval.isBreak],
+        );
+      }
     },
     async listWorkingHours(workerId) {
       const result = await db().query<{
@@ -322,6 +383,91 @@ export function createPostgresStore(pool: Pool): OperationalStore {
         startLocal: asLocalTime(row.start_local),
         endLocal: asLocalTime(row.end_local),
         isBreak: row.is_break,
+      }));
+    },
+    async getScheduleException(workerId, localDate) {
+      const rows = await listExceptionRows(db(), workerId, localDate);
+      return groupExceptions(rows)[0];
+    },
+    async listScheduleExceptions(workerId) {
+      return groupExceptions(await listExceptionRows(db(), workerId));
+    },
+    async upsertScheduleException(input) {
+      await db().query(
+        `DELETE FROM schedule_exception_hours
+         WHERE exception_id IN (
+           SELECT id FROM schedule_exceptions WHERE worker_id = $1 AND local_date = $2::date
+         )`,
+        [input.workerId, input.localDate],
+      );
+      await db().query("DELETE FROM schedule_exceptions WHERE worker_id = $1 AND local_date = $2::date", [
+        input.workerId,
+        input.localDate,
+      ]);
+      await db().query(
+        `INSERT INTO schedule_exceptions (id, business_id, worker_id, local_date, is_disruption)
+         VALUES ($1, $2, $3, $4::date, $5)`,
+        [input.id, input.businessId, input.workerId, input.localDate, input.isDisruption],
+      );
+      for (const interval of input.intervals) {
+        await db().query(
+          `INSERT INTO schedule_exception_hours (id, business_id, exception_id, start_local, end_local, is_break)
+           VALUES ($1, $2, $3, $4, $5, $6)`,
+          [interval.id, input.businessId, input.id, interval.startLocal, interval.endLocal, interval.isBreak],
+        );
+      }
+    },
+    async clearScheduleException(workerId, localDate) {
+      await db().query(
+        `DELETE FROM schedule_exception_hours
+         WHERE exception_id IN (
+           SELECT id FROM schedule_exceptions WHERE worker_id = $1 AND local_date = $2::date
+         )`,
+        [workerId, localDate],
+      );
+      await db().query("DELETE FROM schedule_exceptions WHERE worker_id = $1 AND local_date = $2::date", [workerId, localDate]);
+    },
+    async insertClosure(row) {
+      await db().query(
+        `INSERT INTO business_closures (id, business_id, start_at, end_at, is_disruption)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [row.id, row.businessId, row.start, row.end, row.isDisruption],
+      );
+    },
+    async listClosures(businessId) {
+      const result = await db().query<{ id: string; business_id: string; start: Date | string; end: Date | string; is_disruption: boolean }>(
+        `SELECT id, business_id, start_at AS start, end_at AS end, is_disruption
+         FROM business_closures WHERE business_id = $1 ORDER BY start_at`,
+        [businessId],
+      );
+      return result.rows.map((row) => ({
+        id: row.id,
+        businessId: row.business_id,
+        start: asDate(row.start),
+        end: asDate(row.end),
+        isDisruption: row.is_disruption,
+      }));
+    },
+    async listConfirmedOccupancy(businessId) {
+      const result = await db().query<{
+        appointment_id: string;
+        business_id: string;
+        worker_id: string;
+        start: Date | string;
+        end: Date | string;
+      }>(
+        `SELECT o.appointment_id, o.business_id, o.worker_id, lower(o.slot) AS start, upper(o.slot) AS end
+         FROM appointment_occupancy o
+         JOIN appointments a ON a.id = o.appointment_id AND a.business_id = o.business_id
+         WHERE o.business_id = $1 AND a.status = 'confirmed'`,
+        [businessId],
+      );
+      return result.rows.map((row) => ({
+        appointmentId: row.appointment_id,
+        businessId: row.business_id,
+        workerId: row.worker_id,
+        start: asDate(row.start),
+        end: asDate(row.end),
       }));
     },
     async listOccupancy(workerId) {

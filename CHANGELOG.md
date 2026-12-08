@@ -8,6 +8,7 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 
 ### Added
 
+- Schedules with breaks, date-specific exceptions and business closures. Availability and booking apply those rules without reserving a slot. Ordinary edits that would invalidate a confirmed booking are rejected; a disruption is recorded immediately and the affected confirmed appointments can be listed without customer details (issue #30). Overlapping occupancy stays one booking, including concurrent attempts. Nonexistent and ambiguous local times are rejected.
 - Business setup, staff access, workers, service categories and effective price/duration, plus customer registration, sign-in, sign-out and account recovery (issue #29). Registration grants no staff access. Catalog edits do not change agreed bookings. Guest booking remains available.
 
 ## [0.1.1] - 2026-12-08

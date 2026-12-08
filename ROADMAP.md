@@ -36,7 +36,7 @@
 ## Phase 4 — Core MVP implementation
 
 - [x] Implement business setup and staff access, service categories/catalog, worker eligibility and effective price/duration.
-- [ ] Implement schedules, exceptions, closures, availability and atomic conflict prevention.
+- [x] Implement schedules, exceptions, closures, availability and atomic conflict prevention.
 - [ ] Implement sequential multi-service bookings, amendments/revision history, cancellation, walk-ins/manual bookings, appointment outcomes, secure guest retrieval/recovery and minimal staff customer management.
 - [ ] Implement customer registration/authentication, personal appointment access and secure guest record linking (UC-14/15/16).
 - [ ] Implement remaining approved Phase 1 workflows; add acceptance tests as each workflow is built.
