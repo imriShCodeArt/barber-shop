@@ -6,6 +6,8 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-08
+
 ### Added
 
 - Booking vertical slice: configure a business, list availability without reserving capacity, persist occupancy on book, and enforce staff authorization (issue #27). Weekly hours only; exceptions, amendments and the concurrency matrix remain Phase 4.
@@ -62,6 +64,8 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 - Adopted an assumption-driven initial MVP approach; deferred external research until a usable MVP exists.
 - Reconciled MVP customer scope, scheduling concurrency, cancellation and immediate walk-in behavior, discovery assumptions and roadmap progress.
 
+This is not a production-ready framework release.
+
 ## [0.1.0-dev.1] - 2026-12-06
 
 ### Added
@@ -73,3 +77,7 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 - Repository documentation and initial open-source project infrastructure.
 
 This is a pre-implementation milestone, not a production-ready framework release.
+
+[Unreleased]: https://github.com/imriShCodeArt/barber-shop/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/imriShCodeArt/barber-shop/compare/v0.1.0-dev.1...v0.1.1
+[0.1.0-dev.1]: https://github.com/imriShCodeArt/barber-shop/releases/tag/v0.1.0-dev.1

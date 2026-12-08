@@ -1,6 +1,6 @@
 {
   "name": "@barber-shop/adapters",
-  "version": "0.0.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "exports": {
@@ -17,7 +17,7 @@
     "fixture": "node --env-file=../../.env.example --import tsx src/bin/fixture.ts"
   },
   "dependencies": {
-    "@barber-shop/core": "0.0.0",
+    "@barber-shop/core": "0.1.1",
     "pg": "^8.16.3"
   },
   "devDependencies": {

@@ -1,6 +1,6 @@
 {
   "name": "@barber-shop/barber-shop",
-  "version": "0.0.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "exports": {
@@ -15,7 +15,7 @@
     "test:e2e": "node --env-file=../../.env.example --import tsx --test --test-concurrency=1 src/e2e/*.test.ts"
   },
   "dependencies": {
-    "@barber-shop/adapters": "0.0.0",
-    "@barber-shop/core": "0.0.0"
+    "@barber-shop/adapters": "0.1.1",
+    "@barber-shop/core": "0.1.1"
   }
 }
