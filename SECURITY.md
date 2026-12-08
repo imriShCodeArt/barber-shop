@@ -4,6 +4,14 @@
 
 The project is in early development and has no supported production release. A supported-version policy will be published when releases are available.
 
+## Secrets and credentials
+
+Do not commit production credentials, `.env` files, private keys, or personal data. `.env.example` documents local Docker Compose usernames and passwords only; those values are not a production secret store.
+
+GitHub Actions CI starts its own PostgreSQL service and passes connection URLs as job environment variables. They are not repository secrets. If a later private host is added, store its credentials in GitHub Actions encrypted secrets or the operator's own secret manager—not in this repository.
+
+Report leaked credentials through private vulnerability reporting below.
+
 ## Reporting a vulnerability
 
 Do not disclose suspected vulnerabilities, credentials, or personal data in public issues, pull requests, or discussions.

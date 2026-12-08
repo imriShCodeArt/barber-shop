@@ -244,7 +244,7 @@ The open-source core must run without commercial hosting.
 
 ### Open questions
 
-- Whether packaging ships one deployable per app — addressed in the stack proposal ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4)).
+- Host, orchestrator and production TLS remain operator choices. The repo ships Compose plus a per-app build artifact, not a multi-tenant control plane.
 
 ### Review points
 
@@ -342,8 +342,9 @@ Commands are documented in [CONTRIBUTING.md](CONTRIBUTING.md):
 
 - Install, typecheck, unit tests for `core`, adapter integration tests against PostgreSQL using synthetic fixtures.
 - Core tests must pass without `apps/` UI and without PostgreSQL.
-- CI on pull requests to `main` is [#26](https://github.com/imriShCodeArt/barber-shop/issues/26). No secrets or personal data in fixtures.
-- App end-to-end booking is [#27](https://github.com/imriShCodeArt/barber-shop/issues/27).
+- CI on pull requests to `main` is `.github/workflows/ci.yml` ([#26](https://github.com/imriShCodeArt/barber-shop/issues/26)). No secrets or personal data in fixtures.
+- End-to-end entry (`npm run test:e2e`) migrates and reads synthetic fixtures through the app runtime. Booking use cases are [#27](https://github.com/imriShCodeArt/barber-shop/issues/27).
+- Independent deployment is `npm run deploy:local` per operator instance. CI does not publish to a shared host.
 
 ### Open questions
 
