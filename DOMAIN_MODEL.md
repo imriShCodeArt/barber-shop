@@ -1,72 +1,76 @@
 # Domain Model
 
-**Status:** Proposed conceptual model for [issue #2](https://github.com/imriShCodeArt/barber-shop/issues/2), based on [PRODUCT_SPEC.md](PRODUCT_SPEC.md). Not a database schema, API or accepted architecture.
+**Status:** Proposed conceptual model for [issue #2](https://github.com/imriShCodeArt/barber-shop/issues/2), aligned with [PRODUCT_SPEC.md](PRODUCT_SPEC.md). Not a database schema, API or accepted architecture.
 
 ## Core concepts
 
-| Concept | Essential information / responsibility |
+| Concept | Essential responsibility |
 | --- | --- |
-| Business | Identity, time zone, currency; scope of configuration, scheduling and permissions. |
-| Service | Business, name, current price and duration, active status. |
-| Worker | Person who performs bookable services for a business (employee, contractor or owner); business, display identity, active status and eligible services. A worker need not have a login. |
-| Schedule | Worker's recurring local working intervals, breaks and date-specific exceptions; business-wide closures apply where relevant. |
-| Customer | Business-scoped name and contact method; may be a guest. No mandatory account or customer deduplication. |
-| Appointment | Business, customer, one worker, ordered booked services, start, status and booking channel. Owns the reservation and appointment lifecycle. |
-| AppointmentService | Appointment-owned item: service identity, order, booked duration and price. Preserves agreed terms independently of catalog edits. |
-| Staff access | Authenticated identity, business and role/permissions; optional association with a worker, independent of service eligibility. |
-| Appointment access | Logical authorization to retrieve/manage a particular appointment; credential representation and delivery remain open. |
+| Business | Identity, time zone, currency; isolation boundary for operational records and permissions. |
+| ServiceCategory | Optional business-specific catalog grouping; a service belongs to at most one category in the MVP. |
+| Service | Business, name, default price/duration, active status and optional category. Variations and simple add-ons are separate services. |
+| Worker | Business-scoped person who performs bookable services; display identity and active status. No login required. |
+| WorkerService | Unique worker/service association within one business; eligibility plus optional independent price and duration overrides. |
+| WorkingSchedule | Worker's recurring local weekly hours and breaks; absent hours mean unavailable. |
+| ScheduleException | Worker-specific local date with replacement working hours/breaks, including empty hours for absence. |
+| BusinessClosure | Business-wide unavailable interval, overriding worker hours and exceptions. |
+| Customer | Business-scoped name and contact method; may be a guest. No mandatory account or deduplication. |
+| Appointment | Stable business, customer, creation time, channel and identity; current agreed revision, status and reservation lifecycle. |
+| AppointmentRevision | Immutable agreed worker, scheduled start, currency and ordered service items; records original booking and each committed amendment. |
+| AppointmentService | Revision-owned item referencing a service; order and agreed price/duration. |
+| UserIdentity | Logical authenticated identity; no prescribed authentication vendor or shared customer account. |
+| StaffAccess | Identity, business and role/permissions; optional association with a worker, independent of eligibility. |
+| AppointmentAccess | Logical appointment-scoped, expiring and revocable authorization for guest retrieval and permitted mutations. |
 
 ## Relationships
 
 ```mermaid
 erDiagram
+    BUSINESS ||--o{ SERVICE_CATEGORY : groups
     BUSINESS ||--o{ SERVICE : offers
+    SERVICE_CATEGORY o|--o{ SERVICE : categorizes
     BUSINESS ||--o{ WORKER : has
+    WORKER ||--o{ WORKER_SERVICE : qualifies
+    SERVICE ||--o{ WORKER_SERVICE : offered_by
+    WORKER ||--o| WORKING_SCHEDULE : follows
+    WORKER ||--o{ SCHEDULE_EXCEPTION : adjusts
+    BUSINESS ||--o{ BUSINESS_CLOSURE : closes
     BUSINESS ||--o{ CUSTOMER : serves
     BUSINESS ||--o{ APPOINTMENT : contains
-    BUSINESS ||--|{ STAFF_ACCESS : authorizes
-    WORKER }o--o{ SERVICE : eligible_for
-    WORKER ||--o| SCHEDULE : follows
-    WORKER ||--o{ APPOINTMENT : performs
     CUSTOMER ||--o{ APPOINTMENT : books
-    APPOINTMENT ||--|{ APPOINTMENT_SERVICE : contains
+    APPOINTMENT ||--|{ APPOINTMENT_REVISION : records
+    WORKER ||--o{ APPOINTMENT_REVISION : assigned_to
+    APPOINTMENT_REVISION ||--|{ APPOINTMENT_SERVICE : contains
     SERVICE ||--o{ APPOINTMENT_SERVICE : referenced_by
+    BUSINESS ||--|{ STAFF_ACCESS : authorizes
+    USER_IDENTITY ||--o{ STAFF_ACCESS : holds
+    WORKER o|--o{ STAFF_ACCESS : optionally_links
+    APPOINTMENT ||--o{ APPOINTMENT_ACCESS : grants
 ```
 
-Relationships are conceptual cardinalities, not tables or persistence decisions. A worker can exist before hours are configured; no effective hours means no availability. Staff access includes at least one owner-level administrator per initialized business. Appointment access is scoped to one appointment, not to a customer's entire history. A customer association does not imply a registered account or require matching separate guest bookings.
+Cardinalities are conceptual, not storage instructions. Each appointment has exactly one current agreed revision (one worker and one or more sequential services); older revisions never reserve capacity. Workers and customers belong to one business; the same person can have separate records elsewhere. Staff access is business-scoped, with at least one owner-level administrator per initialized business. Guest appointment access does not grant access to other bookings.
 
-## Derived values and scheduling
+## Pricing, scheduling and lifecycle
 
-- Appointment duration = sum of booked item durations; total price = sum of booked item prices in the booked currency; end = start + total duration. Item starts are derived from order and preceding durations.
-- Represent money with exact arithmetic, duration as positive elapsed time and appointment boundaries as unambiguous instants. Working hours and local dates use the business time zone.
-- Availability = effective working intervals minus breaks, closures, absences and capacity-blocking reservations. It is computed for the complete requested service sequence and an eligible worker; it is not a reservation or necessarily a stored entity.
-
-## Appointment lifecycle
-
-| Operation | Allowed transition / result |
-| --- | --- |
-| Book | New → Confirmed; reserve the full interval. |
-| Reschedule | Confirmed → Confirmed before start; atomically replace the interval, keeping the same worker, ordered items and booked terms. |
-| Cancel | Confirmed → Cancelled before start; release capacity. Authorized repeat cancellation is a no-op. |
-| Record outcome | Confirmed → Completed or No-show at or after start, by authorized staff; retain the original reserved interval. |
-
-Terminal states cannot be reopened through normal operations. Booking channel (online, phone, walk-in, other manual) does not change scheduling semantics.
+- Effective price/duration = WorkerService override if present, otherwise Service default. Prices are nonnegative, durations positive; use exact money arithmetic and positive elapsed duration.
+- Current appointment total and duration = sums of agreed item terms; end = start + duration. Item starts derive from their order. Use unambiguous instants; schedules and exceptions use business-local dates/times.
+- Effective hours = weekly hours/breaks replaced by a date exception where present, minus business closures. Availability subtracts occupied intervals from effective hours and checks the whole service sequence. It is calculated, not a reservation.
+- Book: create Confirmed appointment and initial revision; reserve its full interval.
+- Amend: Confirmed → Confirmed before start. Time-only changes retain terms; retained items with the same worker retain agreed terms; new items use effective terms; a worker change requotes all items. Record customer acceptance of material changes, validate eligibility and full duration, then atomically replace reservation and append the agreed revision. Removed items survive in prior revisions.
+- Cancel: Confirmed → Cancelled before start; release capacity. Authorized repeat cancellation is a no-op.
+- Outcome: Confirmed → Completed or No-show at or after start by authorized staff; retain final reserved interval. Terminal states cannot reopen through normal operations.
 
 ## Invariants
 
-1. Related records belong to the same business. Initialization establishes owner access; revocation cannot remove the last owner-level access.
-2. An appointment contains at least one active service at booking, performed sequentially by one active worker eligible for all selected services. Booked item order, prices, durations and currency survive catalog changes.
-3. For capacity-blocking appointments of the same worker, half-open intervals cannot overlap: overlap exists when startA < endB and startB < endA. Adjacent intervals are allowed; no additional customer-overlap rule is assumed.
-4. Validate eligibility, time, availability, terms and authorization at commitment. Booking retries are idempotent; concurrent booking, rescheduling, cancellation and conflicting configuration changes must preserve invariants. Failure makes no changes of its own.
-5. Resolve incompatible future confirmed appointments before changing hours, eligibility or active status. Retain referenced history; do not silently cancel or reprice bookings.
-6. Staff permissions and appointment-scoped customer access are checked on every protected operation; no cross-business access or disclosure of inaccessible appointment details.
-
-The [product specification](PRODUCT_SPEC.md) supplies the full behavioral rules and acceptance checks.
+1. Operational references stay within one business; at least one owner-level access remains. Worker eligibility and authentication are independent.
+2. The current agreed revision contains one worker and at least one ordered service. All selected services and worker must be active and eligible at booking/amendment. Prices, durations, worker and order can change through an accepted amendment, never through silent catalog edits. Prior agreed revisions and lifecycle history are immutable; appointment identity, business, customer and creation time do not change.
+3. Only the current capacity-blocking interval per appointment participates in overlap checks. For the same worker, overlap exists when startA < endB and startB < endA. Adjacent intervals are allowed; no additional customer-overlap rule is assumed.
+4. Validate time, eligibility, availability, newly quoted terms, customer acceptance and authorization at commitment; atomic booking/amendment, idempotent retries and revision checks prevent conflicts, stale writes and resurrection after cancellation. Failure changes nothing of its own.
+5. Resolve incompatible future confirmed bookings before changing hours, closures, eligibility or active status. Preserve referenced history; no implicit cancellations or repricing.
+6. Check staff permissions and appointment-scoped guest access on every protected operation; expiration/revocation denies subsequent guest access. Prevent cross-business access and disclosure of inaccessible appointment details.
 
 ## Open decisions
 
-- Guest credential delivery/recovery, contact verification and whether/how customer records are reused.
-- Booking horizon, slot increments, configuration policies and business time-zone/currency changes.
-- Persistence, transaction/concurrency mechanism, exact types, identity integration and deployment/tenancy model.
+Guest access delivery/recovery and contact verification; customer record reuse; booking horizon and slot increments; time-zone/currency changes; duplicate service selection policy; exact identity, persistence, concurrency and deployment/tenancy mechanisms. Cross-business scheduling, locations, conditional add-ons and bundles remain deferred.
 
-The next step is to compare this model with the experimental `draft` prototype and identify module boundaries. Formal scope and model acceptance remain with the founder.
+See [PRODUCT_SPEC.md](PRODUCT_SPEC.md) for behavioral rules. Next: evaluate the experimental `draft` prototype against this model and identify module boundaries.

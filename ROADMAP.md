@@ -11,9 +11,9 @@ Milestones, not release-date commitments.
 
 ## Core MVP
 
-- [ ] Implement business, service, worker, schedule and access configuration.
-- [ ] Implement availability, bookings, rescheduling, cancellation, manual booking, outcomes and secure appointment retrieval.
-- [ ] Test scheduling, concurrency, lifecycle and authorization rules.
+- [ ] Implement business, service/category, worker eligibility and overrides, schedules/exceptions/closures and access configuration.
+- [ ] Implement availability, bookings, appointment amendments and revision history, cancellation, manual booking, outcomes and secure appointment retrieval.
+- [ ] Test effective pricing/duration, schedule precedence, atomic amendments, concurrency, lifecycle and authorization.
 
 ## Reference apps and validation
 

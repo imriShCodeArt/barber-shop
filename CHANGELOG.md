@@ -16,6 +16,7 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 - Business initialization, worker management and secure appointment retrieval use cases.
 - Documentation source-of-truth hierarchy and proposal acceptance rules.
 - Concise conceptual domain model covering sequential services, scheduling, access and appointment lifecycle.
+- Worker-specific service terms, schedule exceptions and closures, optional service categories, and amendment revisions with preserved agreed history.
 
 ### Changed
 
