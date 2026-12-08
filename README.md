@@ -6,7 +6,7 @@ An Apache-2.0 open-source framework for developers, agencies and AI development 
 
 ## Project status
 
-Early development: architecture is accepted and the monorepo foundation is in progress. The first milestone is a barber shop reference application, followed by a second independently branded application using the same core without modifying it.
+Early development: architecture is accepted and a tested booking slice exists in the monorepo. The first milestone is a barber shop reference application, followed by a second independently branded application using the same core without modifying it.
 
 No supported production release. Pull requests to `main` run CI. Local commands: `npm install`, `npm run typecheck`, `npm test`, `npm run db:up`, `npm run db:migrate`, `npm run deploy:local`. See [CONTRIBUTING.md](CONTRIBUTING.md). `main` is the authoritative documentation and implementation branch.
 
