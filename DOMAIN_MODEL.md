@@ -1,6 +1,6 @@
 # Domain Model
 
-**Status:** Proposed conceptual model for [issue #2](https://github.com/imriShCodeArt/barber-shop/issues/2), aligned with [PRODUCT_SPEC.md](PRODUCT_SPEC.md). The domain boundaries below are a proposal for [issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52). Not a database schema, API, module map, or accepted architecture.
+**Status:** Conceptual model aligned with [PRODUCT_SPEC.md](PRODUCT_SPEC.md) and accepted with the MVP baseline ([issue #19](https://github.com/imriShCodeArt/barber-shop/issues/19); [issue #2](https://github.com/imriShCodeArt/barber-shop/issues/2)). Domain boundaries were accepted in [issue #52](https://github.com/imriShCodeArt/barber-shop/issues/52). Not a database schema, API, module map, or accepted software architecture.
 
 ## Core concepts
 
@@ -74,13 +74,13 @@ Cardinalities are conceptual, not storage instructions. Each appointment has exa
 
 ## Open decisions
 
-Non-blocking for these boundaries: exact account and guest credential, verification, recovery and secure delivery mechanisms/expiry; identity, persistence, concurrency and deployment/tenancy mechanisms; implementation-specific policy limits. Business-scoped explicit customer reuse, slot/horizon defaults, no duplicate services and fixed time zone/currency after booking history are proposed in PRODUCT_SPEC.md. Cross-business scheduling, locations, in-service amendments, conditional add-ons and bundles remain deferred.
+Non-blocking for these boundaries: exact account and guest credential, verification, recovery and secure delivery mechanisms/expiry; identity, persistence, concurrency and deployment/tenancy mechanisms; implementation-specific policy limits. Business-scoped explicit customer reuse, slot/horizon defaults, no duplicate services and fixed time zone/currency after booking history are accepted in PRODUCT_SPEC.md. Cross-business scheduling, locations, in-service amendments, conditional add-ons and bundles remain deferred.
 
-See [PRODUCT_SPEC.md](PRODUCT_SPEC.md) for behavioral rules. This boundary proposal is ready for founder review (#52). Module boundaries ([#6](https://github.com/imriShCodeArt/barber-shop/issues/6)) follow acceptance of the map.
+See [PRODUCT_SPEC.md](PRODUCT_SPEC.md) for behavioral rules. The conceptual module map is proposed in [ARCHITECTURE.md](ARCHITECTURE.md) ([#6](https://github.com/imriShCodeArt/barber-shop/issues/6)).
 
 ## Domain boundaries
 
-Proposal for [#52](https://github.com/imriShCodeArt/barber-shop/issues/52). These are business boundaries. A context does not decide a package, database, or API, and it does not have to become one module. Capabilities listed as deferred in PRODUCT_SPEC.md stay outside the map. Authentication technology, credential format, persistence, and deployment remain architecture choices; business-specific access rules remain in Access.
+Accepted in [#52](https://github.com/imriShCodeArt/barber-shop/issues/52). These are business boundaries. A context does not decide a package, database, or API, and it does not have to become one module. Capabilities listed as deferred in PRODUCT_SPEC.md stay outside the map. Authentication technology, credential format, persistence, and deployment remain architecture choices; business-specific access rules remain in Access.
 
 | Context | Role | Owns | Use cases |
 | --- | --- | --- | --- |
@@ -109,4 +109,4 @@ Names stay the ones in the concept table. Contexts do not rename service, worker
 
 ### Review points
 
-The map is proposed, not accepted. The ownership choices to confirm are: Worker belongs to Workforce and WorkerService belongs to Catalog; schedules and closures belong to Availability rather than to the worker record or to business policy; staff grants, registered identity and guest appointment grants share Access; Customers owns the verified identity association; outcomes remain inside Booking.
+The ownership choices are accepted: Worker belongs to Workforce and WorkerService belongs to Catalog; schedules and closures belong to Availability rather than to the worker record or to business policy; staff grants, registered identity and guest appointment grants share Access; Customers owns the verified identity association; outcomes remain inside Booking.

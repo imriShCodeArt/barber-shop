@@ -8,18 +8,18 @@
 2. Prove reusability through two independently branded reference applications and a reproducible developer workflow.
 3. Expand business capabilities and developer tooling after the core works; develop optional commercial App Factory services separately.
 
-## Phase 1 — Product and domain definition (in progress)
+## Phase 1 — Product and domain definition (complete)
 
 - [x] Establish repository, governance and initial project scope.
 - [x] Draft MVP use cases, essential business rules and conceptual domain model.
 - [x] Draft scenario and exception review across setup, booking, arrival, service delivery, outcomes and disruptions; propose MVP/deferred classification ([#3](https://github.com/imriShCodeArt/barber-shop/issues/3), [#5](https://github.com/imriShCodeArt/barber-shop/issues/5)).
-- [ ] Review proposed model and policy decisions (including registered customer access/linking, guest access/recovery, operational exceptions and booking rules); record founder acceptance of aligned scope and model ([#2](https://github.com/imriShCodeArt/barber-shop/issues/2)).
+- [x] Review proposed model and policy decisions (including registered customer access/linking, guest access/recovery, operational exceptions and booking rules); record founder acceptance of aligned scope and model ([#2](https://github.com/imriShCodeArt/barber-shop/issues/2), [#19](https://github.com/imriShCodeArt/barber-shop/issues/19)).
 
 **Exit:** Concise, internally consistent MVP scope, use cases, essential acceptance checks and domain model; remaining non-blocking questions identified. No upfront external research gate.
 
 ## Phase 2 — Domain decomposition and architecture
 
-- [ ] Identify domain boundaries and responsibilities; validate them against MVP workflows ([#52](https://github.com/imriShCodeArt/barber-shop/issues/52)).
+- [x] Identify domain boundaries and responsibilities; validate them against MVP workflows ([#52](https://github.com/imriShCodeArt/barber-shop/issues/52)).
 - [ ] Define module responsibilities, public contracts, dependencies and customization/extension points ([#6](https://github.com/imriShCodeArt/barber-shop/issues/6), [#8](https://github.com/imriShCodeArt/barber-shop/issues/8)).
 - [ ] Select deployment/tenancy model, persistence and concurrency strategy, authentication integration, technology stack and repository structure; record decisions in [ARCHITECTURE.md](ARCHITECTURE.md) ([#4](https://github.com/imriShCodeArt/barber-shop/issues/4), [#7](https://github.com/imriShCodeArt/barber-shop/issues/7)).
 
