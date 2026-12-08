@@ -10,6 +10,7 @@ export type { BusinessClosureId, ScheduleExceptionId } from "./modules/availabil
 export type { CustomerId } from "./modules/customers/index.js";
 export type { AppointmentAccessId, AppointmentScope, StaffAccessId, StaffRole } from "./modules/access/index.js";
 export type {
+  AppointmentRecord,
   BusinessRecord,
   Clock,
   CorePorts,
