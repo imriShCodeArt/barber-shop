@@ -105,3 +105,20 @@ test("local identity stores a hash and authenticates", { skip }, async () => {
   const stored = await pool().query("SELECT password_hash FROM user_identities WHERE id = $1", [id]);
   assert.notEqual(stored.rows[0]?.["password_hash"], "example-owner-pass");
 });
+
+test("a recovery code can change a password only once and revokes existing sessions", { skip }, async () => {
+  const identity = new LocalIdentity(pool());
+  const login = "recovery@example.test";
+  const userId = await identity.register({ login, password: "example-original-pass" });
+  const sessionId = await identity.openSession(userId);
+  const now = new Date("2026-12-09T12:00:00Z");
+  const secret = await identity.beginAccountRecovery({ login, now, expiresAt: new Date(+now + 60_000) });
+  assert.ok(secret);
+  const passwords = ["replacement-example-one", "replacement-example-two"];
+  const results = await Promise.all(passwords.map((newPassword) => identity.completeAccountRecovery({ login, secret, newPassword, now })));
+  assert.equal(results.filter(Boolean).length, 1);
+  assert.equal(await identity.resolveSession(sessionId), undefined);
+  for (const [index, password] of passwords.entries()) {
+    assert.equal(await identity.authenticate({ login, password }), results[index] ? userId : undefined);
+  }
+});
