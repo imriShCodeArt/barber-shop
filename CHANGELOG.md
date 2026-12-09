@@ -8,6 +8,15 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) con
 
 ### Added
 
+- Guided shop setup, separate staff and customer navigation, a working-hours editor with appointment conflict links, and a read-only customer booking preview.
+
+- Server-rendered barber shop reference app for guest and registered booking, appointment management, and staff operations, with operator setup and independent deployment commands ([#35](https://github.com/imriShCodeArt/barber-shop/issues/35)). Guest booking and amendment previews run through the presentation-independent core; the app asks for reconfirmation when terms change.
+
+- Acceptance tests for the approved MVP workflows (issue #33). Application tests cover the use cases, including guest and registered coexistence, business isolation, authorization and time zones. PostgreSQL tests cover a failed overlapping booking, an amendment that fails after a write, and one winner among two overlapping commits. A failed change leaves the previous rows in place.
+
+- Database tests use a private schema on a database whose name includes `test`, so adapter and end-to-end files can run together. Reset refuses any other database name. CI fails a database step when its tests were skipped.
+
+- Appointment outcomes, secure guest retrieval and recovery, staff customer management, registered appointment history, and verified guest-record linking (issue #32). Completed, no-show and unserved keep the reserved interval and do not reopen. Guest access is one expiring, revocable grant per appointment. Linking requires verified entitlement to the whole record, rejects a conflicting identity, and leaves reservations and existing guest grants unchanged.
 - Sequential multi-service booking, amendments with immutable revisions, cancellation, and phone, walk-in and other manual bookings (issue #31). Terms are rechecked at commitment. A failed amendment leaves the previous revision in place. Repeated cancellation releases no extra capacity. An immediate walk-in starts at the trusted current time. A registered booking reuses or creates that identity's linked customer and does not match an unlinked contact.
 - Schedules with breaks, date-specific exceptions and business closures. Availability and booking apply those rules without reserving a slot. Ordinary edits that would invalidate a confirmed booking are rejected; a disruption is recorded immediately and the affected confirmed appointments can be listed without customer details (issue #30). Overlapping occupancy stays one booking, including concurrent attempts. Nonexistent and ambiguous local times are rejected.
 - Business setup, staff access, workers, service categories and effective price/duration, plus customer registration, sign-in, sign-out and account recovery (issue #29). Registration grants no staff access. Catalog edits do not change agreed bookings. Guest booking remains available.

@@ -26,10 +26,13 @@ jobs:
             package-lock.json
             docker-compose.yml
             .env.example
+            packages/core/package.json
             packages/core/dist
+            packages/adapters/package.json
             packages/adapters/dist
             packages/adapters/migrations
             packages/adapters/fixtures
+            apps/barber-shop/package.json
             apps/barber-shop/dist
           if-no-files-found: error
 

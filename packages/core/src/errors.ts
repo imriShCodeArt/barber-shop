@@ -16,3 +16,11 @@ export class ValidationError extends Error {
     this.name = "ValidationError";
   }
 }
+
+/** Details for an authorized schedule edit that was rejected without saving. */
+export class ScheduleConflictError extends ValidationError {
+  constructor(readonly conflicts: ReadonlyArray<{ appointmentId: string; start: Date }>) {
+    super("resolve future bookings first");
+    this.name = "ScheduleConflictError";
+  }
+}

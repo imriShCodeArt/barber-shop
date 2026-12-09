@@ -4,7 +4,10 @@ export type { EntitlementVerification } from "./entitlement.js";
 export type { GuestCredentialDelivery } from "./guest-delivery.js";
 export type { UnitOfWork } from "./unit-of-work.js";
 export type {
+  AppointmentAccessRecord,
   AppointmentRecord,
+  AppointmentSnapshot,
+  AppointmentStatus,
   BusinessClosureRecord,
   BusinessRecord,
   ConfirmedOccupancy,

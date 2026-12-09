@@ -3,7 +3,7 @@ import { promisify } from "node:util";
 import { ValidationError, type IdentityPort, type UserIdentityId } from "@barber-shop/core";
 import type { Pool } from "pg";
 import { generateGuestSecret, hashGuestSecret } from "./guest-secret.js";
-import { currentClient } from "./postgres/unit-of-work.js";
+import { createPostgresUnitOfWork, currentClient } from "./postgres/unit-of-work.js";
 
 const scryptAsync = promisify(scrypt);
 
@@ -108,26 +108,32 @@ export class LocalIdentity implements IdentityPort {
     return result.rows[0]?.user_identity_id;
   }
 
+  private inRecoveryTransaction<T>(work: () => Promise<T>): Promise<T> {
+    return currentClient(this.pool) === this.pool ? createPostgresUnitOfWork(this.pool).execute(work) : work();
+  }
+
   async beginAccountRecovery(input: { login: string; now: Date; expiresAt: Date }): Promise<string | undefined> {
-    const found = await currentClient(this.pool).query<{ id: string }>(
-      "SELECT id FROM user_identities WHERE login = $1",
-      [input.login],
-    );
-    const userId = found.rows[0]?.id;
-    if (!userId) {
-      return undefined;
-    }
-    await currentClient(this.pool).query(
-      "UPDATE account_recovery_grants SET consumed_at = $2 WHERE user_identity_id = $1 AND consumed_at IS NULL",
-      [userId, input.now],
-    );
-    const secret = generateGuestSecret();
-    await currentClient(this.pool).query(
-      `INSERT INTO account_recovery_grants (id, user_identity_id, secret_hash, expires_at)
-       VALUES ($1, $2, $3, $4)`,
-      [randomUUID(), userId, hashGuestSecret(secret), input.expiresAt],
-    );
-    return secret;
+    return this.inRecoveryTransaction(async () => {
+      const found = await currentClient(this.pool).query<{ id: string }>(
+        "SELECT id FROM user_identities WHERE login = $1 FOR UPDATE",
+        [input.login],
+      );
+      const userId = found.rows[0]?.id;
+      if (!userId) {
+        return undefined;
+      }
+      await currentClient(this.pool).query(
+        "UPDATE account_recovery_grants SET consumed_at = $2 WHERE user_identity_id = $1 AND consumed_at IS NULL",
+        [userId, input.now],
+      );
+      const secret = generateGuestSecret();
+      await currentClient(this.pool).query(
+        `INSERT INTO account_recovery_grants (id, user_identity_id, secret_hash, expires_at)
+         VALUES ($1, $2, $3, $4)`,
+        [randomUUID(), userId, hashGuestSecret(secret), input.expiresAt],
+      );
+      return secret;
+    });
   }
 
   async completeAccountRecovery(input: {
@@ -136,40 +142,42 @@ export class LocalIdentity implements IdentityPort {
     newPassword: string;
     now: Date;
   }): Promise<boolean> {
-    if (input.newPassword.length < 8) {
-      throw new ValidationError("password must be at least 8 characters");
-    }
-    const found = await currentClient(this.pool).query<{ id: string }>(
-      "SELECT id FROM user_identities WHERE login = $1",
-      [input.login],
-    );
-    const userId = found.rows[0]?.id;
-    if (!userId) {
-      return false;
-    }
-    const grants = await currentClient(this.pool).query<{ id: string; secret_hash: string }>(
-      `SELECT id, secret_hash FROM account_recovery_grants
-       WHERE user_identity_id = $1 AND consumed_at IS NULL AND expires_at > $2
-       ORDER BY created_at DESC`,
-      [userId, input.now],
-    );
-    const match = grants.rows.find((row) => hashesMatch(input.secret, row.secret_hash));
-    if (!match) {
-      return false;
-    }
-    const passwordHash = await hashPassword(input.newPassword);
-    await currentClient(this.pool).query("UPDATE user_identities SET password_hash = $2 WHERE id = $1", [
-      userId,
-      passwordHash,
-    ]);
-    await currentClient(this.pool).query(
-      "UPDATE account_recovery_grants SET consumed_at = $2 WHERE id = $1",
-      [match.id, input.now],
-    );
-    await currentClient(this.pool).query(
-      "UPDATE account_sessions SET revoked_at = $2 WHERE user_identity_id = $1 AND revoked_at IS NULL",
-      [userId, input.now],
-    );
-    return true;
+    return this.inRecoveryTransaction(async () => {
+      if (input.newPassword.length < 8) {
+        throw new ValidationError("password must be at least 8 characters");
+      }
+      const found = await currentClient(this.pool).query<{ id: string }>(
+        "SELECT id FROM user_identities WHERE login = $1 FOR UPDATE",
+        [input.login],
+      );
+      const userId = found.rows[0]?.id;
+      if (!userId) {
+        return false;
+      }
+      const grants = await currentClient(this.pool).query<{ id: string; secret_hash: string }>(
+        `SELECT id, secret_hash FROM account_recovery_grants
+         WHERE user_identity_id = $1 AND consumed_at IS NULL AND expires_at > $2
+         ORDER BY created_at DESC`,
+        [userId, input.now],
+      );
+      const match = grants.rows.find((row) => hashesMatch(input.secret, row.secret_hash));
+      if (!match) {
+        return false;
+      }
+      const passwordHash = await hashPassword(input.newPassword);
+      await currentClient(this.pool).query("UPDATE user_identities SET password_hash = $2 WHERE id = $1", [
+        userId,
+        passwordHash,
+      ]);
+      await currentClient(this.pool).query(
+        "UPDATE account_recovery_grants SET consumed_at = $2 WHERE id = $1",
+        [match.id, input.now],
+      );
+      await currentClient(this.pool).query(
+        "UPDATE account_sessions SET revoked_at = $2 WHERE user_identity_id = $1 AND revoked_at IS NULL",
+        [userId, input.now],
+      );
+      return true;
+    });
   }
 }

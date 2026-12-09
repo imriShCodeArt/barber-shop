@@ -1,17 +1,18 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
-import { FixedClock, migrate, resetPublicSchema } from "@barber-shop/adapters";
+import { FixedClock, migrate, openTestSchema, testDatabaseUrl } from "@barber-shop/adapters";
 import { ValidationError } from "@barber-shop/core";
 import { createBarberShopRuntime } from "../index.js";
 
-const databaseUrl = process.env["TEST_DATABASE_URL"];
+const databaseUrl = testDatabaseUrl();
 const skip = !databaseUrl;
 const now = new Date("2026-12-08T12:00:00.000Z");
-const runtime = databaseUrl ? createBarberShopRuntime(databaseUrl, { clock: new FixedClock(now) }) : undefined;
+const opened = databaseUrl ? await openTestSchema(databaseUrl) : undefined;
+const runtime = databaseUrl && opened ? createBarberShopRuntime(databaseUrl, { pool: opened.pool, clock: new FixedClock(now) }) : undefined;
 
 after(async () => {
-  await runtime?.pool.end();
+  await opened?.close();
 });
 
 function amount(value: unknown): string {
@@ -20,7 +21,6 @@ function amount(value: unknown): string {
 
 test("sequential booking, amendment, cancellation, walk-in and linked customers persist", { skip }, async () => {
   assert.ok(runtime);
-  await resetPublicSchema(runtime.pool);
   await migrate(runtime.pool);
   const app = runtime.app;
 

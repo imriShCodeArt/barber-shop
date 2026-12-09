@@ -111,8 +111,28 @@ export type AppointmentRecord = {
   customerId: string;
   channel: AppointmentChannel;
   status: AppointmentStatus;
+  unservedReason?: string;
   createdAt: Date;
   currentRevisionId: string | undefined;
+};
+
+export type AppointmentAccessRecord = {
+  id: string;
+  businessId: string;
+  appointmentId: string;
+  secretHash: string;
+  expiresAt: Date;
+  revokedAt: Date | undefined;
+  createdAt: Date;
+};
+
+export type AppointmentSnapshot = {
+  appointment: AppointmentRecord;
+  revision: RevisionRecord;
+  services: RevisionServiceRecord[];
+  workerId: string;
+  start: Date;
+  end: Date;
 };
 
 export type RevisionRecord = {
@@ -133,7 +153,7 @@ export type RevisionServiceRecord = {
 };
 
 export type IdempotencyRecord = {
-  command: "book" | "amend" | "cancel";
+  command: "book" | "amend" | "cancel" | "outcome";
   appointmentId: string;
 };
 
@@ -188,9 +208,12 @@ export type OperationalStore = {
   insertClosure(row: BusinessClosureRecord): Promise<void>;
   listClosures(businessId: string): Promise<BusinessClosureRecord[]>;
   listConfirmedOccupancy(businessId: string): Promise<ConfirmedOccupancy[]>;
+  listReservedOccupancy(businessId: string): Promise<ConfirmedOccupancy[]>;
   listOccupancy(workerId: string): Promise<OccupiedInterval[]>;
   insertCustomer(row: CustomerRecord): Promise<void>;
   getCustomer(id: string): Promise<CustomerRecord | undefined>;
+  updateCustomer(row: CustomerRecord): Promise<void>;
+  searchCustomers(businessId: string, query: string): Promise<CustomerRecord[]>;
   listLinkedCustomers(businessId: string, userIdentityId: string): Promise<CustomerRecord[]>;
   insertAppointment(row: {
     id: string;
@@ -202,7 +225,22 @@ export type OperationalStore = {
   }): Promise<void>;
   getAppointment(id: string): Promise<AppointmentRecord | undefined>;
   lockAppointment(id: string): Promise<AppointmentRecord | undefined>;
-  updateAppointmentStatus(appointmentId: string, businessId: string, status: AppointmentStatus): Promise<void>;
+  updateAppointmentStatus(
+    appointmentId: string,
+    businessId: string,
+    status: AppointmentStatus,
+    unservedReason: string | undefined,
+  ): Promise<void>;
+  listAppointmentSnapshots(input: {
+    businessId: string;
+    workerId?: string;
+    customerId?: string;
+  }): Promise<AppointmentSnapshot[]>;
+  getAppointmentSnapshot(appointmentId: string): Promise<AppointmentSnapshot | undefined>;
+  insertAppointmentAccess(row: AppointmentAccessRecord): Promise<void>;
+  findAppointmentAccessByHash(secretHash: string): Promise<AppointmentAccessRecord | undefined>;
+  listAppointmentAccess(appointmentId: string): Promise<AppointmentAccessRecord[]>;
+  revokeActiveAppointmentAccess(appointmentId: string, revokedAt: Date): Promise<void>;
   getRevision(id: string): Promise<RevisionRecord | undefined>;
   listRevisionServices(revisionId: string): Promise<RevisionServiceRecord[]>;
   insertRevision(row: {

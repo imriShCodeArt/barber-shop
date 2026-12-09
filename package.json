@@ -19,6 +19,8 @@
     "test:adapters": "npm run test -w @barber-shop/adapters",
     "test:app": "npm run test -w @barber-shop/barber-shop",
     "test:e2e": "npm run test:e2e -w @barber-shop/barber-shop",
+    "start:barber": "node --env-file=.env.example --env-file-if-exists=.env apps/barber-shop/dist/web/start.js",
+    "operator:barber": "node --env-file=.env.example --env-file-if-exists=.env apps/barber-shop/dist/web/operator.js",
     "db:up": "docker compose up -d --wait",
     "db:migrate": "npm run migrate -w @barber-shop/adapters",
     "db:fixture": "npm run fixture -w @barber-shop/adapters",

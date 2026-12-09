@@ -106,6 +106,8 @@ Rules:
 
 An application boundary composes multi-module writes. That boundary lives in `packages/core` (`createApplicationBoundary`). It is not an eighth domain module and it does not own appointments, hours or permissions.
 
+The public boundary assembles the workflows in [`packages/core/src/application/`](packages/core/src/application/). Accounts, business administration, catalog, and scheduling each keep their use cases and acceptance tests together. They use core ports and rules; apps still call the same public boundary.
+
 ### Cross-module coordination
 
 - **Quote (UC-03):** Booking reads Catalog terms, Workforce activity, Business configuration policy when the grid and horizon apply, and Availability for a fit against current blocking intervals. Discovery writes nothing.
@@ -343,13 +345,13 @@ Commands are documented in [CONTRIBUTING.md](CONTRIBUTING.md):
 - Install, typecheck, unit tests for `core`, adapter integration tests against PostgreSQL using synthetic fixtures.
 - Core tests must pass without `apps/` UI and without PostgreSQL.
 - CI on pull requests to `main` is `.github/workflows/ci.yml` ([#26](https://github.com/imriShCodeArt/barber-shop/issues/26)). No secrets or personal data in fixtures.
-- End-to-end tests (`npm run test:e2e`) migrate, load synthetic fixtures, cover the booking path ([#27](https://github.com/imriShCodeArt/barber-shop/issues/27)), setup, staff access, catalog terms and customer account recovery ([#29](https://github.com/imriShCodeArt/barber-shop/issues/29)), schedules, exceptions, closures and overlapping occupancy ([#30](https://github.com/imriShCodeArt/barber-shop/issues/30)), and sequential booking, amendments, cancellation, manual entry and linked-customer booking ([#31](https://github.com/imriShCodeArt/barber-shop/issues/31)). Outcomes and guest retrieval remain later Phase 4 work.
+- End-to-end tests (`npm run test:e2e`) migrate, load synthetic fixtures, cover the booking path ([#27](https://github.com/imriShCodeArt/barber-shop/issues/27)), setup, staff access, catalog terms and customer account recovery ([#29](https://github.com/imriShCodeArt/barber-shop/issues/29)), schedules, exceptions, closures and overlapping occupancy ([#30](https://github.com/imriShCodeArt/barber-shop/issues/30)), sequential booking, amendments, cancellation, manual entry and linked-customer booking ([#31](https://github.com/imriShCodeArt/barber-shop/issues/31)), appointment outcomes, guest retrieval, customer management and verified guest-record linking ([#32](https://github.com/imriShCodeArt/barber-shop/issues/32)), and the accepted MVP workflows, including concurrent booking and an amendment that fails after a write ([#33](https://github.com/imriShCodeArt/barber-shop/issues/33)). Domain rules are application tests. Database files use a private schema on a database whose name includes `test`. CI fails a database step when its tests were skipped.
 - Independent deployment is `npm run deploy:local` per operator instance. CI does not publish to a shared host.
 
 ### Open questions
 
 - Published package scope/name at first release.
-- HTTP/UI library for `apps/barber-shop` (left to the app; not required to use `core`).
+- Hosted target for `apps/barber-shop` (left to the operator; not required to use `core`).
 
 ### Review points
 
@@ -453,3 +455,13 @@ Rules:
 - **Choice:** Use the in-file log and fields above. Add a standalone ADR only when a decision warrants its own document. The format makes no technical decision.
 - **Consequences:** Phase 2 choices stay traceable in one place. Contributors do not invent a template or numbering scheme. Founder comments remain the acceptance record.
 - **Decision:** [Founder comment on #7](https://github.com/imriShCodeArt/barber-shop/issues/7#issuecomment-7518039530).
+
+### 2026-12-09 — Guest booking boundary and reference app
+
+- **Status:** Proposed
+- **Context:** The browser needs to book for a guest without creating an identity or borrowing staff authorization, and verify accepted terms at commitment ([#35](https://github.com/imriShCodeArt/barber-shop/issues/35)).
+- **Alternatives:** Add a guest variant to `book`; add a dedicated `bookGuest` capability. Use a separate frontend/API framework or render HTML directly in the reference app.
+- **Choice:** Add `bookGuest` with a private retry token and accepted quote. Reuse the core booking transaction and serve HTML from the barber shop app using Node HTTP. Keep quote and revision checks in the core. Operators issue account-recovery codes only after independent identity verification.
+- **Consequences:** Existing authenticated `book` callers remain compatible. The app owns the catalog read model, session cookies, locale formatting and rendering. The operator owns the database and HTTPS endpoint.
+- **Staff schedule feedback:** Rejected schedule edits use a `ValidationError` subtype with conflicting appointment IDs and start times. Conflicts come from the same authorized, transactional fit check that rejects the edit; the app can link to those appointments without introducing a second scheduling ruleset.
+- **Decision:** Implementation and remaining deployment work are tracked in [#35](https://github.com/imriShCodeArt/barber-shop/issues/35).
