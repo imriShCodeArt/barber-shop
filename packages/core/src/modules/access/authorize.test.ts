@@ -42,4 +42,10 @@ test("owners may administer, configure and book; business staff may configure bu
   assert.throws(() => requireStaff(limited, "configure"), DenialError);
   requireStaff(limited, "book", "worker-1");
   assert.throws(() => requireStaff(limited, "book", "worker-2"), DenialError);
+  requireStaff(owner, "directory");
+  requireStaff(owner, "recover");
+  requireStaff(businessStaff, "directory");
+  requireStaff(businessStaff, "recover");
+  assert.throws(() => requireStaff(limited, "directory"), DenialError);
+  assert.throws(() => requireStaff(limited, "recover"), DenialError);
 });

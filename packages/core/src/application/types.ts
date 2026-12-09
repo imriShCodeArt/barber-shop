@@ -1,5 +1,5 @@
 import type { Money } from "../money.js";
-import type { CorePorts, ScheduleInterval } from "../ports/index.js";
+import type { AppointmentStatus, CorePorts, ScheduleInterval } from "../ports/index.js";
 
 export type Quote = {
   businessId: string;
@@ -8,6 +8,48 @@ export type Quote = {
   end: Date;
   currency: string;
   items: { serviceId: string; price: Money; durationSeconds: number }[];
+};
+
+export type AppointmentAction = "amend" | "cancel" | "record_outcome";
+
+export type AppointmentDetails = {
+  appointmentId: string;
+  revisionId: string;
+  businessId: string;
+  customerId: string;
+  customerName: string;
+  customerContact: string;
+  workerId: string;
+  workerName: string;
+  channel: "online" | "phone" | "walk_in" | "other";
+  status: AppointmentStatus;
+  unservedReason?: string;
+  start: Date;
+  end: Date;
+  currency: string;
+  items: { serviceId: string; serviceName: string; price: Money; durationSeconds: number }[];
+  total: Money;
+  actions: AppointmentAction[];
+};
+
+export type CustomerSummary = {
+  id: string;
+  name: string;
+  contact: string;
+  linked: boolean;
+};
+
+export type Viewer = "staff" | "customer" | "guest";
+
+type AmendmentSelection = {
+  actorIdentityId: string;
+  businessId: string;
+  appointmentId: string;
+  expectedRevisionId: string;
+  workerId: string;
+  serviceIds: string[];
+  start: Date;
+  guestSecret?: string;
 };
 
 export type ApplicationBoundary = {
@@ -96,15 +138,8 @@ export type ApplicationBoundary = {
     idempotencyKey: string;
     channel?: "online" | "phone" | "walk_in" | "other";
     immediate?: boolean;
-  }): Promise<{ appointmentId: string }>;
-  amend(input: {
-    actorIdentityId: string;
-    businessId: string;
-    appointmentId: string;
-    expectedRevisionId: string;
-    workerId: string;
-    serviceIds: string[];
-    start: Date;
+  }): Promise<{ appointmentId: string; guestSecret?: string }>;
+  amend(input: AmendmentSelection & {
     accepted: boolean;
     idempotencyKey: string;
   }): Promise<{ appointmentId: string; revisionId: string }>;
@@ -113,7 +148,53 @@ export type ApplicationBoundary = {
     businessId: string;
     appointmentId: string;
     idempotencyKey: string;
+    guestSecret?: string;
   }): Promise<{ appointmentId: string }>;
+  listAppointments(input: {
+    actorIdentityId: string;
+    businessId: string;
+    fromLocalDate: string;
+    toLocalDate: string;
+    workerId?: string;
+  }): Promise<AppointmentDetails[]>;
+  recordOutcome(input: {
+    actorIdentityId: string;
+    businessId: string;
+    appointmentId: string;
+    outcome: "completed" | "no_show" | "unserved";
+    reason?: string;
+    idempotencyKey: string;
+  }): Promise<{ appointmentId: string }>;
+  retrieveGuestAppointment(input: { secret: string }): Promise<AppointmentDetails>;
+  readAppointment(input: { actorIdentityId: string; businessId: string; appointmentId: string }): Promise<AppointmentDetails>;
+  revokeGuestAccess(input: { actorIdentityId: string; businessId: string; appointmentId: string }): Promise<void>;
+  recoverGuestAccess(input: {
+    actorIdentityId: string;
+    businessId: string;
+    appointmentId: string;
+    proofAccepted: boolean;
+  }): Promise<{ secret: string }>;
+  searchCustomers(input: { actorIdentityId: string; businessId: string; query: string }): Promise<CustomerSummary[]>;
+  correctCustomer(input: {
+    actorIdentityId: string;
+    businessId: string;
+    customerId: string;
+    name: string;
+    contact: string;
+  }): Promise<void>;
+  listCustomerAppointments(input: {
+    actorIdentityId: string;
+    businessId: string;
+    customerId: string;
+  }): Promise<AppointmentDetails[]>;
+  listMyAppointments(input: { actorIdentityId: string; businessId: string }): Promise<AppointmentDetails[]>;
+  linkGuestCustomer(input: {
+    actorIdentityId: string;
+    businessId: string;
+    customerId: string;
+    proofAccepted: boolean;
+    subjectIdentityId?: string;
+  }): Promise<void>;
   readBusiness(businessId: string): Promise<{
     id: string;
     name: string;

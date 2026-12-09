@@ -1,4 +1,12 @@
-export { createApplicationBoundary, type ApplicationBoundary, type Quote } from "./application/index.js";
+export {
+  createApplicationBoundary,
+  type ApplicationBoundary,
+  type AppointmentAction,
+  type AppointmentDetails,
+  type CustomerSummary,
+  type Quote,
+} from "./application/index.js";
+export { generateGuestSecret, hashGuestSecret } from "./guest-secret.js";
 export { DenialError, ScheduleConflictError, ValidationError } from "./errors.js";
 export { addMoney, formatMoney, parseMoney, type Money } from "./money.js";
 export { occupancyOverlaps, type OccupiedInterval } from "./modules/booking/index.js";
@@ -10,8 +18,12 @@ export type { BusinessClosureId, ScheduleExceptionId } from "./modules/availabil
 export type { CustomerId } from "./modules/customers/index.js";
 export type { AppointmentAccessId, AppointmentScope, StaffAccessId, StaffRole } from "./modules/access/index.js";
 export type {
+  AppointmentAccessRecord,
   AppointmentRecord,
+  AppointmentSnapshot,
   BusinessRecord,
+  CustomerRecord,
+  RevisionServiceRecord,
   Clock,
   CorePorts,
   EntitlementVerification,
