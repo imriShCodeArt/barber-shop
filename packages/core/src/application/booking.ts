@@ -1,18 +1,38 @@
 import { randomUUID } from "node:crypto";
 import { DenialError, ValidationError } from "../errors.js";
+import { hashGuestSecret } from "../guest-secret.js";
+import { parseMoney } from "../money.js";
 import { listCandidateStarts } from "../modules/availability/candidates.js";
 import { effectiveTerms } from "./catalog/effective-terms.js";
 import { weekdayOfLocalDate } from "./checks.js";
 import type { BoundaryShared } from "./shared.js";
 import type { ApplicationBoundary, Quote } from "./types.js";
 
+function assertQuoteAccepted(actual: Quote, accepted: Quote, immediate = false): void {
+  const unchanged =
+    actual.businessId === accepted.businessId &&
+    actual.workerId === accepted.workerId &&
+    (immediate || (actual.start.getTime() === accepted.start.getTime() && actual.end.getTime() === accepted.end.getTime())) &&
+    actual.currency === accepted.currency &&
+    actual.items.length === accepted.items.length &&
+    actual.items.every((item, index) => {
+      const previous = accepted.items[index];
+      return previous?.serviceId === item.serviceId &&
+        previous.durationSeconds === item.durationSeconds &&
+        parseMoney(previous.price) === parseMoney(item.price);
+    });
+  if (!unchanged) {
+    throw new ValidationError("booking terms have changed; review the new quote");
+  }
+}
+
 export function bookingUseCases(shared: BoundaryShared): Pick<
   ApplicationBoundary,
-  "listAvailability" | "quote" | "book" | "amend" | "cancel"
+  "listAvailability" | "quote" | "book" | "bookGuest" | "quoteAmendment" | "amend" | "cancel"
 > {
   const {
     ports, hoursAndClosures, quote, bookingActor, issueGuestGrant,
-    authorizeAppointmentActor, requireAppointment, resolveCustomer, writeRevision,
+    activeGuestGrant, authorizeAppointmentActor, requireAppointment, resolveCustomer, createGuestCustomer, writeRevision,
   } = shared;
 
   async function insertBooking(
@@ -41,7 +61,7 @@ export function bookingUseCases(shared: BoundaryShared): Pick<
     return appointmentId;
   }
 
-  type AmendmentSelection = Parameters<ApplicationBoundary["amend"]>[0];
+  type AmendmentSelection = Parameters<ApplicationBoundary["quoteAmendment"]>[0];
 
   async function loadAmendment(input: AmendmentSelection, lock: boolean) {
     const appointment = await requireAppointment(input.businessId, input.appointmentId, lock);
@@ -161,6 +181,9 @@ export function bookingUseCases(shared: BoundaryShared): Pick<
           start,
           timing: input.immediate ? "immediate" : "scheduled",
         });
+        if (input.acceptedQuote) {
+          assertQuoteAccepted(quoted, input.acceptedQuote, input.immediate);
+        }
         const customerId = await resolveCustomer({
           actor,
           actorIdentityId: input.actorIdentityId,
@@ -180,6 +203,35 @@ export function bookingUseCases(shared: BoundaryShared): Pick<
         });
         return guestSecret ? { appointmentId, guestSecret } : { appointmentId };
       });
+    },
+    async bookGuest({ acceptedQuote, customerName, customerContact, requestToken }) {
+      if (!/^[A-Za-z0-9_-]{43}$/.test(requestToken) || Buffer.from(requestToken, "base64url").toString("base64url") !== requestToken) {
+        throw new ValidationError("invalid guest booking token");
+      }
+      const { businessId, workerId, start, items } = acceptedQuote;
+      // Separate derivations keep a persisted idempotency key from becoming a guest credential.
+      const key = `guest:${hashGuestSecret(`book:${businessId}:${requestToken}`)}`;
+      const guestSecret = hashGuestSecret(`access:${businessId}:${requestToken}`);
+      return ports.unitOfWork.execute(async () => {
+        const existing = await ports.store.findIdempotency(businessId, key);
+        if (existing) {
+          const grant = await activeGuestGrant(guestSecret);
+          if (existing.command !== "book" || grant?.businessId !== businessId || grant.appointmentId !== existing.appointmentId) {
+            throw new DenialError();
+          }
+          return { appointmentId: existing.appointmentId, guestSecret };
+        }
+        const quoted = await quote({ businessId, workerId, start, serviceIds: items.map((item) => item.serviceId) });
+        assertQuoteAccepted(quoted, acceptedQuote);
+        const customerId = await createGuestCustomer({ businessId, customerName, customerContact });
+        const appointmentId = await insertBooking(quoted, customerId, "online");
+        await issueGuestGrant(businessId, appointmentId, guestSecret);
+        await ports.store.insertIdempotency({ businessId, key, command: "book", appointmentId });
+        return { appointmentId, guestSecret };
+      });
+    },
+    async quoteAmendment(input) {
+      return priceAmendment(input, await loadAmendment(input, false));
     },
     async amend(input) {
       return ports.unitOfWork.execute(async () => {
@@ -207,6 +259,9 @@ export function bookingUseCases(shared: BoundaryShared): Pick<
           throw new ValidationError("customer acceptance is required");
         }
         const quoted = await priceAmendment(input, selection);
+        if (input.acceptedQuote) {
+          assertQuoteAccepted(quoted, input.acceptedQuote);
+        }
         const revisionId = randomUUID();
         await writeRevision({
           businessId: input.businessId,

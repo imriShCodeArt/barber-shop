@@ -138,9 +138,19 @@ export type ApplicationBoundary = {
     idempotencyKey: string;
     channel?: "online" | "phone" | "walk_in" | "other";
     immediate?: boolean;
+    acceptedQuote?: Quote;
   }): Promise<{ appointmentId: string; guestSecret?: string }>;
+  bookGuest(input: {
+    acceptedQuote: Quote;
+    customerName: string;
+    customerContact: string;
+    /** A private, cryptographically generated token from generateGuestSecret. Reuse it only for retries. */
+    requestToken: string;
+  }): Promise<{ appointmentId: string; guestSecret: string }>;
+  quoteAmendment(input: AmendmentSelection): Promise<Quote>;
   amend(input: AmendmentSelection & {
     accepted: boolean;
+    acceptedQuote?: Quote;
     idempotencyKey: string;
   }): Promise<{ appointmentId: string; revisionId: string }>;
   cancel(input: {
