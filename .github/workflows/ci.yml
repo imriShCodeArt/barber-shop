@@ -54,6 +54,8 @@ jobs:
       - run: npm run typecheck
       - name: Unit tests
         run: npm test
+      - name: Standalone Core package
+        run: npm run test:package --workspace @barber-shop/core
       - name: Integration tests
         run: node scripts/require-unskipped-tests.mjs npm run test:adapters
       - name: App wiring tests
