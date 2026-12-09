@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import { FixedClock, hashGuestSecret, migrate, openTestSchema, testDatabaseUrl } from "@barber-shop/adapters";
-import { DenialError, ValidationError } from "@barber-shop/core";
+import { createApplicationBoundary, DenialError, ValidationError } from "@barber-shop/core";
 import { createBarberShopRuntime } from "../index.js";
 
 const databaseUrl = testDatabaseUrl();
@@ -16,7 +16,7 @@ after(async () => {
   await opened?.close();
 });
 
-test("outcomes, guest access, customer management and linking persist", { skip }, async () => {
+test("outcomes, guest access, customer management and linking persist", { skip }, async (t) => {
   assert.ok(runtime);
   await migrate(runtime.pool);
   const app = runtime.app;
@@ -175,6 +175,46 @@ test("outcomes, guest access, customer management and linking persist", { skip }
   assert.equal((await app.retrieveGuestAppointment({ secret: replaced.secret })).appointmentId, second.appointmentId);
   const still = await runtime.pool.query("SELECT 1 FROM appointment_occupancy WHERE appointment_id = $1", [second.appointmentId]);
   assert.equal(still.rowCount, 1);
+
+  await t.test("substituted verification and delivery ports respect access checks and rollback", async () => {
+    let verificationCalls = 0;
+    let deliveryCalls = 0;
+    let verified = false;
+    const deliveryFailure = new Error("synthetic delivery failure");
+    const substituted = createApplicationBoundary({
+      ...app.ports,
+      entitlement: {
+        async verify() {
+          verificationCalls++;
+          return { verified };
+        },
+      },
+      guestDelivery: {
+        async deliver() {
+          deliveryCalls++;
+          throw deliveryFailure;
+        },
+      },
+    });
+    const recovery = { actorIdentityId, businessId, appointmentId: second.appointmentId, proofAccepted: true };
+
+    await assert.rejects(() => substituted.recoverGuestAccess({ ...recovery, actorIdentityId: randomUUID() }), DenialError);
+    assert.equal(verificationCalls, 0);
+    await assert.rejects(() => substituted.recoverGuestAccess(recovery), /entitlement was not verified/);
+    assert.equal(verificationCalls, 1);
+    assert.equal(deliveryCalls, 0);
+
+    verified = true;
+    await assert.rejects(() => substituted.recoverGuestAccess(recovery), (error) => error === deliveryFailure);
+    assert.equal(verificationCalls, 2);
+    assert.equal(deliveryCalls, 1);
+    assert.equal((await app.retrieveGuestAppointment({ secret: replaced.secret })).appointmentId, second.appointmentId);
+    const active = await runtime.pool.query<{ secret_hash: string }>(
+      "SELECT secret_hash FROM appointment_access WHERE appointment_id = $1 AND revoked_at IS NULL",
+      [second.appointmentId],
+    );
+    assert.deepEqual(active.rows, [{ secret_hash: hashGuestSecret(replaced.secret) }]);
+  });
 
   const claimant = await app.ports.identity.register({
     login: `claim-${randomUUID()}@example.test`,
