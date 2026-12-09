@@ -75,6 +75,15 @@ Candidate extensions, prioritized by feedback and business value; not MVP requir
 
 Explore automated app generation, branding/configuration workflows, deployment automation and managed services built on the open core. Validate demand, commercial model and delivery approach before committing to implementation. Proprietary services are optional; the open-source framework must remain independently usable and deployable. No commercial launch or revenue commitment is implied by this roadmap.
 
+## Ecosystem characterization (proposal)
+
+[Ecosystem Characterization](https://github.com/imriShCodeArt/barber-shop/issues/73) builds on the accepted MVP and existing barber shop app. It does not reopen completed phases. If the founder accepts the [product proposal](PRODUCT_SPEC.md#ecosystem-characterization-proposal), the default starter, packages and DX are part of the ecosystem release rather than Phase 7 candidates; advanced tooling remains optional. Existing phase and release criteria are not superseded by this proposal.
+
+1. Review the [product characterization](https://github.com/imriShCodeArt/barber-shop/issues/74); record founder decisions on first-release coverage and evidence.
+2. Record accepted [Clean Architecture boundaries](https://github.com/imriShCodeArt/barber-shop/issues/75) and the incremental migration from the current app and packages.
+3. Implement scoped changes to [Core](https://github.com/imriShCodeArt/barber-shop/issues/76), [Adapters](https://github.com/imriShCodeArt/barber-shop/issues/77), the [Next.js starter](https://github.com/imriShCodeArt/barber-shop/issues/78), [React components](https://github.com/imriShCodeArt/barber-shop/issues/79) and [CI guardrails](https://github.com/imriShCodeArt/barber-shop/issues/80). Keep the barber shop app working throughout.
+4. Use the existing [second-app](https://github.com/imriShCodeArt/barber-shop/issues/38) and [reuse/DX](https://github.com/imriShCodeArt/barber-shop/issues/39) work to demonstrate independent deployment and maintenance without changing Core. Stable release readiness remains separately tracked in [#40](https://github.com/imriShCodeArt/barber-shop/issues/40).
+
 ## Planning rules
 
 Derive weekly goals from the current phase and its exit criteria. Use issues for actionable work, PRs for changes and concise specification/architecture updates for decisions. Prefer working tested increments over additional documentation. Review this roadmap at milestone boundaries.

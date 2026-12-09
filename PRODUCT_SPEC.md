@@ -74,3 +74,32 @@ Non-blocking for implementation: exact account and guest credential/verification
 Two independently branded applications (first a barber shop) use the same core without source changes. Core logic is independent of UI, modular, extensible, documented and tested; UI components are optional. Provide public interfaces, examples, upgrade guidance and integration/testing/deployment documentation. Demonstrate reduced development effort versus rebuilding equivalent functionality and reliable scheduling, authorization and data integrity.
 
 For the full prior workflow details and 50 individually numbered acceptance criteria, see the [historical specification](https://github.com/imriShCodeArt/barber-shop/blob/d8c21535a4b9ceaddf3fe00eb3b4d19f7f2cb828/docs/product/USE_CASES.md). It is reference history, not a second active specification; where its former single-service, fixed service-level pricing or time-only rescheduling rules conflict, this specification takes precedence.
+
+## Ecosystem characterization proposal
+
+**Status:** Proposed in [#74](https://github.com/imriShCodeArt/barber-shop/issues/74) under [Ecosystem Characterization](https://github.com/imriShCodeArt/barber-shop/issues/73). This extends the product around the accepted MVP above; it changes no use case, domain concept, or invariant in [DOMAIN_MODEL.md](DOMAIN_MODEL.md). The existing implementation and tests on `main` and the Node HTTP barber shop app are the starting point and behavior baseline. They are not replaced by this proposal.
+
+### Audience and first release
+
+- **Independent developers and agencies:** start from a working app, brand and configure it per client, and deploy and operate each instance independently.
+- **Developers with an existing application:** integrate the TypeScript Core through its documented public API with their own UI and compatible adapters.
+- **Maintainers and AI-assisted contributors:** inspect a working integration, locate extension points, and run the same checks locally that CI applies to every contribution.
+
+The proposed open-source release includes:
+
+- **Next.js starter:** a runnable, customizable application with business and owner setup, staff catalog/workforce/schedules, guest and registered booking and appointment management, and staff operations. The baseline for UI coverage is UC-01–UC-16: customer quote/book/amend/cancel, accounts/history, staff bookings and outcomes, disruptions, guest recovery and verified customer linking. Operational proof steps may remain documented operator workflows where the barber app uses them today. Do not equate adding a screen with adding a new business rule.
+- **Core:** the existing business modules and application boundary, available without Next.js, React, PostgreSQL, or a required HTTP service. App authors use configuration and public contracts; they cannot opt out of scheduling or access invariants.
+- **Adapters:** supported default PostgreSQL persistence and local identity, plus compatible implementations for in-scope ports such as the clock, guest credential delivery and entitlement verification. Include a documented substitute. No account with a paid service is necessary.
+- **React components:** one documented, optional set of reusable booking forms, selection controls, and status or error feedback, with accessible interaction, theme overrides and localized copy. These components do not own booking rules, routing, or authorization. The starter can use them; other apps can omit them.
+- **DX and guardrails:** one documented path from obtaining the starter to a deployed, maintained app; documented public APIs and adapter examples; CI checks for the accepted dependency rules, with the same checks available locally. [#75](https://github.com/imriShCodeArt/barber-shop/issues/75) proposes the Clean Architecture mapping and checkable rules; this product proposal does not choose their implementation.
+
+### Release evidence
+
+1. **Create and verify:** From a clean checkout, follow the starter guide without unpublished setup steps. Initialize an operator-owned PostgreSQL instance and a business/owner, load synthetic test data, run the app and exercise the customer and staff workflows. Report any difference from the accepted MVP acceptance checks.
+2. **Customize and extend:** Create a visibly distinct brand and catalog, with its own locale presentation and business time zone. Replace an adapter through a public port, and demonstrate that Core runs without the starter or UI. Record app-owned changes; no Core source edits are needed to create the second app.
+3. **Deploy:** Deploy the second branded app from the starter ([#38](https://github.com/imriShCodeArt/barber-shop/issues/38)) with separate data, credentials and identity realm. Exercise a customer booking and a staff action at its deployed URL; verify responsive behavior, a keyboard booking path, localized date/money, and correct business-local appointment times.
+4. **Protect and maintain:** Keep the existing acceptance tests for scheduling races, amendment rollback, retries, revoked access, and business isolation. Show that CI accepts permitted imports and rejects a forbidden boundary crossing. Document configuration, migration, backup/restore, upgrades and release compatibility with the supported deployment model. Capture the walkthrough and effort comparison in [#39](https://github.com/imriShCodeArt/barber-shop/issues/39); usage and stable distribution policy remain in [#42](https://github.com/imriShCodeArt/barber-shop/issues/42).
+
+### Non-goals and remaining decisions
+
+No hosted SaaS, mandatory vendor, commercial App Factory, AI app generation, or required scaffolding CLI. Previously deferred appointment features, including payments and notifications, stay deferred. The first release does not promise every database or identity provider, an unrestricted theme builder, or an npm publication date. Choose the second business type in [#38](https://github.com/imriShCodeArt/barber-shop/issues/38); provider choices, exact package exports, and starter distribution mechanisms remain architecture or implementation decisions. Founder acceptance in [#74](https://github.com/imriShCodeArt/barber-shop/issues/74) must explicitly address first-release coverage and evidence before treating this proposal as accepted.
