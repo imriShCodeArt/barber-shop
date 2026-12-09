@@ -1,5 +1,5 @@
 export { createApplicationBoundary, type ApplicationBoundary, type Quote } from "./application/index.js";
-export { DenialError, ValidationError } from "./errors.js";
+export { DenialError, ScheduleConflictError, ValidationError } from "./errors.js";
 export { addMoney, formatMoney, parseMoney, type Money } from "./money.js";
 export { occupancyOverlaps, type OccupiedInterval } from "./modules/booking/index.js";
 export { intervalFitsHours } from "./modules/availability/fit.js";
