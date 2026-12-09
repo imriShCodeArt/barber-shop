@@ -55,8 +55,8 @@ jobs:
       - name: Unit tests
         run: npm test
       - name: Integration tests
-        run: npm run test:adapters
+        run: node scripts/require-unskipped-tests.mjs npm run test:adapters
       - name: App wiring tests
         run: npm run test:app
       - name: End-to-end entry
-        run: npm run test:e2e
+        run: node scripts/require-unskipped-tests.mjs npm run test:e2e
