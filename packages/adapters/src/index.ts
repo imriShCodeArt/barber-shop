@@ -8,4 +8,5 @@ export { createPostgresUnitOfWork, currentClient } from "./postgres/unit-of-work
 export { createPostgresStore } from "./postgres/store.js";
 export { migrate } from "./postgres/migrate.js";
 export { loadSyntheticFixtures } from "./postgres/load-fixtures.js";
-export { resetPublicSchema } from "./postgres/reset.js";
+export { assertTestDatabase, isTestDatabaseName, resetPublicSchema } from "./postgres/reset.js";
+export { openTestSchema, testDatabaseUrl, type IsolatedSchema } from "./postgres/schema.js";

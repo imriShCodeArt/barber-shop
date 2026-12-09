@@ -1,23 +1,26 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
-import { FixedClock, migrate, resetPublicSchema } from "@barber-shop/adapters";
+import { FixedClock, migrate, openTestSchema, testDatabaseUrl } from "@barber-shop/adapters";
 import { DenialError, ValidationError } from "@barber-shop/core";
 import { createBarberShopRuntime } from "../index.js";
 
-const databaseUrl = process.env["TEST_DATABASE_URL"];
+const databaseUrl = testDatabaseUrl();
 const skip = !databaseUrl;
-const runtime = databaseUrl
-  ? createBarberShopRuntime(databaseUrl, { clock: new FixedClock(new Date("2026-12-08T12:00:00.000Z")) })
+const opened = databaseUrl ? await openTestSchema(databaseUrl) : undefined;
+const runtime = databaseUrl && opened
+  ? createBarberShopRuntime(databaseUrl, {
+      pool: opened.pool,
+      clock: new FixedClock(new Date("2026-12-08T12:00:00.000Z")),
+    })
   : undefined;
 
 after(async () => {
-  await runtime?.pool.end();
+  await opened?.close();
 });
 
 test("setup, staff, catalog and account recovery persist without changing agreed bookings", { skip }, async () => {
   assert.ok(runtime);
-  await resetPublicSchema(runtime.pool);
   await migrate(runtime.pool);
 
   await assert.rejects(

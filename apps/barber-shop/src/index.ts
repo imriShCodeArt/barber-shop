@@ -17,11 +17,12 @@ export type BarberShopRuntime = {
 
 export type BarberShopRuntimeOptions = {
   clock?: Clock;
+  pool?: Pool;
 };
 
-/** Wires the reference app to public core contracts and default adapters. No HTTP or UI kit yet. */
+/** Wires the reference app to public core contracts and default adapters, independently of HTTP. */
 export function createBarberShopRuntime(databaseUrl: string, options?: BarberShopRuntimeOptions): BarberShopRuntime {
-  const pool = createPool(databaseUrl);
+  const pool = options?.pool ?? createPool(databaseUrl);
   return {
     pool,
     app: createApplicationBoundary({
