@@ -1,0 +1,152 @@
+# Product Specification
+
+**Status:** Draft for founder review. It replaces the earlier specification.
+
+## Purpose
+
+This project exists to deliver web apps for appointment-based businesses quickly. A developer starts a new client project from a template, gets a working booking app, deploys it in a few minutes, and then changes the UI as far as the client needs.
+
+The project produces two things:
+
+- **A project template** for starting each new app.
+- **npm packages** that hold the reusable appointment logic and reusable booking UI components. They come pre-installed in the template.
+
+## Terms
+
+| Term | Meaning |
+| --- | --- |
+| Developer | The person or agency delivering an app to a client business. The founder is the first one. |
+| Business | The client: a barber shop, clinic, studio or any other business that takes appointments. |
+| Delivered app | One app created from the template for one business, with its own deployment and data. |
+| Customer | A person who books an appointment with the business. |
+| Staff | People who work at the business. A staff member can perform services, sign in to manage the schedule, or both. The owner is the staff member with full access. |
+
+## The template
+
+The template is a Next.js project that follows the structure and rules of [nikolovlazar/nextjs-clean-architecture](https://github.com/nikolovlazar/nextjs-clean-architecture).
+
+| Layer | Folder | Holds |
+| --- | --- | --- |
+| Frameworks and drivers | `app` | Pages, components, styles, server actions and route handlers |
+| Interface adapters | `src/interface-adapters` | Controllers: authentication checks, input validation, and shaping results for the UI |
+| Application | `src/application` | Use cases, and the interfaces for repositories and services |
+| Entities | `src/entities` | Models and errors |
+| Infrastructure | `src/infrastructure` | Implementations of repositories and services |
+| Dependency injection | `di` | Wiring of implementations to interfaces |
+
+Requirements:
+
+1. Layers depend only on layers further in. The UI calls controllers and never calls use cases, repositories or services directly.
+2. A lint check enforces that rule. It runs locally and in the template's CI.
+3. A new project created from the template runs as a complete booking app before any code is changed.
+4. The template ships a default UI that covers every capability in [What a delivered app does](#what-a-delivered-app-does).
+5. Each delivered app is its own repository. Changes made for one client do not affect another.
+
+## The packages
+
+Template code is copied into each project, so it drifts and cannot be fixed centrally. Packages are versioned, so a fix reaches every delivered app through an upgrade. Everything that should stay identical across delivered apps therefore belongs in packages.
+
+There are two kinds of package: logic packages, which hold the appointment rules, and one UI package, which holds reusable booking components.
+
+Requirements for all packages:
+
+1. The template has the packages installed and wired in. A new project needs no extra installation step.
+2. Packages follow semantic versioning. A delivered app takes a fix by upgrading the package version, without copying the template again.
+3. Each package documents its public API. Delivered apps use only that API.
+
+### Logic packages
+
+1. The logic packages hold the appointment rules: services, staff, working hours, availability, booking, rescheduling, cancellation and access control.
+2. They contain no pages, components or styling, and do not depend on React, Next.js or the UI package.
+3. A delivered app cannot switch off a booking rule by changing its UI. The logic packages enforce the rules for every call.
+
+### UI package
+
+The UI package holds the components that are slow to build well and the same in every booking app. The pages that arrange them stay in the template.
+
+1. It provides at least: service selection, staff selection, a date and time-slot picker, the booking form, and the staff schedule view.
+2. The template's default UI is built from these components.
+3. Components ship styled. Each delivered app supplies a theme that sets colours, fonts, spacing and corner shapes, and the components follow it.
+4. The template includes a default theme, so a new project looks finished before the developer writes one.
+5. All visible text in a component can be replaced by the delivered app.
+6. Using the package is optional. A developer can build their own UI instead: replace any single component, or remove the package entirely, and the logic packages keep working.
+7. Components contain no booking rules and do not reach the database or the logic packages. They receive data and actions from the page that uses them.
+8. Every component works with a keyboard and a screen reader.
+
+How the logic packages are split, and which layers each one covers, is decided in `ARCHITECTURE.md`.
+
+## Deployment in minutes
+
+A developer must be able to stand up a new delivered app, or redeploy an existing one, in a few minutes.
+
+Requirements:
+
+1. One documented procedure takes a new project from the template to a live URL. The proposed target is under 10 minutes, not counting the time to create hosting or database accounts.
+2. Everything that differs per business is configuration: business name, time zone, currency, services, staff and working hours. None of it requires a code change.
+3. Secrets and connection settings come from environment variables. The repository contains none.
+4. Database setup and migrations run as part of the procedure, with no manual SQL.
+5. Redeploying after a change is one command or one push.
+6. Each delivered app has its own database and its own user accounts. Delivered apps share no data.
+
+## UI customization
+
+The `app` layer belongs to the delivered app. The developer can restyle it, rearrange it or replace it entirely.
+
+Requirements:
+
+1. Branding, layout, copy, components and page flow can all be changed without editing a package.
+2. Changing the theme is enough to rebrand an app that keeps the UI package components.
+3. A UI package component that does not fit can be swapped for the app's own component without affecting the others.
+4. The developer can hide a capability from the UI or present it differently.
+5. A UI change cannot break a booking rule, because the UI reaches the rules only through controllers.
+6. Upgrading a package does not overwrite UI code in the delivered app.
+
+## What a delivered app does
+
+This is the baseline that every new project has on day one.
+
+**Customers can:**
+
+- See the services on offer, with price and duration.
+- Choose a staff member who performs the service and see that person's free times.
+- Book an appointment, as a guest or with an account.
+- View, reschedule or cancel their own upcoming appointments.
+
+**Staff can:**
+
+- Set up the business: name, time zone, currency and booking policy.
+- Manage services, staff members, and which staff member performs which service.
+- Set weekly working hours, breaks, days off and closures.
+- See the schedule by day and by staff member.
+- Add bookings for phone and walk-in customers.
+- Reschedule or cancel an appointment, and record whether the customer attended.
+- Give other staff access and take it away (owner only).
+
+**Rules that always hold:**
+
+- A staff member cannot be booked for two overlapping appointments, including when two customers book at the same moment.
+- An appointment fits inside the staff member's working hours and outside closures.
+- Times are shown and stored according to the business's time zone.
+- Customers see only their own appointments. Staff see only their own business.
+- Changing a service's price or duration does not change appointments that are already booked.
+
+## Out of scope for the first version
+
+Payments, reminders and other notifications, multiple locations, appointments that need several staff members, shared resources such as rooms or equipment, recurring appointments, waitlists, loyalty and marketing features, and analytics.
+
+A hosted service where many businesses share one deployment is also out of scope. Each business gets its own delivered app.
+
+## Success criteria
+
+1. A developer following the documented procedure takes a new project from the template to a live URL, and a customer completes a booking there, within the deployment target.
+2. Two delivered apps for different businesses look and flow differently. One is rebranded through its theme alone; the other replaces at least one UI package component with its own. Neither required a change to package source code.
+3. A fix released in a package reaches an existing delivered app through a version upgrade alone.
+4. The lint check rejects a change that breaks the layer rule.
+5. Automated tests cover the rules that always hold, including two simultaneous bookings for the same staff member and time.
+
+## Open questions
+
+1. Is under 10 minutes the right deployment target, and which hosting and database providers does the documented procedure support first?
+2. Are the packages published publicly on npm or kept private, and under which scope and license?
+3. How is a new project created from the template: a GitHub template repository, or a command that scaffolds it?
+4. Does the template keep the reference repository's tools (Drizzle, Lucia, ioctopus, Sentry), or only its structure?
