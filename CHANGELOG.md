@@ -13,10 +13,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `postgres` package: the appointment tables and their migrations, repositories for the `core` interfaces, and an exclusion constraint that stops double booking inside the database.
 - `template`: a Next.js app in the reference's layout with a booking page, account creation, sign-in and sign-out, dependency injection, a theme in `app/globals.css`, and a lint check that enforces the dependency rules.
 - A test deployment of the template on Vercel with a Neon database, and the steps to repeat it.
+- Customer booking with signed-in accounts, and private links for new guest bookings. Customers can view, move or cancel their own upcoming appointments.
+- Business, service, staffing and hours configuration; a staff schedule with manual booking and attendance; and owner-only staff access controls.
+- Sign-in attempt limits backed by PostgreSQL and Playwright checks that exercise the booking app in a browser.
 
 ### Changed
 
 - Restarted the project as a Next.js template with pre-installed npm packages for delivering booking apps. The product specification, domain model, architecture, roadmap and contribution documents were rewritten for that purpose.
+- The package migrations preserve existing bookings. Old guest appointments remain on the staff schedule and are not linked to accounts or given new guest links automatically.
 
 ## Earlier versions
 

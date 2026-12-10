@@ -8,6 +8,7 @@ import { getInjection } from '@/di/container';
 import {
   AuthenticationError,
   EmailTakenError,
+  SignInLimitError,
 } from '@/src/entities/errors/auth';
 import { InputParseError } from '@/src/entities/errors/common';
 import type { Cookie } from '@/src/entities/models/cookie';
@@ -34,6 +35,9 @@ export async function signIn(
       password: formData.get('password'),
     });
   } catch (error) {
+    if (error instanceof SignInLimitError) {
+      return { error: error.message, email };
+    }
     if (
       error instanceof InputParseError ||
       error instanceof AuthenticationError

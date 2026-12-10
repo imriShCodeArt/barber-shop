@@ -8,6 +8,7 @@ import {
   SlotUnavailableError,
 } from '../entities/errors/booking.js';
 import type { Appointment } from '../entities/models/appointment.js';
+import type { ScheduleBlock } from '../entities/models/baseline.js';
 import type { Business } from '../entities/models/business.js';
 import type { Customer } from '../entities/models/customer.js';
 import type { Service } from '../entities/models/service.js';
@@ -16,6 +17,7 @@ import type {
   StaffMember,
   WorkingHours,
 } from '../entities/models/staff-member.js';
+import type { ITransaction } from '../entities/models/transaction.interface.js';
 import {
   intervalsOverlap,
   type TimeInterval,
@@ -93,7 +95,10 @@ export class MockCustomersRepository implements ICustomersRepository {
 
 /** Rejects overlaps and repeated request keys, as a real implementation must. */
 export class MockAppointmentsRepository implements IAppointmentsRepository {
-  constructor(public appointments: Appointment[] = []) {}
+  constructor(
+    public appointments: Appointment[] = [],
+    public scheduleBlocks: ScheduleBlock[] = [],
+  ) {}
 
   async createAppointment(appointment: Appointment): Promise<Appointment> {
     if (
@@ -103,11 +108,7 @@ export class MockAppointmentsRepository implements IAppointmentsRepository {
     ) {
       throw new DuplicateRequestError();
     }
-    const busy = await this.listBusyIntervals(
-      appointment.staffMemberId,
-      appointment,
-    );
-    if (busy.length > 0) {
+    if (this.busyIntervals(appointment.staffMemberId, appointment).length > 0) {
       throw new SlotUnavailableError('taken');
     }
     this.appointments.push(appointment);
@@ -125,14 +126,31 @@ export class MockAppointmentsRepository implements IAppointmentsRepository {
   async listBusyIntervals(
     staffMemberId: string,
     period: TimeInterval,
+    _tx?: ITransaction,
+    excludeAppointmentId?: string,
   ): Promise<TimeInterval[]> {
-    return this.appointments
-      .filter(
+    return this.busyIntervals(staffMemberId, period, excludeAppointmentId);
+  }
+
+  private busyIntervals(
+    staffMemberId: string,
+    period: TimeInterval,
+    excludeAppointmentId?: string,
+  ): TimeInterval[] {
+    return [
+      ...this.appointments.filter(
         (appointment) =>
           appointment.staffMemberId === staffMemberId &&
+          appointment.id !== excludeAppointmentId &&
           appointment.status !== 'cancelled' &&
           intervalsOverlap(appointment, period),
-      )
-      .map(({ startsAt, endsAt }) => ({ startsAt, endsAt }));
+      ),
+      ...this.scheduleBlocks.filter(
+        (block) =>
+          (block.staffMemberId === null ||
+            block.staffMemberId === staffMemberId) &&
+          intervalsOverlap(block, period),
+      ),
+    ].map(({ startsAt, endsAt }) => ({ startsAt, endsAt }));
   }
 }

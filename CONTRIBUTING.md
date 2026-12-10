@@ -69,9 +69,16 @@ Run the checks that CI runs:
 | `npm run lint` | The template's lint rules, including the [dependency rules](ARCHITECTURE.md#dependency-rules) |
 | `npm test` | Unit tests of `core` and the template. No database needed |
 | `npm run test:db` | Tests of `postgres` against the local PostgreSQL, including simultaneous bookings |
+| `npm run test:e2e` | Playwright checks through the template against a disposable local PostgreSQL database |
 | `npm run build:template` | The packages and a production build of the template. It also runs the migrations |
 
+Before running the browser checks, build the packages and install Chromium once with `npx playwright install chromium`.
+
 `npm run db:down` stops the database. Its data is kept in a Docker volume.
+
+### Set up the first owner
+
+Until the Phase 5 setup command exists, create the owner's sign-in account in the app. Copy its account ID from `/account` while signed in as that account, then run `npm run db:owner -- <account-id> "<staff name>"` against the app's database. This operator command grants the first owner, and refuses to replace an existing owner. The new owner opens `/staff/settings` to set up the business and `/staff/access` to grant additional access. Give access only to an account ID shared by the intended staff member; signing up does not verify ownership of an email address.
 
 ### Deploying the template from this repository
 

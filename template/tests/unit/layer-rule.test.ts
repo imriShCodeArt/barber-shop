@@ -42,6 +42,14 @@ describe('the lint check for the dependency rule', { timeout: 60_000 }, () => {
     expect(errors).toHaveLength(2);
   });
 
+  it('also rejects imports of postgres package subpaths from a page', async () => {
+    const errors = await layerErrors(
+      'app/example/page.tsx',
+      "import { migrate } from '@barber-shop/postgres/migrate';\nexport default migrate;\n",
+    );
+    expect(errors).toHaveLength(1);
+  });
+
   it('accepts imports that follow the rule', async () => {
     const errors = await layerErrors(
       'app/example/page.tsx',

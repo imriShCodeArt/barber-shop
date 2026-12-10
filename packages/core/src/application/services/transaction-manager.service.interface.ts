@@ -8,5 +8,7 @@ export interface ITransactionManagerService {
   startTransaction<T>(
     callback: (tx: ITransaction) => Promise<T>,
     parent?: ITransaction,
+    /** Configuration and access changes must exclude concurrent booking writes. */
+    mode?: 'configuration',
   ): Promise<T>;
 }
