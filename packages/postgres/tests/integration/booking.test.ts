@@ -4,7 +4,8 @@ import { SlotUnavailableError, type Appointment } from '@barber-shop/core';
 import { count } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { migrate, schema } from '../../src/index.js';
+import { schema } from '../../src/index.js';
+import { migrate } from '../../src/migrate.js';
 import {
   ALEX_ID,
   BLAKE_ID,

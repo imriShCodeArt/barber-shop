@@ -25,6 +25,31 @@ describe('getBookingOptionsUseCase', () => {
     ]);
   });
 
+  it('gives today and the last day of the booking window in the business time zone', async () => {
+    const shop = createShop();
+
+    const options = await shop.getBookingOptions();
+
+    expect(options.firstDate).toBe('2027-03-01');
+    expect(options.lastDate).toBe('2027-03-31');
+  });
+
+  it('counts the dates from the local day, not the day in UTC', async () => {
+    const shop = createShop();
+    shop.businessRepository.business = {
+      ...business,
+      timeZone: 'Pacific/Auckland',
+      bookingWindowDays: 0,
+    };
+    // 23:30 on 1 March in UTC is already 2 March in Auckland.
+    shop.clockService.current = new Date('2027-03-01T23:30:00Z');
+
+    const options = await shop.getBookingOptions();
+
+    expect(options.firstDate).toBe('2027-03-02');
+    expect(options.lastDate).toBe('2027-03-02');
+  });
+
   it('leaves out services that nobody bookable performs', async () => {
     const shop = createShop();
     shop.servicesRepository.services.push(

@@ -77,6 +77,23 @@ export function parseLocalDate(value: string): LocalDate {
   };
 }
 
+/** A calendar date as YYYY-MM-DD. */
+export function formatLocalDate(date: LocalDate): string {
+  return new Date(Date.UTC(date.year, date.month - 1, date.day))
+    .toISOString()
+    .slice(0, 10);
+}
+
+/** The calendar date a number of days later. Days past the end of a month roll over. */
+export function addDays(date: LocalDate, days: number): LocalDate {
+  const later = new Date(Date.UTC(date.year, date.month - 1, date.day + days));
+  return {
+    year: later.getUTCFullYear(),
+    month: later.getUTCMonth() + 1,
+    day: later.getUTCDate(),
+  };
+}
+
 /** Whole calendar days from one local date to another. */
 export function localDateDiffDays(from: LocalDate, to: LocalDate): number {
   const a = Date.UTC(from.year, from.month - 1, from.day);

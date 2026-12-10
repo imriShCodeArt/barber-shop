@@ -88,6 +88,7 @@ export function createShop() {
       businessRepository,
       servicesRepository,
       staffMembersRepository,
+      clockService,
     ),
     getAvailableTimes: getAvailableTimesUseCase(
       businessRepository,

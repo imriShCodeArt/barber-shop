@@ -13,12 +13,12 @@ import {
   AppointmentsRepository,
   BusinessRepository,
   CustomersRepository,
-  migrate,
   schema,
   ServicesRepository,
   StaffMembersRepository,
   TransactionManagerService,
 } from '../../src/index.js';
+import { migrate } from '../../src/migrate.js';
 
 const ADMIN_URL =
   process.env['DATABASE_URL'] ?? 'postgresql://app:app@127.0.0.1:5433/app';
@@ -120,6 +120,7 @@ export function createUseCases({ db }: TestDatabase) {
       businessRepository,
       servicesRepository,
       staffMembersRepository,
+      clockService,
     ),
     getAvailableTimes: getAvailableTimesUseCase(
       businessRepository,

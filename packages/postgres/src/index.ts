@@ -1,5 +1,4 @@
 export type { BookingDatabase } from './database.js';
-export { migrate } from './migrate.js';
 export * as schema from './schema.js';
 
 export { AppointmentsRepository } from './repositories/appointments.repository.js';
