@@ -6,9 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- The npm workspace, with formatting, type, lint, unit-test and database-test checks that run in CI.
+- `core` package: the rules for bookable times, and use cases that list the booking options, list the free times on a day, and book an appointment for a guest customer.
+- `postgres` package: the appointment tables and their migrations, repositories for the `core` interfaces, and an exclusion constraint that stops double booking inside the database.
+- `template`: a Next.js app in the reference's layout with a booking page, account creation, sign-in and sign-out, dependency injection, a theme in `app/globals.css`, and a lint check that enforces the dependency rules.
+
 ### Changed
 
-- Restarted the project as a Next.js template with pre-installed npm packages for delivering booking apps. The product specification, domain model, architecture, roadmap and contribution documents were rewritten for that purpose. The restart contains documentation only so far.
+- Restarted the project as a Next.js template with pre-installed npm packages for delivering booking apps. The product specification, domain model, architecture, roadmap and contribution documents were rewritten for that purpose.
 
 ## Earlier versions
 

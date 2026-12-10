@@ -39,7 +39,49 @@ Thank you for contributing to the template and packages for appointment-based we
 
 ## Development commands
 
-There are none yet. The repository contains documentation only. The commands for installing, testing and running the lint check will be listed here when the workspace is set up in Phase 2 of the [roadmap](ROADMAP.md).
+You need Node.js 24 or later, npm, and Docker for the local PostgreSQL database.
+
+Set up once:
+
+```sh
+npm install
+npm run db:up                           # start PostgreSQL in Docker, on port 5433
+cp template/.env.example template/.env  # the database address for local work
+npm run build                           # build the packages, which the template uses
+npm run db:migrate                      # create the tables
+npm run db:seed                         # add a sample business to an empty database
+```
+
+Run the template at <http://localhost:3000>:
+
+```sh
+npm run dev
+```
+
+After changing a package, run `npm run build` again so that the template sees the change.
+
+Run the checks that CI runs:
+
+| Command | Checks |
+| --- | --- |
+| `npm run format` | Formatting, with Prettier |
+| `npm run typecheck` | Types in the packages and the template |
+| `npm run lint` | The template's lint rules, including the [dependency rules](ARCHITECTURE.md#dependency-rules) |
+| `npm test` | Unit tests of `core` and the template. No database needed |
+| `npm run test:db` | Tests of `postgres` against the local PostgreSQL, including simultaneous bookings |
+| `npm run build:template` | The packages and a production build of the template. It also runs the migrations |
+
+`npm run db:down` stops the database. Its data is kept in a Docker volume.
+
+### Deploying the template from this repository
+
+Until the packages are published, the template is deployed from this repository. These settings follow from how the workspace builds, and have not been tried on Vercel yet. On Vercel, import the repository and set:
+
+- **Root Directory:** `template`
+- **Build Command:** `cd .. && npm run build:template`
+- **Environment variable:** `DATABASE_URL`, the pooled connection string of a PostgreSQL database, for example from Neon
+
+The build runs the migrations. After the first deployment, run `npm run db:seed` once with `DATABASE_URL` set to the same database to add the sample business. The setup command of Phase 5 will replace this step.
 
 ## Licensing
 

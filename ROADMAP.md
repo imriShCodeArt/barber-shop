@@ -4,7 +4,7 @@
 
 The goal is version 1.0: the template and packages meet all five [success criteria](PRODUCT_SPEC.md#success-criteria) in the product specification.
 
-## Phase 1: Definition (current)
+## Phase 1: Definition (complete)
 
 - [x] Draft the product specification, the [domain model](DOMAIN_MODEL.md) and the [architecture](ARCHITECTURE.md).
 - [x] Answer the open questions in the specification. Only the npm scope is left, and it is not needed before Phase 5.
@@ -13,17 +13,19 @@ The goal is version 1.0: the template and packages meet all five [success criter
 
 **Done when:** the restart is on `main` and no open question blocks Phase 2.
 
-## Phase 2: First working slice
+## Phase 2: First working slice (current)
 
 Build one path through every layer before widening anything.
 
-- [ ] Set up the workspace, TypeScript, tests, the lint check for the layer rule, and CI.
-- [ ] Build `template` in the reference's layout, with its folders, file naming, dependency injection and sign-in. The code is written for this project, because the reference has no licence.
-- [ ] Create `core` and `postgres` with only what one path needs: a guest customer picks a service, a staff member and a time, and books.
-- [ ] Protect that path against double booking in the database.
+- [x] Set up the workspace, TypeScript, tests, the lint check for the layer rule, and CI.
+- [x] Build `template` in the reference's layout, with its folders, file naming, dependency injection and sign-in. The code is written for this project, because the reference has no licence.
+- [x] Create `core` and `postgres` with only what one path needs: a guest customer picks a service, a staff member and a time, and books.
+- [x] Protect that path against double booking in the database.
 - [ ] Deploy the template to Vercel with a Neon database.
 
 **Done when:** a guest completes a booking on a live URL, the test for two simultaneous bookings passes, and the lint check rejects a change that breaks the layer rule.
+
+The second and third conditions are met and run in CI. The first waits for the deployment. Until then, a guest booking has been completed only on a developer's machine.
 
 ## Phase 3: Full baseline
 
@@ -31,6 +33,8 @@ Build one path through every layer before widening anything.
 - [ ] Staff: business setup, services, staff members, service assignments, working hours, time off and closures.
 - [ ] Staff: the schedule view, phone and walk-in bookings, rescheduling, cancelling and recording attendance.
 - [ ] Owner: giving and removing staff access.
+- [ ] Sign-in: limit repeated failed attempts. The template does not limit them yet.
+- [ ] An automated test that completes a booking in a browser. The [architecture](ARCHITECTURE.md#tests) lists it, and Phase 2 checked this by hand only.
 
 **Done when:** every item under [What a delivered app does](PRODUCT_SPEC.md#what-a-delivered-app-does) works in the template's default UI and has automated tests.
 
