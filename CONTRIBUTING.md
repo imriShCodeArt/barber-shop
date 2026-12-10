@@ -75,13 +75,26 @@ Run the checks that CI runs:
 
 ### Deploying the template from this repository
 
-Until the packages are published, the template is deployed from this repository. These settings follow from how the workspace builds, and have not been tried on Vercel yet. On Vercel, import the repository and set:
+Until the packages are published, the template is deployed from this repository. The Vercel project needs these settings:
 
 - **Root Directory:** `template`
 - **Build Command:** `cd .. && npm run build:template`
-- **Environment variable:** `DATABASE_URL`, the pooled connection string of a PostgreSQL database, for example from Neon
+- **Node.js Version:** 24.x
+- **Environment variable:** `DATABASE_URL`, the pooled connection string of a PostgreSQL database. Adding a Neon database to the project from Vercel's marketplace sets it.
 
-The build runs the migrations. After the first deployment, run `npm run db:seed` once with `DATABASE_URL` set to the same database to add the sample business. The setup command of Phase 5 will replace this step.
+The test deployment was made with the Vercel CLI, from the repository root, with these steps:
+
+1. `vercel project add <name>`, then set the settings above with `vercel api /v9/projects/<name> -X PATCH -f rootDirectory=template -f framework=nextjs -f nodeVersion=24.x -f "buildCommand=cd .. && npm run build:template"`. The project's settings page on vercel.com has the same fields, but that route was not tried.
+2. `vercel link --yes --project <name>`
+3. `vercel integration add neon --plan free_v3 -m region=iad1 -m auth=false --no-env-pull`
+4. `vercel deploy --prod`
+5. `vercel env run -e production -- npm run db:seed`, once, to add the sample business.
+
+The build runs the migrations, so every deployment brings the database up to date first. The setup command of Phase 5 will replace these steps.
+
+The Vercel CLI uploads the files in the folder and reads `.vercelignore`, not `.gitignore`. Keep `.env` files listed in `.vercelignore`, or the CLI uploads them with the source.
+
+The Neon database is connected to the Production, Preview and Development environments of the Vercel project, so a preview deployment runs its migrations against the same database as production. Deploying by CLI does not connect the project to GitHub, so a push does not deploy.
 
 ## Licensing
 

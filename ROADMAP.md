@@ -13,7 +13,7 @@ The goal is version 1.0: the template and packages meet all five [success criter
 
 **Done when:** the restart is on `main` and no open question blocks Phase 2.
 
-## Phase 2: First working slice (current)
+## Phase 2: First working slice (complete)
 
 Build one path through every layer before widening anything.
 
@@ -21,13 +21,13 @@ Build one path through every layer before widening anything.
 - [x] Build `template` in the reference's layout, with its folders, file naming, dependency injection and sign-in. The code is written for this project, because the reference has no licence.
 - [x] Create `core` and `postgres` with only what one path needs: a guest customer picks a service, a staff member and a time, and books.
 - [x] Protect that path against double booking in the database.
-- [ ] Deploy the template to Vercel with a Neon database.
+- [x] Deploy the template to Vercel with a Neon database.
 
 **Done when:** a guest completes a booking on a live URL, the test for two simultaneous bookings passes, and the lint check rejects a change that breaks the layer rule.
 
-The second and third conditions are met and run in CI. The first waits for the deployment. Until then, a guest booking has been completed only on a developer's machine.
+All three conditions are met. A guest booking was completed on 10 December 2026 at <https://barber-shop-template-eight.vercel.app>, a deployment of the template with the sample business. The other two conditions run in CI.
 
-## Phase 3: Full baseline
+## Phase 3: Full baseline (next)
 
 - [ ] Customers: accounts, viewing, rescheduling and cancelling appointments, guest links.
 - [ ] Staff: business setup, services, staff members, service assignments, working hours, time off and closures.
