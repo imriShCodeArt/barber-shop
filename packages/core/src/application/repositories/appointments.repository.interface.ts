@@ -21,12 +21,13 @@ export interface IAppointmentsRepository {
     tx?: ITransaction,
   ): Promise<Appointment | undefined>;
   /**
-   * The intervals of a staff member's appointments that are not cancelled and
-   * overlap the given period.
+   * Non-cancelled appointments, staff time off and business closures that
+   * overlap the given period. Only the specified appointment may be excluded.
    */
   listBusyIntervals(
     staffMemberId: string,
     period: TimeInterval,
     tx?: ITransaction,
+    excludeAppointmentId?: string,
   ): Promise<TimeInterval[]>;
 }

@@ -4,6 +4,7 @@ import type { Service } from '../../../entities/models/service.js';
 import {
   addDays,
   formatLocalDate,
+  localDateDiffDays,
   zonedParts,
 } from '../../../entities/rules/time.js';
 import type { IClockService } from '../../services/clock.service.interface.js';
@@ -41,6 +42,12 @@ export const getBookingOptionsUseCase =
       throw new BusinessNotSetUpError();
     }
     const today = zonedParts(clockService.now(), business.timeZone);
+    // Booking forms and availability input both use four-digit ISO dates.
+    const supportedDaysAhead = localDateDiffDays(today, {
+      year: 9999,
+      month: 12,
+      day: 31,
+    });
     const [services, staffMembers, assignments] = await Promise.all([
       servicesRepository.listOfferedServices(),
       staffMembersRepository.listBookableStaffMembers(),
@@ -63,6 +70,11 @@ export const getBookingOptionsUseCase =
         }))
         .filter((service) => service.staffMembers.length > 0),
       firstDate: formatLocalDate(today),
-      lastDate: formatLocalDate(addDays(today, business.bookingWindowDays)),
+      lastDate: formatLocalDate(
+        addDays(
+          today,
+          Math.min(business.bookingWindowDays, supportedDaysAhead),
+        ),
+      ),
     };
   };

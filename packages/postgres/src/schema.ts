@@ -160,3 +160,58 @@ export const appointments = bookingSchema.table(
     ),
   ],
 );
+
+/** Account IDs are opaque and are not tied to the delivered app's schema. */
+export const customerAccountLinks = bookingSchema.table(
+  'customer_account_links',
+  {
+    accountId: text('account_id').primaryKey(),
+    customerId: uuid('customer_id')
+      .notNull()
+      .unique('customer_account_links_customer_unique')
+      .references(() => customers.id),
+  },
+);
+
+export const staffAccess = bookingSchema.table(
+  'staff_access',
+  {
+    accountId: text('account_id').primaryKey(),
+    staffMemberId: uuid('staff_member_id')
+      .notNull()
+      .unique('staff_access_staff_member_unique')
+      .references(() => staffMembers.id),
+    role: text('role', { enum: ['owner', 'staff'] }).notNull(),
+  },
+  (table) => [
+    check('staff_access_role_valid', sql`${table.role} in ('owner', 'staff')`),
+  ],
+);
+
+/** A null staff member makes the block a business-wide closure. */
+export const scheduleBlocks = bookingSchema.table(
+  'schedule_blocks',
+  {
+    id: uuid('id').primaryKey(),
+    staffMemberId: uuid('staff_member_id').references(() => staffMembers.id),
+    startsAt: instant('starts_at').notNull(),
+    endsAt: instant('ends_at').notNull(),
+  },
+  (table) => [
+    index('schedule_blocks_staff_start_idx').on(
+      table.staffMemberId,
+      table.startsAt,
+    ),
+    check(
+      'schedule_blocks_finite_ordered_interval',
+      sql`isfinite(${table.startsAt}) and isfinite(${table.endsAt}) and ${table.startsAt} < ${table.endsAt}`,
+    ),
+  ],
+);
+
+export const guestTokenHashes = bookingSchema.table('guest_token_hashes', {
+  appointmentId: uuid('appointment_id')
+    .primaryKey()
+    .references(() => appointments.id, { onDelete: 'cascade' }),
+  hash: text('hash').notNull().unique('guest_token_hashes_hash_unique'),
+});

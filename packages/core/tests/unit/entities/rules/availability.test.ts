@@ -2,10 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import {
   findStartProblem,
+  fitsWorkingHours,
   intervalsOverlap,
   listFreeStarts,
   type StartCheckInput,
 } from '../../../../src/entities/rules/availability.js';
+import {
+  localDayRange,
+  parseLocalDate,
+  zonedLocalToUtc,
+} from '../../../../src/entities/rules/time.js';
 import { NOW, weekdayHours } from '../../support.js';
 
 const base: Omit<StartCheckInput, 'startsAt'> = {
@@ -193,6 +199,67 @@ describe('findStartProblem', () => {
     // 00:30 UTC is the first 01:30 in London on 31 October 2027.
     expect(check('2027-10-31T00:30Z', { hours, now })).toBe(
       'repeated_local_time',
+    );
+  });
+});
+
+describe('working hours during a clock change', () => {
+  it('checks time between the endpoints during a rollback', () => {
+    // Both endpoints are inside 00:30–01:30 local, but before the clock rolls
+    // back, this interval also includes the first 01:30–02:00.
+    const interval = {
+      startsAt: at('2027-10-30T23:45Z'),
+      endsAt: at('2027-10-31T01:15Z'),
+    };
+    const day = {
+      ...base,
+      localDate: '2027-10-31',
+      now: at('2027-10-30T12:00Z'),
+    };
+    const hours = [{ weekday: 7, startMinute: 30, endMinute: 90 }];
+    expect(fitsWorkingHours({ interval, timeZone: day.timeZone, hours })).toBe(
+      false,
+    );
+    expect(
+      listFreeStarts({ ...day, hours, durationMinutes: 90 }),
+    ).not.toContainEqual(interval.startsAt);
+    expect(
+      listFreeStarts({
+        ...day,
+        hours: [{ ...hours[0]!, endMinute: 120 }],
+        durationMinutes: 90,
+      }),
+    ).toContainEqual(interval.startsAt);
+  });
+
+  it('rejects both readings of a time repeated by a two-hour rollback', () => {
+    const timeZone = 'Antarctica/Troll';
+    const date = parseLocalDate('2027-10-31');
+    expect(zonedLocalToUtc(timeZone, date, 1, 15)).toBeUndefined();
+    expect(zonedLocalToUtc(timeZone, date, 2, 45)).toBeUndefined();
+    expect(zonedLocalToUtc(timeZone, date, 3, 0)).toEqual(
+      at('2027-10-31T03:00Z'),
+    );
+  });
+
+  it('finds local day boundaries when midnight is skipped or repeated', () => {
+    expect(
+      localDayRange(parseLocalDate('2027-03-14'), 'America/Havana'),
+    ).toEqual({
+      startsAt: at('2027-03-14T05:00Z'),
+      endsAt: at('2027-03-15T04:00Z'),
+    });
+    expect(
+      localDayRange(parseLocalDate('2027-11-07'), 'America/Havana'),
+    ).toEqual({
+      startsAt: at('2027-11-07T04:00Z'),
+      endsAt: at('2027-11-08T05:00Z'),
+    });
+    expect(localDayRange(parseLocalDate('2011-12-30'), 'Pacific/Apia')).toEqual(
+      {
+        startsAt: at('2011-12-30T10:00Z'),
+        endsAt: at('2011-12-30T10:00Z'),
+      },
     );
   });
 });
