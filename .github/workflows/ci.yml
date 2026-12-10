@@ -51,6 +51,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Package boundary checks
+        run: npm run check:architecture
       - run: npm run typecheck
       - name: Unit tests
         run: npm test

@@ -15,6 +15,7 @@
     "build": "tsc -b",
     "clean": "tsc -b --clean",
     "typecheck": "tsc -b",
+    "check:architecture": "node --test scripts/check-package-boundaries.test.mjs && node scripts/check-package-boundaries.mjs",
     "test": "npm run test -w @barber-shop/core",
     "test:adapters": "npm run test -w @barber-shop/adapters",
     "test:app": "npm run test -w @barber-shop/barber-shop",

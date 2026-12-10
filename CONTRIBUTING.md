@@ -35,6 +35,7 @@ Requires **Node.js 24** (current LTS) and **Docker** for PostgreSQL 16. npm work
 
 ```text
 npm install
+npm run check:architecture
 npm run typecheck
 npm test
 npm run db:up
@@ -46,13 +47,14 @@ npm run test:e2e
 npm run deploy:local
 ```
 
+- `npm run check:architecture` tests and checks the accepted package boundaries. Core does not import apps, concrete adapters or the Next.js/React/PostgreSQL stack. Adapters and apps use public workspace package entry points, not another package's internal files. The check covers literal imports, re-exports and runtime dependency declarations; it does not replace authorization or scheduling tests.
 - `npm test` runs `packages/core` unit tests and does not need PostgreSQL or `apps/` UI.
 - `npm run test:adapters` runs PostgreSQL integration tests against `TEST_DATABASE_URL` (defaults from `.env.example`).
 - `npm run test:e2e` migrates, loads synthetic fixtures, and covers booking, setup, staff access, catalog, customer account recovery, schedules, amendments, cancellation, manual entry, outcomes, guest retrieval, guest-record linking, concurrent booking and a failed amendment. Domain rules stay in `packages/core` application tests. Each database file uses a private schema on a database whose name includes `test`, so adapter and end-to-end files can run together. CI fails a database step when its tests were skipped.
 - `.env.example` holds local Compose credentials only. Copy to `.env` if you override them. Never commit `.env`, `*.pem`, `*.key`, or personal data. See [SECURITY.md](SECURITY.md).
 - Fixtures in `packages/adapters/fixtures/synthetic.sql` are synthetic.
 
-Pull requests to `main` run `.github/workflows/ci.yml` (typecheck, unit, integration, app wiring, e2e entry). CI uses an ephemeral PostgreSQL 16 service. Those passwords are not production secrets.
+Pull requests to `main` run `.github/workflows/ci.yml` (package boundaries, typecheck, unit, integration, app wiring, e2e entry). CI uses an ephemeral PostgreSQL 16 service. Those passwords are not production secrets.
 
 ## Independent deployment
 
