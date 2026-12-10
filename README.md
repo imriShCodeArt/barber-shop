@@ -1,0 +1,30 @@
+# Template and packages for appointment-based web apps
+
+This project exists to deliver web apps for barber shops, clinics, studios and other businesses that take appointments, quickly. A developer starts each client project from a template, gets a working booking app, deploys it in a few minutes, and then changes the UI as far as the client needs.
+
+It consists of:
+
+- **A Next.js template** that follows [nikolovlazar/nextjs-clean-architecture](https://github.com/nikolovlazar/nextjs-clean-architecture).
+- **npm packages**, pre-installed in the template, that hold the appointment rules and a set of themed booking components. A fix in a package reaches every delivered app through a version upgrade.
+
+## Status
+
+This branch restarts the project. It contains documentation only: no template, no packages and no commands yet. The documents are drafts waiting for the founder's review.
+
+The `main` branch holds an earlier implementation with a different structure. See [Earlier work](ROADMAP.md#earlier-work) in the roadmap.
+
+## Documentation
+
+| Document | Answers |
+| --- | --- |
+| [Product specification](PRODUCT_SPEC.md) | What the template and packages must do, and how success is measured |
+| [Domain model](DOMAIN_MODEL.md) | The concepts in a booking app and the rules between them |
+| [Architecture](ARCHITECTURE.md) | How the repository, packages and template are structured, and which decisions are still open |
+| [Roadmap](ROADMAP.md) | The order of work up to version 1.0 |
+| [Agent guidelines](AGENTS.md) | Rules for AI-assisted contributions |
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [GOVERNANCE.md](GOVERNANCE.md), the [code of conduct](CODE_OF_CONDUCT.md) and the [security policy](SECURITY.md). Work is tracked in [issues](https://github.com/imriShCodeArt/barber-shop/issues) and ideas are discussed in [discussions](https://github.com/imriShCodeArt/barber-shop/discussions).
+
+Licensed under the [Apache License 2.0](LICENSE).

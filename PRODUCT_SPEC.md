@@ -11,6 +11,8 @@ The project produces two things:
 - **A project template** for starting each new app.
 - **npm packages** that hold the reusable appointment logic and reusable booking UI components. They come pre-installed in the template.
 
+Both are open source under the Apache License 2.0, and neither requires a paid service.
+
 ## Terms
 
 | Term | Meaning |
@@ -53,6 +55,7 @@ Requirements for all packages:
 1. The template has the packages installed and wired in. A new project needs no extra installation step.
 2. Packages follow semantic versioning. A delivered app takes a fix by upgrading the package version, without copying the template again.
 3. Each package documents its public API. Delivered apps use only that API.
+4. The packages are published publicly on npm.
 
 ### Logic packages
 
@@ -147,6 +150,6 @@ A hosted service where many businesses share one deployment is also out of scope
 ## Open questions
 
 1. Is under 10 minutes the right deployment target, and which hosting and database providers does the documented procedure support first?
-2. Are the packages published publicly on npm or kept private, and under which scope and license?
+2. Under which npm scope are the packages published?
 3. How is a new project created from the template: a GitHub template repository, or a command that scaffolds it?
 4. Does the template keep the reference repository's tools (Drizzle, Lucia, ioctopus, Sentry), or only its structure?
