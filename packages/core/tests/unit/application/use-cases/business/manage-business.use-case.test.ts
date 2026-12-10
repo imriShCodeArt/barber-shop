@@ -151,6 +151,8 @@ function setup(configured = true) {
     listSchedule: unexpected,
     updateAppointment: unexpected,
     getGuestTokenHash: unexpected,
+    issueGuestTokenHash: unexpected,
+    consumeGuestTokenHash: unexpected,
     saveGuestTokenHash: unexpected,
     async hasAppointments(tx) {
       checkTx(tx, true);

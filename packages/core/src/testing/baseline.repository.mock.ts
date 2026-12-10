@@ -36,6 +36,7 @@ export class MockBaselineRepository implements IBaselineRepository {
   readonly access = new Map<string, StaffAccess>();
   readonly customerAccounts = new Map<string, string>();
   readonly guestHashes = new Map<string, string>();
+  readonly guestDrafts = new Map<string, Date>();
   readonly blocks: ScheduleBlock[];
 
   constructor(
@@ -141,6 +142,24 @@ export class MockBaselineRepository implements IBaselineRepository {
   }
   async getGuestTokenHash(appointmentId: string) {
     return this.guestHashes.get(appointmentId);
+  }
+  async issueGuestTokenHash({
+    hash,
+    issuedAt,
+    expiresAt,
+  }: {
+    hash: string;
+    issuedAt: Date;
+    expiresAt: Date;
+  }) {
+    for (const [key, expiry] of this.guestDrafts) {
+      if (expiry <= issuedAt) this.guestDrafts.delete(key);
+    }
+    this.guestDrafts.set(hash, expiresAt);
+  }
+  async consumeGuestTokenHash(hash: string, now: Date) {
+    const expiresAt = this.guestDrafts.get(hash);
+    return !!expiresAt && expiresAt > now && this.guestDrafts.delete(hash);
   }
   async saveGuestTokenHash(appointmentId: string, hash: string) {
     this.guestHashes.set(appointmentId, hash);

@@ -6,6 +6,7 @@ import { manageAppointmentsUseCase } from '../../../../../src/application/use-ca
 import {
   AccessDeniedError,
   BaselineConflictError,
+  GuestBookingTokenExpiredError,
 } from '../../../../../src/entities/errors/baseline.js';
 import {
   NotBookableError,
@@ -21,6 +22,8 @@ import { intervalsOverlap } from '../../../../../src/entities/rules/availability
 import { ALEX_ID, bookingAt, createShop } from '../../../support.js';
 
 const guest = { kind: 'guest', token: 'ab'.repeat(32) } as const;
+const guestHash =
+  '271a413bd339c5709fdceaec41f14f11e9fbfb5042d72d331c65f32b284cd09a';
 const otherGuest = { kind: 'guest', token: 'cd'.repeat(32) } as const;
 const customer = { kind: 'customer', accountId: 'customer-1' } as const;
 const otherCustomer = { kind: 'customer', accountId: 'customer-2' } as const;
@@ -67,6 +70,7 @@ function setup() {
     })),
   );
   const hashes = new Map<string, string>();
+  const drafts = new Map([[guestHash, at('2027-03-02T00:00Z')]]);
   const links = new Map<string, string>();
   const staffAccess = new Map<string, StaffAccess>([
     [
@@ -170,6 +174,17 @@ function setup() {
     getGuestTokenHash: vi.fn<IBaselineRepository['getGuestTokenHash']>(
       async (id) => hashes.get(id),
     ),
+    issueGuestTokenHash: vi.fn<IBaselineRepository['issueGuestTokenHash']>(
+      async ({ hash, expiresAt }) => {
+        drafts.set(hash, expiresAt);
+      },
+    ),
+    consumeGuestTokenHash: vi.fn<IBaselineRepository['consumeGuestTokenHash']>(
+      async (hash, now) => {
+        const expiry = drafts.get(hash);
+        return !!expiry && expiry > now && drafts.delete(hash);
+      },
+    ),
     saveGuestTokenHash: vi.fn<IBaselineRepository['saveGuestTokenHash']>(
       async (id, hash) => {
         if ([...hashes.values()].includes(hash)) {
@@ -198,11 +213,14 @@ function setup() {
     async startTransaction<T>(callback: (tx: ITransaction) => Promise<T>) {
       const beforeAppointments = [...appointments.appointments];
       const beforeCustomers = [...customers.customers];
+      const beforeDrafts = new Map(drafts);
       try {
         return await callback(tx);
       } catch (error) {
         appointments.appointments = beforeAppointments;
         customers.customers = beforeCustomers;
+        drafts.clear();
+        for (const [hash, expiry] of beforeDrafts) drafts.set(hash, expiry);
         throw error;
       }
     },
@@ -225,8 +243,7 @@ describe('managed booking access and retries', () => {
     const { managed, hashes, repo, tx } = setup();
     const request = guestBooking();
     const appointment = await managed.book(request);
-    const hash =
-      '271a413bd339c5709fdceaec41f14f11e9fbfb5042d72d331c65f32b284cd09a';
+    const hash = guestHash;
 
     expect(hashes.get(appointment.id)).toBe(hash);
     expect(repo.saveGuestTokenHash).toHaveBeenCalledWith(
@@ -260,6 +277,35 @@ describe('managed booking access and retries', () => {
     await expect(
       managed.book({ ...request, guestToken: otherGuest.token }),
     ).rejects.toThrow(AccessDeniedError);
+  });
+
+  it('only accepts package-issued capabilities and expires unclaimed drafts without breaking retries', async () => {
+    const { managed, repo, clockService } = setup();
+    const request = guestBooking();
+    await expect(
+      managed.book({ ...request, guestToken: '00'.repeat(32) }),
+    ).rejects.toBeInstanceOf(GuestBookingTokenExpiredError);
+
+    const issued = await managed.issueGuestToken();
+    const unused = await managed.issueGuestToken();
+    expect(issued).toMatch(/^[a-f0-9]{64}$/);
+    expect(unused).not.toBe(issued);
+    expect(JSON.stringify(repo.issueGuestTokenHash.mock.calls)).not.toContain(
+      issued,
+    );
+    const booked = await managed.book({ ...request, guestToken: issued });
+    clockService.current = new Date(
+      clockService.current.getTime() + 16 * 60_000,
+    );
+    await expect(
+      managed.book({ ...request, guestToken: issued }),
+    ).resolves.toEqual(booked);
+    await expect(
+      managed.book({
+        ...guestBooking('2027-03-01T11:00Z'),
+        guestToken: unused,
+      }),
+    ).rejects.toBeInstanceOf(GuestBookingTokenExpiredError);
   });
 
   it.each(['taken', 'duplicate'] as const)(

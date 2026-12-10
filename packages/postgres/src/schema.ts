@@ -215,3 +215,12 @@ export const guestTokenHashes = bookingSchema.table('guest_token_hashes', {
     .references(() => appointments.id, { onDelete: 'cascade' }),
   hash: text('hash').notNull().unique('guest_token_hashes_hash_unique'),
 });
+
+export const guestTokenDrafts = bookingSchema.table(
+  'guest_token_drafts',
+  {
+    hash: text('hash').primaryKey(),
+    expiresAt: instant('expires_at').notNull(),
+  },
+  (table) => [index('guest_token_drafts_expiry_idx').on(table.expiresAt)],
+);

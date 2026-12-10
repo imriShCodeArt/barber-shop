@@ -63,6 +63,15 @@ export interface IBaselineRepository {
     appointmentId: string,
     tx?: ITransaction,
   ): Promise<string | undefined>;
+  issueGuestTokenHash(
+    draft: { hash: string; issuedAt: Date; expiresAt: Date },
+    tx: ITransaction,
+  ): Promise<void>;
+  consumeGuestTokenHash(
+    hash: string,
+    now: Date,
+    tx: ITransaction,
+  ): Promise<boolean>;
   saveGuestTokenHash(
     appointmentId: string,
     hash: string,

@@ -14,7 +14,7 @@ import {
   type TimeInterval,
   type WorkingHours,
 } from '@barber-shop/core';
-import { and, asc, eq, gt, lt } from 'drizzle-orm';
+import { and, asc, eq, gt, lt, lte } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 
 import {
@@ -28,6 +28,7 @@ import {
   business,
   customerAccountLinks,
   customers,
+  guestTokenDrafts,
   guestTokenHashes,
   scheduleBlocks,
   serviceAssignments,
@@ -213,6 +214,38 @@ export class BaselineRepository implements IBaselineRepository {
       .from(guestTokenHashes)
       .where(eq(guestTokenHashes.appointmentId, appointmentId));
     return row?.hash;
+  }
+
+  async issueGuestTokenHash(
+    {
+      hash,
+      issuedAt,
+      expiresAt,
+    }: { hash: string; issuedAt: Date; expiresAt: Date },
+    tx: ITransaction,
+  ): Promise<void> {
+    const query = executor(this.db, tx);
+    await query
+      .delete(guestTokenDrafts)
+      .where(lte(guestTokenDrafts.expiresAt, issuedAt));
+    await query.insert(guestTokenDrafts).values({ hash, expiresAt });
+  }
+
+  async consumeGuestTokenHash(
+    hash: string,
+    now: Date,
+    tx: ITransaction,
+  ): Promise<boolean> {
+    const [claimed] = await executor(this.db, tx)
+      .delete(guestTokenDrafts)
+      .where(
+        and(
+          eq(guestTokenDrafts.hash, hash),
+          gt(guestTokenDrafts.expiresAt, now),
+        ),
+      )
+      .returning({ hash: guestTokenDrafts.hash });
+    return claimed !== undefined;
   }
 
   async saveGuestTokenHash(

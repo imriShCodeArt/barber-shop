@@ -14,6 +14,13 @@ export class BaselineConflictError extends Error {
   }
 }
 
+export class GuestBookingTokenExpiredError extends AccessDeniedError {
+  constructor() {
+    super();
+    this.name = 'GuestBookingTokenExpiredError';
+  }
+}
+
 export class ScheduleConflictError extends BaselineConflictError {
   constructor(
     public readonly appointments: Pick<

@@ -12,6 +12,8 @@ import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
 import {
+  GuestBookingTokenExpiredError,
+  manageAppointmentsUseCase,
   SlotUnavailableError,
   type Appointment,
   type ITransaction,
@@ -28,6 +30,7 @@ import {
   BusinessRepository,
   CustomersRepository,
   schema,
+  ServicesRepository,
   StaffMembersRepository,
   TransactionManagerService,
   type BookingDatabase,
@@ -149,13 +152,55 @@ describe('baseline storage on PostgreSQL', () => {
 
   beforeEach(async () => {
     await database.db.execute(
-      sql`truncate ${schema.business}, ${schema.services}, ${schema.staffMembers}, ${schema.customers}, ${schema.scheduleBlocks} cascade`,
+      sql`truncate ${schema.business}, ${schema.services}, ${schema.staffMembers}, ${schema.customers}, ${schema.scheduleBlocks}, ${schema.guestTokenDrafts} cascade`,
     );
     await seedShop(database);
   });
 
   afterAll(async () => {
     await database?.drop();
+  });
+
+  it('only claims issued guest tokens and rolls back a failed claim before concurrent retries', async () => {
+    const managed = manageAppointmentsUseCase(
+      baseline,
+      new BusinessRepository(database.db),
+      new ServicesRepository(database.db),
+      new StaffMembersRepository(database.db),
+      shop.appointmentsRepository,
+      new CustomersRepository(database.db),
+      transactions,
+      { now: () => NOW },
+    );
+    const request = {
+      ...bookingAt('2027-03-01T10:00Z'),
+      mode: 'guest' as const,
+    };
+    await expect(
+      managed.book({ ...request, guestToken: '00'.repeat(32) }),
+    ).rejects.toBeInstanceOf(GuestBookingTokenExpiredError);
+    const guestToken = await managed.issueGuestToken();
+    const hash = createHash('sha256').update(guestToken).digest('hex');
+    expect(await database.db.select().from(schema.guestTokenDrafts)).toEqual([
+      { hash, expiresAt: new Date(NOW.getTime() + 15 * 60_000) },
+    ]);
+    await expect(
+      managed.book({ ...request, guestToken, startsAt: time('08:15') }),
+    ).rejects.toBeInstanceOf(SlotUnavailableError);
+
+    const results = await Promise.all(
+      Array.from({ length: 6 }, () => managed.book({ ...request, guestToken })),
+    );
+    const [saved] = results;
+    expect(results).toEqual(Array(6).fill(saved));
+    expect(await database.db.select().from(schema.appointments)).toHaveLength(
+      1,
+    );
+    expect(await database.db.select().from(schema.guestTokenDrafts)).toEqual(
+      [],
+    );
+    if (!saved) throw new Error('Booking did not save.');
+    expect(await baseline.getGuestTokenHash(saved.id)).toBe(hash);
   });
 
   it('links account IDs to a single customer and a single staff member independently', async () => {

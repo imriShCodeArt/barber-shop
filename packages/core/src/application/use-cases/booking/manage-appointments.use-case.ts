@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   AccessDeniedError,
   BaselineConflictError,
+  GuestBookingTokenExpiredError,
 } from '../../../entities/errors/baseline.js';
 import {
   DuplicateRequestError,
@@ -92,6 +93,7 @@ type Actor =
   | Exclude<AppointmentAccess, { kind: 'guest' }>;
 
 const MINUTE_MS = 60_000;
+const GUEST_BOOKING_TOKEN_TTL = 15 * MINUTE_MS;
 const EXACT_MINUTE_DATETIME =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::00(?:\.0+)?)?(?:Z|[+-]\d{2}:\d{2})?$/;
 const EMPTY_HASH = '0'.repeat(64);
@@ -127,6 +129,13 @@ async function hashGuestToken(token: string): Promise<string> {
   return Array.from(new Uint8Array(digest), (byte) =>
     byte.toString(16).padStart(2, '0'),
   ).join('');
+}
+
+function newGuestToken(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join(
+    '',
+  );
 }
 
 async function toActor(access: AppointmentAccess): Promise<Actor> {
@@ -287,6 +296,24 @@ export function manageAppointmentsUseCase(
   }
 
   return {
+    /** Issues a random capability. Only its short-lived hash is saved before booking. */
+    async issueGuestToken(): Promise<string> {
+      const token = newGuestToken();
+      const hash = await hashGuestToken(token);
+      await transactionManagerService.startTransaction(async (tx) => {
+        const issuedAt = clockService.now();
+        await repo.issueGuestTokenHash(
+          {
+            hash,
+            issuedAt,
+            expiresAt: new Date(issuedAt.getTime() + GUEST_BOOKING_TOKEN_TTL),
+          },
+          tx,
+        );
+      });
+      return token;
+    },
+
     async book(input: BookInput): Promise<ManagedAppointment> {
       const access = parseAccess(bookingAccessSchema, input);
       const actor = await toActor(
@@ -306,6 +333,20 @@ export function manageAppointmentsUseCase(
           const first = await findRetry(actor, requestKey, tx);
           if (first) {
             return first;
+          }
+
+          if (
+            actor.kind === 'guest' &&
+            !(await repo.consumeGuestTokenHash(
+              actor.hash,
+              clockService.now(),
+              tx,
+            ))
+          ) {
+            // A concurrent retry may have used this draft and committed while we waited.
+            const retry = await findRetry(actor, requestKey, tx);
+            if (retry) return retry;
+            throw new GuestBookingTokenExpiredError();
           }
 
           const pair = await loadBookablePair(
