@@ -9,7 +9,7 @@ The goal is version 1.0: the template and packages meet all five [success criter
 - [x] Draft the product specification, the [domain model](DOMAIN_MODEL.md) and the [architecture](ARCHITECTURE.md).
 - [x] Answer the open questions in the specification. Only the npm scope is left, and it is not needed before Phase 5.
 - [x] Record the [architecture decisions](ARCHITECTURE.md#decisions).
-- [ ] Merge the restart into `main`, replacing the earlier implementation.
+- [x] Merge the restart into `main`, replacing the earlier implementation.
 
 **Done when:** the restart is on `main` and no open question blocks Phase 2.
 

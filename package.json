@@ -1,0 +1,27 @@
+{
+  "name": "barber-shop",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*",
+    "template"
+  ],
+  "scripts": {
+    "build": "npm run build -w @barber-shop/core -w @barber-shop/postgres",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test -w @barber-shop/core -w template",
+    "test:db": "npm run test -w @barber-shop/postgres",
+    "format": "prettier --check .",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:down": "docker compose down"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.2"
+  }
+}
