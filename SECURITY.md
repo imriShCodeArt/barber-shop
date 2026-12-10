@@ -2,22 +2,22 @@
 
 ## Supported versions
 
-The project is in early development and has no supported production release. A supported-version policy will be published when releases are available.
+The project has no release yet, so no version is supported. A supported-version policy will be published with the first release of the packages.
 
-## Secrets and credentials
+## What to report here
 
-Do not commit production credentials, `.env` files, private keys, or personal data. `.env.example` documents local Docker Compose usernames and passwords only; those values are not a production secret store.
-
-GitHub Actions CI starts its own PostgreSQL service and passes connection URLs as job environment variables. They are not repository secrets. If a later private host is added, store its credentials in GitHub Actions encrypted secrets or the operator's own secret manager—not in this repository.
-
-Report leaked credentials through private vulnerability reporting below.
+Report vulnerabilities in the template or the packages. A delivered app is operated by the developer or business that deployed it, so a problem in one app's own code, hosting or configuration goes to that operator.
 
 ## Reporting a vulnerability
 
-Do not disclose suspected vulnerabilities, credentials, or personal data in public issues, pull requests, or discussions.
+Do not disclose suspected vulnerabilities, credentials or personal data in public issues, pull requests or discussions.
 
-GitHub private vulnerability reporting is enabled. Use [Report a vulnerability](https://github.com/imriShCodeArt/barber-shop/security/advisories/new) or open the repository's Security tab and select **Report a vulnerability** to submit a confidential report to the maintainer. This channel is for security vulnerabilities, not general community complaints. A separate security email address has not been designated.
+Use [Report a vulnerability](https://github.com/imriShCodeArt/barber-shop/security/advisories/new), or open the repository's Security tab and select **Report a vulnerability**. The report goes privately to the maintainer. There is no separate security email address.
 
-Include the affected version or commit, the impact, and enough information to reproduce the issue safely using synthetic data. Do not access other people's data or test systems without authorization.
+Include the affected package version or commit, the impact, and enough detail to reproduce the problem safely with made-up data. Do not access other people's data or test systems you are not authorized to test.
 
-Allow maintainers an opportunity to investigate and coordinate a fix before public disclosure. No response-time or remediation SLA is currently offered.
+Give the maintainer the chance to investigate and release a fix before you disclose the problem publicly. No response time is promised yet.
+
+## Secrets
+
+Never commit credentials, `.env` files, private keys or real customer data, in this repository or in examples for delivered apps. If you find a leaked credential, report it through the private channel above.

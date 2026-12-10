@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Propose a reusable framework capability or improvement
+about: Propose a capability or improvement for the template or a package
 title: ''
 labels: ''
 assignees: ''
@@ -8,16 +8,16 @@ assignees: ''
 
 ## Problem
 
-What problem are you trying to solve, and who experiences it?
+What problem are you trying to solve, and who has it: developers delivering apps, staff, or customers?
 
 ## Proposed solution
 
-Describe the desired behavior and use case.
+Describe the behavior you want and when it would be used.
 
 ## Alternatives
 
 What other approaches have you considered?
 
-## Scope
+## Where it belongs
 
-Does this belong in the reusable open core, an example application, or a separate integration? How would it preserve customization and independent use?
+Does this belong in a logic package, the UI package, or the template? Would existing delivered apps have to change anything to upgrade?

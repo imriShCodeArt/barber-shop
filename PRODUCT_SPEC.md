@@ -1,105 +1,155 @@
 # Product Specification
 
-**Status:** Accepted MVP baseline ([issue #19](https://github.com/imriShCodeArt/barber-shop/issues/19)). Non-blocking implementation questions remain.
+**Status:** Draft for founder review. It replaces the earlier specification.
 
-## Goal
+## Purpose
 
-Provide reusable business logic and documented interfaces for developers, agencies and AI agents building appointment-based web apps. Apps own their design, branding and supported business configuration. The framework is independently usable under Apache 2.0, not a booking SaaS, no-code builder or mandatory hosting service.
+This project exists to deliver web apps for appointment-based businesses quickly. A developer starts a new client project from a template, gets a working booking app, deploys it in a few minutes, and then changes the UI as far as the client needs.
 
-Start with generic, predictable workflows and explicit assumptions. No upfront external research; use synthetic scenarios and automated tests, and refine assumptions after a usable MVP.
+The project produces two things:
 
-A worker is a person who performs bookable services, regardless of employment status or whether they have staff access.
+- **A project template** for starting each new app.
+- **npm packages** that hold the reusable appointment logic and reusable booking UI components. They come pre-installed in the template.
 
-## MVP use cases
+Both are open source under the Apache License 2.0, and neither requires a paid service.
 
-| ID | Actor | Required behavior |
-| --- | --- | --- |
-| UC-01 | Owner / authorized staff | Create and edit services, optional categories, default prices/durations, active status and worker eligibility with optional price/duration overrides. |
-| UC-02 | Owner / authorized staff | Configure weekly hours, exceptions and closures; identify and manually resolve bookings affected by unexpected unavailability. |
-| UC-03 | Customer | Select one or more services and a worker eligible for all of them; discover effective terms and available times without exposing other customers' details or reserving capacity. |
-| UC-04 | Customer / authorized staff | Book one or more sequential services with one available worker, confirm current terms and return appointment details and authorized access. |
-| UC-05 | Customer / authorized staff | Amend a future confirmed appointment's time, worker or ordered services; confirm changed terms and replace the reservation atomically. |
-| UC-06 | Customer / authorized staff | Cancel a future confirmed appointment, release capacity and preserve history. |
-| UC-07 | Authorized staff | Record phone, walk-in and other manual bookings under the same rules; retain booking channel. |
-| UC-08 | Authorized staff | View permitted appointments by date range and worker, ordered by start time; record completed, no-show or unserved outcomes. |
-| UC-09 | Owner | Grant and revoke business-scoped staff access; retain at least one owner-level administrator. |
-| UC-10 | Authorized setup operator / owner | Initialize business identity, time zone, currency and owner access; configure basic booking policies. |
-| UC-11 | Owner / authorized staff | Create, edit, activate and deactivate workers independently of their login permissions. |
-| UC-12 | Customer / authorized staff | Securely retrieve appointment details and allowed actions; authorized staff recover or revoke guest access without changing the reservation. |
-| UC-13 | Authorized staff | Search business customers, correct contact details, select existing customers for manual bookings and retrieve permitted appointment history. |
-| UC-14 | Customer | Register, authenticate and securely recover a customer account; guest booking remains available. |
-| UC-15 | Registered customer | View personal upcoming and past appointments in the current business and perform permitted appointment actions. |
-| UC-16 | Registered customer / authorized staff | Securely associate an existing guest customer record and its appointments with an authenticated identity after verifying entitlement. |
+## Terms
 
-## Essential rules and acceptance checks
-
-The following working assumptions and testable requirements consolidate the earlier detailed specification. The use-case IDs remain stable.
-
-- **Scope (UC-01, 04):** one customer, one explicitly selected active worker eligible for every selected service, one or more distinct sequential active services, and one business per appointment. Repeated selection of the same service is deferred. A sole eligible worker may be preselected. Services have a name, positive default duration and nonnegative default price in the business currency. WorkerService defines eligibility and optional independent price/duration overrides; omitted overrides use service defaults. A service may belong to one optional business-specific category. Basic variations and add-ons are separate services. Totals equal the sums of effective booked item durations and prices. Require reconfirmation if quoted terms change before commitment.
-- **Availability (UC-02, 03, 04, 05, 07):** apply date-specific worker exceptions to weekly hours and breaks, then subtract business-wide closures and capacity-blocking reservations. An exception replaces the affected local day's effective hours/breaks (empty hours means absent); business closures always take precedence. Reserve one continuous interval for the combined service duration, in order without gaps or overlaps; the entire interval must fit effective availability. A day without effective hours has no availability. Adjacent intervals may meet at their boundaries. Use unambiguous instants in the business time zone; reject nonexistent local times and distinguish or reject ambiguous ones. Invalid schedules or selections are rejected. Weekly and exception intervals are expressed within local days; overnight hours can be split at midnight.
-- **Time (UC-04, 05, 06, 07):** selected booking times must be future at commitment; only an authorized immediate walk-in may start at the trusted current time assigned at commitment. No retrospective entry. Amendments and cancellation are permitted before the current appointment starts; any amended start must also be future at commitment. New scheduled bookings and changed start times use the business's positive configurable slot interval (local midnight grid) and booking horizon (maximum number of local calendar days ahead, inclusive). Proposed defaults: 15 minutes and 60 days. Immediate walk-ins bypass the grid and horizon; unchanged start times and existing reservations are not invalidated by policy changes. No extra lead-time or cancellation cutoff beyond the pre-start rule.
-- **Consistency (UC-04, 05, 06):** recheck availability, eligibility, newly quoted terms, authorization and relevant state at commitment. Overlapping concurrent bookings for the same worker cannot both succeed; booking and amendment retries must not duplicate effects. An amendment excludes its own existing reservation from conflict checks, preserves identity/business/customer, and atomically replaces capacity and records the agreed revision; failure changes nothing of its own. Reject stale revisions and prevent concurrent cancellation from being undone. Repeated authorized cancellation is a no-op. Different eligible workers may be booked simultaneously.
-- **Amendments (UC-05):** time-only changes and unchanged items for the same worker preserve booked terms; newly added items use current effective terms, removed items leave the current total, and changing worker requotes every selected item using the new worker's effective terms. Recompute totals and end time, validate all selected services and the complete interval, and obtain customer acceptance of material changes (including changed worker, time, services, price or duration) before committing; authorized staff can record acceptance on the customer's behalf. Keep at least one item. Preserve immutable prior agreed revisions, including worker, ordered services, individual terms and scheduled times; do not reprice solely because the catalog changes.
-- **Lifecycle (UC-06, 08):** Confirmed may become Cancelled before start, or Completed / No-show / Unserved at or after start by authorized staff when appropriate. No-show means the customer did not attend; Unserved means the appointment was not delivered for another reason (e.g. business disruption); record a reason for Unserved. Terminal states cannot be changed through ordinary operations. Cancelled releases capacity; Completed, No-show and Unserved retain the reserved interval. Late arrivals, early finishes and overruns are handled manually; no in-progress state, partial completion, live duration changes or service amendments after start. Do not treat an early finish as new availability. For overruns use the disruption procedure to block additional unavailable time; do not automatically shift later bookings. Preserve appointment identity, business, customer association, creation time and append-only revision/status history. Current booked items, worker, duration and price may change only through a successful amendment. No implicit cancellation, repricing or hard deletion of referenced history.
-- **Configuration (UC-01, 02, 10, 11):** catalog prices, durations and overrides apply to new items or explicit requotes, not silently to existing bookings; normal configuration changes that invalidate future confirmed appointments require prior resolution. Unexpected absence, closure or overrun may instead be recorded immediately as an explicit disruption (worker exception or business closure) even when it affects existing confirmed bookings. Atomically block new reservations in the affected intervals; expose confirmed bookings whose current reserved intervals no longer fit effective hours due to the disruption to authorized staff until resolved. Existing bookings remain intact and capacity-blocking until individually amended or cancelled before start, or recorded with an appropriate outcome at/after start. No automatic cancellation, reassignment or notification. This exception applies to schedule unavailability only, not ordinary service/worker deactivation or eligibility changes. Setup must not leave a usable ownerless business or allow unauthorized claims of an existing business. Invalid writes make no changes of their own. Time zone and currency can be changed only before any appointment history exists; policy changes apply prospectively.
-- **Access (UC-04, 05, 06, 08, 09, 10, 12, 13, 14, 15, 16):** guest booking needs a name and one contact method; registration is supported but never required to book. No full CRM. Customers and workers are business-scoped, not shared across businesses (separate records for the same person); no cross-business scheduling or branch allocation in the MVP. Guest access is limited to one appointment, securely established, revocable and expiring; an opaque high-entropy token is one possible mechanism, stored securely without plaintext secrets. Staff identities and business-scoped permissions are independent of worker records; authenticate and authorize per business and operation. Check access on every protected operation, including existing sessions after revocation. Prevent cross-business access, privilege escalation and removal of the last owner-level access. Unauthorized retrieval or mutation must not reveal private details or existence of inaccessible appointments. Worker eligibility and staff authorization are separate. Staff appointment permissions may cover all business appointments or only those assigned to their linked worker; own-worker access alone does not grant customer-directory or access-recovery permissions. Recovery is staff-assisted: independently establish the requester's entitlement using a previously verified contact channel or trusted in-person verification before issuing replacement access through a secure channel. Booking contact details alone are not proof of identity. Revoke superseded access atomically; if entitlement cannot be established, deny. Automated guest appointment recovery and general notification integrations are deferred; credential format, expiry duration and verification implementation remain architecture choices.
-- **Customers (UC-04, 07, 13, 15, 16):** business-authorized staff can search by name/contact, explicitly select an existing record for a manual booking, correct details and view permitted history. Guest bookings may create separate customer records; no automatic matching or merging by contact information, and no public customer lookup. For authenticated bookings, reuse an explicitly selected linked customer record in the current business or create a linked record when none exists; never select an unlinked record by contact match. Customer association on an existing appointment stays fixed. A contact correction does not transfer guest access; if access was misdirected or compromised, revoke it and use verified recovery. Access recovery requires its own permission.
-- **Registered customers (UC-14, 15, 16):** Customer has zero or one UserIdentity; an identity can link to multiple business-specific customer records within its identity realm. The same identity may have independent staff permissions. Registration, sign-in, sign-out and secure account recovery are supported without prescribing an identity vendor. Authentication alone grants no staff access or access to unlinked customers. Check the current authenticated identity, business, customer association and requested action on each operation; enforce existing booking and lifecycle rules. Personal history is scoped to the current business. Linking an existing guest record requires explicit authenticated intent and independently verified entitlement to the entire record and all appointments it exposes; possession of one appointment link or matching contact details alone is insufficient. Authorized staff may facilitate verified linking, but may not transfer an already-linked record. Reject conflicting claims; repeat an authorized identical link without duplicate effects; commit the link atomically and preserve all appointment identities, customer associations and reservations. Do not merge records. If entitlement to the full record cannot be established, deny linking and retain appointment-scoped guest access. Existing guest grants remain independently expiring/revocable; linking does not widen them. Account and contact recovery must not bypass identity verification or grant staff permissions. Account linking is not a mandatory global identity service across independent deployments.
-
-## Deferred
-
-Multi-worker bookings, duplicate service selection, parallel services, processing intervals, branch/location allocation, cross-business scheduling, conditional add-ons, discounted bundles, separate resources (chairs, rooms, equipment), group capacity, recurring sessions, automatic worker assignment (customers can choose from eligible workers), buffers, configurable cutoffs, waitlists, retrospective appointment corrections, live service tracking/in-service amendments, automated disruption resolution, customer deduplication, automated guest appointment recovery, cross-business customer dashboards, advanced CRM, payments, notifications, rebooking invitations/customer retention, loyalty, marketing automation and advanced analytics. Commercial app generation, AI-powered generation and managed services are outside the open core's MVP.
-
-## Scenario review (synthetic acceptance examples)
-
-| Scenario | Expected MVP behavior |
+| Term | Meaning |
 | --- | --- |
-| Setup invalid or last owner removed | Reject without creating an ownerless business (UC-09/10). |
-| Price override, inactive worker or service | Resolve effective terms; reject ineligible selection; reconfirm changed quote (UC-01/03/04/11). |
-| Two concurrent requests, retried booking or failed amendment | At most one overlapping reservation; retry no duplicate; failed amendment retains old revision; cancellation cannot be undone (UC-04/05/06). |
-| Phone or walk-in booking | Same checks as online; immediate start only for authorized walk-in (UC-07). |
-| Worker sick or business closes unexpectedly | Block new bookings, list affected confirmed bookings; manually resolve without implicit changes (UC-02/05/06/08). |
-| Late arrival, early finish, overrun or add-on during service | Record appropriate outcome; keep reserved interval; block unexpected unavailability; in-service edits deferred (UC-02/08). |
-| Customer cancels or does not attend | Pre-start cancellation releases capacity; no-show is distinct from business unable to serve (UC-06/08). |
-| Lost access link, incorrect contact, permission revocation | Verify entitlement before replacement; revoke old grant; correct contact independently; deny unauthorized requests (UC-09/12/13). |
-| Staff reviews next week, own assignments or customer history | Date-range/worker filters and business/operation-scoped permissions; no cross-business data (UC-08/13). |
-| Booking beyond horizon, duplicate service, policy changes | Reject new invalid selections; do not silently invalidate agreed bookings (UC-03/04/05/10). |
-| Registered customer books, signs in or views history | Reuse/create a linked record; show only their appointments in the current business; no staff privilege (UC-04/14/15). |
-| Guest record claim, conflicting claim or contact match | Independently verify entitlement to the entire record; reject conflicts or insufficient proof; repeat safely; preserve reservations and prior customer references (UC-16). |
+| Developer | The person or agency delivering an app to a client business. The founder is the first one. |
+| Business | The client: a barber shop, clinic, studio or any other business that takes appointments. |
+| Delivered app | One app created from the template for one business, with its own deployment and data. |
+| Customer | A person who books an appointment with the business. |
+| Staff | People who work at the business. A staff member can perform services, sign in to manage the schedule, or both. The owner is the staff member with full access. |
 
-Non-blocking for implementation: exact account and guest credential/verification mechanisms and expiry duration, secure account recovery and guest delivery interfaces, implementation-specific policy limits, choice of second reference app, persistence and identity integration.
+## The template
+
+The template is a Next.js project that follows the structure and rules of [nikolovlazar/nextjs-clean-architecture](https://github.com/nikolovlazar/nextjs-clean-architecture), called the reference below. Every delivered app is a repository laid out like the reference.
+
+| Layer | Folder | Holds |
+| --- | --- | --- |
+| Frameworks and drivers | `app` | Pages, components, styles, server actions and route handlers |
+| Interface adapters | `src/interface-adapters` | Controllers: authentication checks, input validation, and shaping results for the UI |
+| Application | `src/application` | Use cases, and the interfaces for repositories and services |
+| Entities | `src/entities` | Models and errors |
+| Infrastructure | `src/infrastructure` | Implementations of repositories and services |
+| Dependency injection | `di` | Wiring of implementations to interfaces |
+
+Requirements:
+
+1. Layers depend only on layers further in. The UI calls controllers and never calls use cases, repositories or services directly.
+2. A lint check enforces that rule. It runs locally and in the template's CI.
+3. A new project created from the template runs as a complete booking app before any code is changed.
+4. The template ships a default UI that covers every capability in [What a delivered app does](#what-a-delivered-app-does).
+5. Each delivered app is its own repository, created from the template with one command. Changes made for one client do not affect another.
+6. The template keeps the reference's folder layout, file naming and tools. [ARCHITECTURE.md](ARCHITECTURE.md#decisions) lists each difference and the reason for it.
+7. Sign-in lives in the template, as in the reference, so a delivered app can change how people sign in. What a signed-in person may do is decided by the packages.
+
+## The packages
+
+Template code is copied into each project, so it drifts and cannot be fixed centrally. Packages are versioned, so a fix reaches every delivered app through an upgrade. Everything that should stay identical across delivered apps therefore belongs in packages.
+
+There are two kinds of package: logic packages, which hold the appointment rules, and one UI package, which holds reusable booking components.
+
+Requirements for all packages:
+
+1. The template has the packages installed and wired in. A new project needs no extra installation step.
+2. Packages follow semantic versioning. A delivered app takes a fix by upgrading the package version, without copying the template again.
+3. Each package documents its public API. Delivered apps use only that API.
+4. The packages are published publicly on npm.
+
+### Logic packages
+
+1. The logic packages hold the appointment rules: services, staff, working hours, availability, booking, rescheduling, cancellation and access control.
+2. They contain no pages, components or styling, and do not depend on React, Next.js or the UI package.
+3. A delivered app cannot switch off a booking rule by changing its UI. The logic packages enforce the rules for every call.
+
+### UI package
+
+The UI package holds the components that are slow to build well and the same in every booking app. The pages that arrange them stay in the template.
+
+1. It provides at least: service selection, staff selection, a date and time-slot picker, the booking form, and the staff schedule view.
+2. The template's default UI is built from these components.
+3. Components ship styled. Each delivered app supplies a theme that sets colours, fonts, spacing and corner shapes, and the components follow it.
+4. The template includes a default theme, so a new project looks finished before the developer writes one.
+5. All visible text in a component can be replaced by the delivered app.
+6. Using the package is optional. A developer can build their own UI instead: replace any single component, or remove the package entirely, and the logic packages keep working.
+7. Components contain no booking rules and do not reach the database or the logic packages. They receive data and actions from the page that uses them.
+8. Every component works with a keyboard and a screen reader.
+
+How the logic packages are split, and which layers each one covers, is decided in `ARCHITECTURE.md`.
+
+## Deployment in minutes
+
+A developer must be able to stand up a new delivered app, or redeploy an existing one, in a few minutes.
+
+Requirements:
+
+1. One documented procedure takes a new project from the template to a live URL. The target is under 10 minutes, not counting the time to create hosting or database accounts.
+2. The procedure is documented first for Vercel, which hosts the app, and Neon, which hosts the database. Other hosts for Next.js and PostgreSQL can be used but are not documented yet.
+3. Everything that differs per business is configuration: business name, time zone, currency, services, staff and working hours. None of it requires a code change.
+4. Secrets and connection settings come from environment variables. The repository contains none.
+5. Database setup and migrations run as part of the procedure, with no manual SQL.
+6. Redeploying after a change is one command or one push.
+7. Each delivered app has its own database and its own user accounts. Delivered apps share no data.
+
+## UI customization
+
+The `app` layer belongs to the delivered app. The developer can restyle it, rearrange it or replace it entirely.
+
+Requirements:
+
+1. Branding, layout, copy, components and page flow can all be changed without editing a package.
+2. Changing the theme is enough to rebrand an app that keeps the UI package components.
+3. A UI package component that does not fit can be swapped for the app's own component without affecting the others.
+4. The developer can hide a capability from the UI or present it differently.
+5. A UI change cannot break a booking rule, because the UI reaches the rules only through controllers.
+6. Upgrading a package does not overwrite UI code in the delivered app.
+
+## What a delivered app does
+
+This is the baseline that every new project has on day one.
+
+**Customers can:**
+
+- See the services on offer, with price and duration.
+- Choose a staff member who performs the service and see that person's free times.
+- Book an appointment, as a guest or with an account.
+- View, reschedule or cancel their own upcoming appointments.
+
+**Staff can:**
+
+- Set up the business: name, time zone, currency and booking policy.
+- Manage services, staff members, and which staff member performs which service.
+- Set weekly working hours, breaks, days off and closures.
+- See the schedule by day and by staff member.
+- Add bookings for phone and walk-in customers.
+- Reschedule or cancel an appointment, and record whether the customer attended.
+- Give other staff access and take it away (owner only).
+
+**Rules that always hold:**
+
+- A staff member cannot be booked for two overlapping appointments, including when two customers book at the same moment.
+- An appointment fits inside the staff member's working hours and outside closures.
+- Times are shown and stored according to the business's time zone.
+- Customers see only their own appointments. Staff see only their own business.
+- Changing a service's price or duration does not change appointments that are already booked.
+
+## Out of scope for the first version
+
+Payments, reminders and other notifications, multiple locations, appointments that need several staff members, shared resources such as rooms or equipment, recurring appointments, waitlists, loyalty and marketing features, and analytics.
+
+A hosted service where many businesses share one deployment is also out of scope. Each business gets its own delivered app.
 
 ## Success criteria
 
-Two independently branded applications (first a barber shop) use the same core without source changes. Core logic is independent of UI, modular, extensible, documented and tested; UI components are optional. Provide public interfaces, examples, upgrade guidance and integration/testing/deployment documentation. Demonstrate reduced development effort versus rebuilding equivalent functionality and reliable scheduling, authorization and data integrity.
+1. A developer following the documented procedure takes a new project from the template to a live URL, and a customer completes a booking there, within the deployment target.
+2. Two delivered apps for different businesses look and flow differently. One is rebranded through its theme alone; the other replaces at least one UI package component with its own. Neither required a change to package source code.
+3. A fix released in a package reaches an existing delivered app through a version upgrade alone.
+4. The lint check rejects a change that breaks the layer rule.
+5. Automated tests cover the rules that always hold, including two simultaneous bookings for the same staff member and time.
 
-For the full prior workflow details and 50 individually numbered acceptance criteria, see the [historical specification](https://github.com/imriShCodeArt/barber-shop/blob/d8c21535a4b9ceaddf3fe00eb3b4d19f7f2cb828/docs/product/USE_CASES.md). It is reference history, not a second active specification; where its former single-service, fixed service-level pricing or time-only rescheduling rules conflict, this specification takes precedence.
+## Open question
 
-## Ecosystem characterization proposal
-
-**Status:** Proposed in [#74](https://github.com/imriShCodeArt/barber-shop/issues/74) under [Ecosystem Characterization](https://github.com/imriShCodeArt/barber-shop/issues/73). This extends the product around the accepted MVP above; it changes no use case, domain concept, or invariant in [DOMAIN_MODEL.md](DOMAIN_MODEL.md). The existing implementation and tests on `main` and the Node HTTP barber shop app are the starting point and behavior baseline. They are not replaced by this proposal.
-
-### Audience and first release
-
-- **Independent developers and agencies:** start from a working app, brand and configure it per client, and deploy and operate each instance independently.
-- **Developers with an existing application:** integrate the TypeScript Core through its documented public API with their own UI and compatible adapters.
-- **Maintainers and AI-assisted contributors:** inspect a working integration, locate extension points, and run the same checks locally that CI applies to every contribution.
-
-The proposed open-source release includes:
-
-- **Next.js starter:** a runnable, customizable application with business and owner setup, staff catalog/workforce/schedules, guest and registered booking and appointment management, and staff operations. The baseline for UI coverage is UC-01–UC-16: customer quote/book/amend/cancel, accounts/history, staff bookings and outcomes, disruptions, guest recovery and verified customer linking. Operational proof steps may remain documented operator workflows where the barber app uses them today. Do not equate adding a screen with adding a new business rule.
-- **Core:** the existing business modules and application boundary, available without Next.js, React, PostgreSQL, or a required HTTP service. App authors use configuration and public contracts; they cannot opt out of scheduling or access invariants.
-- **Adapters:** supported default PostgreSQL persistence and local identity, plus compatible implementations for in-scope ports such as the clock, guest credential delivery and entitlement verification. Include a documented substitute. No account with a paid service is necessary.
-- **React components:** one documented, optional set of reusable booking forms, selection controls, and status or error feedback, with accessible interaction, theme overrides and localized copy. These components do not own booking rules, routing, or authorization. The starter can use them; other apps can omit them.
-- **DX and guardrails:** one documented path from obtaining the starter to a deployed, maintained app; documented public APIs and adapter examples; CI checks for the accepted dependency rules, with the same checks available locally. [#75](https://github.com/imriShCodeArt/barber-shop/issues/75) proposes the Clean Architecture mapping and checkable rules; this product proposal does not choose their implementation.
-
-### Release evidence
-
-1. **Create and verify:** From a clean checkout, follow the starter guide without unpublished setup steps. Initialize an operator-owned PostgreSQL instance and a business/owner, load synthetic test data, run the app and exercise the customer and staff workflows. Report any difference from the accepted MVP acceptance checks.
-2. **Customize and extend:** Create a visibly distinct brand and catalog, with its own locale presentation and business time zone. Replace an adapter through a public port, and demonstrate that Core runs without the starter or UI. Record app-owned changes; no Core source edits are needed to create the second app.
-3. **Deploy:** Deploy the second branded app from the starter ([#38](https://github.com/imriShCodeArt/barber-shop/issues/38)) with separate data, credentials and identity realm. Exercise a customer booking and a staff action at its deployed URL; verify responsive behavior, a keyboard booking path, localized date/money, and correct business-local appointment times.
-4. **Protect and maintain:** Keep the existing acceptance tests for scheduling races, amendment rollback, retries, revoked access, and business isolation. Show that CI accepts permitted imports and rejects a forbidden boundary crossing. Document configuration, migration, backup/restore, upgrades and release compatibility with the supported deployment model. Capture the walkthrough and effort comparison in [#39](https://github.com/imriShCodeArt/barber-shop/issues/39); usage and stable distribution policy remain in [#42](https://github.com/imriShCodeArt/barber-shop/issues/42).
-
-### Non-goals and remaining decisions
-
-No hosted SaaS, mandatory vendor, commercial App Factory, AI app generation, or required scaffolding CLI. Previously deferred appointment features, including payments and notifications, stay deferred. The first release does not promise every database or identity provider, an unrestricted theme builder, or an npm publication date. Choose the second business type in [#38](https://github.com/imriShCodeArt/barber-shop/issues/38); provider choices, exact package exports, and starter distribution mechanisms remain architecture or implementation decisions. Founder acceptance in [#74](https://github.com/imriShCodeArt/barber-shop/issues/74) must explicitly address first-release coverage and evidence before treating this proposal as accepted.
+Under which npm scope are the packages published? The founder registers the scope on npm. It is needed when the packages are first published, in Phase 5 of the [roadmap](ROADMAP.md).

@@ -1,25 +1,30 @@
-# Appointment-Based Web Application Framework
+# Template and packages for appointment-based web apps
 
-Build distinctive web applications for barber shops, beauty salons and similar appointment-based businesses without rebuilding common business logic.
+This project exists to deliver web apps for barber shops, clinics, studios and other businesses that take appointments, quickly. A developer starts each client project from a template, gets a working booking app, deploys it in a few minutes, and then changes the UI as far as the client needs.
 
-An Apache-2.0 open-source framework for developers, agencies and AI development agents. Reuse scheduling, services, staff and access control while retaining independent branding, layouts and business configuration. The open core must work without proprietary App Factory services.
+It consists of:
 
-## Project status
+- **A Next.js template** that follows [nikolovlazar/nextjs-clean-architecture](https://github.com/nikolovlazar/nextjs-clean-architecture). Every delivered app is a repository laid out like it.
+- **npm packages**, pre-installed in the template, that hold the appointment rules and a set of themed booking components. A fix in a package reaches every delivered app through a version upgrade.
 
-Early development: `main` contains the tested appointment workflows and a server-rendered barber shop reference app. The [ecosystem characterization proposal](PRODUCT_SPEC.md#ecosystem-characterization-proposal) builds on them with a Next.js starter, replaceable adapters and optional React components. It is not a release announcement. A second independently deployed and branded app will validate reuse without modifying Core.
+## Status
 
-No supported production release. Pull requests to `main` run CI. Local commands: `npm install`, `npm run typecheck`, `npm test`, `npm run db:up`, `npm run db:migrate`, `npm run deploy:local`. See [CONTRIBUTING.md](CONTRIBUTING.md). `main` is the authoritative documentation and implementation branch.
+The project was restarted in December 2026. The repository contains documentation only: no template, no packages and no commands yet. The documents are drafts waiting for the founder's review.
+
+An earlier implementation with a different structure is kept in the Git history. See [Earlier work](ROADMAP.md#earlier-work) in the roadmap.
 
 ## Documentation
 
-- [Product specification](PRODUCT_SPEC.md) — MVP scope, use cases and requirements.
-- [Domain model](DOMAIN_MODEL.md) — concepts, relationships and invariants.
-- [Architecture](ARCHITECTURE.md) — accepted module map, technical decisions and open questions.
-- [Roadmap](ROADMAP.md) — milestones.
-- [Agent guidelines](AGENTS.md) — instructions for AI-assisted contributions.
+| Document | Answers |
+| --- | --- |
+| [Product specification](PRODUCT_SPEC.md) | What the template and packages must do, and how success is measured |
+| [Domain model](DOMAIN_MODEL.md) | The concepts in a booking app and the rules between them |
+| [Architecture](ARCHITECTURE.md) | How the repository, packages and template are structured, and which decisions were made |
+| [Roadmap](ROADMAP.md) | The order of work up to version 1.0 |
+| [Agent guidelines](AGENTS.md) | Rules for AI-assisted contributions |
 
 ## Contributing
 
-See [issues](https://github.com/imriShCodeArt/barber-shop/issues), [discussions](https://github.com/imriShCodeArt/barber-shop/discussions), [contributing](CONTRIBUTING.md), [governance](GOVERNANCE.md), [code of conduct](CODE_OF_CONDUCT.md) and [security](SECURITY.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md), [GOVERNANCE.md](GOVERNANCE.md), the [code of conduct](CODE_OF_CONDUCT.md) and the [security policy](SECURITY.md). Work is tracked in [issues](https://github.com/imriShCodeArt/barber-shop/issues) and ideas are discussed in [discussions](https://github.com/imriShCodeArt/barber-shop/discussions).
 
-Licensed under [Apache License 2.0](LICENSE).
+Licensed under the [Apache License 2.0](LICENSE).

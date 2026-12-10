@@ -1,12 +1,22 @@
 # Agent Guidelines
 
-Read [PRODUCT_SPEC.md](PRODUCT_SPEC.md), [DOMAIN_MODEL.md](DOMAIN_MODEL.md), [ARCHITECTURE.md](ARCHITECTURE.md), [ROADMAP.md](ROADMAP.md) and [CONTRIBUTING.md](CONTRIBUTING.md). `main` is authoritative. Do not recreate an experimental prototype branch, or copy one into `main`, without an explicit founder decision.
+Read [PRODUCT_SPEC.md](PRODUCT_SPEC.md), [DOMAIN_MODEL.md](DOMAIN_MODEL.md), [ARCHITECTURE.md](ARCHITECTURE.md), [ROADMAP.md](ROADMAP.md) and [CONTRIBUTING.md](CONTRIBUTING.md) before changing anything.
 
-- Work from an issue or explicit maintainer request; discuss substantial scope, public API and architecture decisions first.
-- Product scope and behavior govern domain and architecture. Surface conflicts and update affected docs together. Record significant decisions in `ARCHITECTURE.md`; only the founder accepts them. No upfront external research required.
-- Keep changes focused, UI-independent and compatible with an independently usable open core. Prefer documented extension points.
-- Verify scheduling consistency, authorization, privacy, accessibility and localization. Use synthetic test data; never commit secrets or personal data. Preserve licensing and attribution.
-- Do not invent commands, dependencies, decisions or test results. Run documented checks when available; explain limitations.
-- Submit a focused PR from the latest `main` or a fork; describe validation and update relevant docs/changelog. The founder alone accepts and merges PRs, normally by squash merge. Never bypass branch protections or merge on the founder's behalf.
+## What this project is
+
+A Next.js template and a set of npm packages for delivering booking apps to appointment-based businesses. Each client gets a delivered app created from the template. The packages carry what must be the same in every delivered app.
+
+## Rules
+
+- Work from an issue or an explicit request from the founder. Raise changes to scope, a package's public API or the architecture before making them.
+- The product specification governs the domain model and the architecture. If they conflict, say so and update the affected documents together.
+- Only the founder accepts a decision. Mark anything you propose as proposed, and do not record it as accepted.
+- Put each change where [CONTRIBUTING.md](CONTRIBUTING.md#where-a-change-belongs) says it belongs. Booking rules go in a logic package, never in the template or the UI package.
+- Keep to the [dependency rules](ARCHITECTURE.md#dependency-rules). Do not work around the lint check.
+- The template keeps the folder layout, file naming and tools of [nikolovlazar/nextjs-clean-architecture](https://github.com/nikolovlazar/nextjs-clean-architecture). Differences need a recorded [decision](ARCHITECTURE.md#decisions). Do not copy code from that repository, because it has no licence.
+- A package change must not require edits in delivered apps unless it is released as a major version with upgrade steps.
+- Do not invent commands, dependencies, decisions or test results. Run the documented checks when they exist, and say what you could not check.
+- Use made-up data in tests and examples. Never commit secrets, `.env` files or personal data.
+- Submit a focused pull request and describe how you checked it. Never merge on the founder's behalf or bypass branch protection.
 
 Follow [GOVERNANCE.md](GOVERNANCE.md), [SECURITY.md](SECURITY.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).

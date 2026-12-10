@@ -22,5 +22,6 @@ Desktop.ini
 # Toolchain
 node_modules/
 dist/
+.next/
 *.tsbuildinfo
 coverage/
