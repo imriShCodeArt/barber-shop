@@ -2,6 +2,7 @@
   "name": "@barber-shop/core",
   "version": "0.1.1",
   "private": true,
+  "license": "Apache-2.0",
   "type": "module",
   "exports": {
     ".": {
@@ -9,9 +10,11 @@
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "files": ["dist", "!dist/application/test-support.*"],
   "scripts": {
     "build": "tsc -b",
-    "test": "node --import tsx --test src/**/*.test.ts"
+    "prepack": "node --input-type=module -e \"import { copyFileSync } from 'node:fs'; copyFileSync('../../LICENSE', 'dist/LICENSE')\"",
+    "test": "node --import tsx --test src/**/*.test.ts",
+    "test:package": "node --test test/package.test.mjs"
   }
 }
