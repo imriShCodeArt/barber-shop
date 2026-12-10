@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U app -d app"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # The throwaway database of this job. It holds no real data.
+      DATABASE_URL: postgresql://app:app@127.0.0.1:5433/app
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Formatting
+        run: npm run format
+
+      - name: Build the packages
+        run: npm run build
+
+      - name: Types
+        run: npm run typecheck
+
+      - name: Lint, including the layer rule
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Database tests, including simultaneous bookings
+        run: npm run test:db
+
+      - name: Migrate the database and build the template
+        run: npm run build -w @barber-shop/template

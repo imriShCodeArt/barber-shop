@@ -13,15 +13,18 @@
     "build": "npm run build -w @barber-shop/core -w @barber-shop/postgres",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
-    "test": "npm run test -w @barber-shop/core -w template",
+    "test": "npm run test -w @barber-shop/core -w @barber-shop/template",
     "test:db": "npm run test -w @barber-shop/postgres",
     "format": "prettier --check .",
     "db:up": "docker compose up -d --wait postgres",
-    "db:down": "docker compose down"
+    "db:down": "docker compose down",
+    "dev": "npm run build && npm run dev -w @barber-shop/template",
+    "db:migrate": "npm run db:migrate -w @barber-shop/template",
+    "db:seed": "npm run db:seed -w @barber-shop/template",
+    "build:template": "npm run build && npm run build -w @barber-shop/template"
   },
   "devDependencies": {
     "prettier": "^3.10.2",
-    "typescript": "~6.0.3",
-    "vite": "^8.4.2"
+    "typescript": "~6.0.3"
   }
 }

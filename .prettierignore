@@ -6,3 +6,4 @@ package-lock.json
 **/migrations/meta
 **/migrations/*.sql
 *.md
+next-env.d.ts
