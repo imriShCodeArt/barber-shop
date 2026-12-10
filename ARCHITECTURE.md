@@ -98,9 +98,9 @@ A feature that only one client needs goes in the same folders of that client's r
 - Accounts and sessions are stored in the delivered app's database by the app's own code. No outside sign-in provider is required.
 - A password is stored only as a salted scrypt hash, made with Node.js's built-in `crypto` module.
 - A session is a random token in a cookie that page scripts cannot read. The database stores only a hash of the token. A session ends after 30 days or at sign-out.
-- Anyone can create an account. A new account has access to nothing until it is linked to a staff member or a customer, which Phase 3 adds.
+- Anyone can create an account. A new account has access to nothing until a signed-in booking links it to a customer or an owner grants it staff access. Matching an email or phone number never links old guest appointments.
 - Access checks happen inside the `core` use cases.
-- A guest link holds a random secret. The database stores only its hash.
+- `core` issues a random guest-link secret before booking and only accepts a secret it issued. The database stores a short-lived draft hash, then the appointment's hash after the booking commits. The URL fragment keeps the secret out of the request URL; the browser passes it to the appointment action. Guest bookings made before this feature do not get a link retroactively.
 
 ## UI package and theme
 
@@ -112,7 +112,7 @@ A feature that only one client needs goes in the same folders of that client's r
 
 ## Creating and deploying a delivered app
 
-A delivered app is one Next.js application and one PostgreSQL database. It reads the database address from the `DATABASE_URL` environment variable. Sessions need no secret, because each session token is random and stored as a hash. The app will also read its public address once it sends links, which starts with guest links in Phase 3.
+A delivered app is one Next.js application and one PostgreSQL database. It reads the database address from the `DATABASE_URL` environment variable. Sessions need no secret, because each session token is random and stored as a hash. Guest links are shown in the browser on the same origin; the app does not send notifications or need a public-address variable for them.
 
 1. Create the project with `create-next-app` and its `--example` option pointed at the `template` folder of this repository. This copies the template, installs the packages and starts a Git repository.
 2. Push it to a new repository for the client.
@@ -122,7 +122,7 @@ A delivered app is one Next.js application and one PostgreSQL database. It reads
 
 After setup, staff change everything in the app. The setup file is not read again.
 
-The setup command does not exist yet. Until Phase 5, `scripts/seed.ts` adds a sample business to an empty database.
+The setup command does not exist yet. Until Phase 5, `scripts/seed.ts` adds a sample business to an empty database, and `scripts/bootstrap-owner.ts` grants the first owner to an existing account from the command line.
 
 The deployment guide covers Vercel for the app and Neon for the database first. Any host that runs Next.js on Node.js with a PostgreSQL database will work.
 
@@ -142,7 +142,7 @@ Step 1 works outside this repository only after the packages are published. Unti
 | `core` | Every use case and rule, with in-memory stand-ins for the interfaces. No database needed. |
 | `postgres` | Repositories and migrations against a real PostgreSQL, including two simultaneous bookings. |
 | `ui` | Each component, including keyboard use. |
-| `template` | Controllers and sign-in use cases in `tests/unit`, as in the reference. The lint check. A booking through the browser from start to finish, which is not automated yet. |
+| `template` | Controllers and sign-in use cases in `tests/unit`, as in the reference. The lint check. Browser tests in `tests/e2e` against a disposable PostgreSQL database. |
 | Whole repository | A new project created from the template installs, builds and passes its tests before any code is changed. |
 
 ## Decisions
@@ -184,5 +184,13 @@ These choices were made while building the first working slice. They are proposa
 | Running migrations | `scripts/migrate.ts`, run by the `build` script before `next build` | Not in the reference | A deploy applies new migrations without a separate step. |
 | Sample data | `scripts/seed.ts` | Not in the reference | Lets a new deployment be tried before the setup command exists. |
 | TypeScript version | 6.0, not the newest release | — | The lint tools do not support a newer one yet. |
+
+### Proposed while building Phase 3
+
+- Add package use cases for appointment management and business configuration; keep the Phase 2 booking API callable.
+- Use shared PostgreSQL transaction locks for booking, and an exclusive lock for configuration writes. This prevents a booking from racing a working-hours or closure update. The exclusion constraint still decides booking conflicts.
+- Bootstrap the first owner with an operator command; then grant staff access by an existing account ID. Sign-up email addresses are not verified and are not proof of identity.
+- Limit sign-in attempts per normalized email with atomic PostgreSQL counters, without introducing an auth provider or cache service.
+- Use Playwright for browser tests and keep Vitest for unit and database tests.
 
 **Still open:** the npm scope for the published packages. It has to be registered on npm by the founder, and it is needed only when the packages are first published.

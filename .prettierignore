@@ -2,6 +2,8 @@ node_modules
 dist
 .next
 coverage
+test-results
+playwright-report
 package-lock.json
 **/migrations/meta
 **/migrations/*.sql

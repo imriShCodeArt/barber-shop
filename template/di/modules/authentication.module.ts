@@ -6,6 +6,8 @@ import { signOutUseCase } from '@/src/application/use-cases/auth/sign-out.use-ca
 import { signUpUseCase } from '@/src/application/use-cases/auth/sign-up.use-case';
 import { AuthenticationService } from '@/src/infrastructure/services/authentication.service';
 import { MockAuthenticationService } from '@/src/infrastructure/services/authentication.service.mock';
+import { SignInAttemptsService } from '@/src/infrastructure/services/sign-in-attempts.service';
+import { MockSignInAttemptsService } from '@/src/infrastructure/services/sign-in-attempts.service.mock';
 import { getAccountController } from '@/src/interface-adapters/controllers/auth/get-account.controller';
 import { signInController } from '@/src/interface-adapters/controllers/auth/sign-in.controller';
 import { signOutController } from '@/src/interface-adapters/controllers/auth/sign-out.controller';
@@ -18,10 +20,16 @@ export function createAuthenticationModule() {
     authenticationModule
       .bind('IAuthenticationService')
       .toClass(MockAuthenticationService);
+    authenticationModule
+      .bind('ISignInAttemptsService')
+      .toClass(MockSignInAttemptsService);
   } else {
     authenticationModule
       .bind('IAuthenticationService')
       .toClass(AuthenticationService, ['Database']);
+    authenticationModule
+      .bind('ISignInAttemptsService')
+      .toClass(SignInAttemptsService, ['Database']);
   }
 
   authenticationModule
@@ -29,6 +37,7 @@ export function createAuthenticationModule() {
     .toHigherOrderFunction(signInUseCase, [
       'IAccountsRepository',
       'IAuthenticationService',
+      'ISignInAttemptsService',
     ]);
   authenticationModule
     .bind('ISignUpUseCase')
