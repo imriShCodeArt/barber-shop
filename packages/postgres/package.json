@@ -1,0 +1,40 @@
+{
+  "name": "@barber-shop/postgres",
+  "version": "0.1.0",
+  "description": "PostgreSQL repositories and migrations for the appointment rules.",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./migrate": {
+      "types": "./dist/migrate.d.ts",
+      "default": "./dist/migrate.js"
+    }
+  },
+  "files": [
+    "dist",
+    "migrations"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "migrations:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "@barber-shop/core": "^0.1.0",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

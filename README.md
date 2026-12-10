@@ -9,7 +9,18 @@ It consists of:
 
 ## Status
 
-The project was restarted in December 2026. The repository contains documentation only: no template, no packages and no commands yet. The documents are drafts waiting for the founder's review.
+The project was restarted in December 2026 and has finished Phase 2 of the [roadmap](ROADMAP.md). The documents are drafts waiting for the founder's review.
+
+What works today:
+
+- A guest customer chooses a service, a staff member, a day and a time, and books. The database refuses a second booking that overlaps the first, even when both arrive at the same moment.
+- A person can create an account, sign in and sign out. An account gives no access to anything yet.
+
+Everything else in the [product specification](PRODUCT_SPEC.md) is still to be built: the staff side, customer accounts, rescheduling and cancelling, the UI package, the setup command, and publication of the packages.
+
+The template is deployed with a sample business at <https://barber-shop-template-eight.vercel.app>. It is a test deployment: its data is made up and may be reset at any time.
+
+To run it, see [Development commands](CONTRIBUTING.md#development-commands).
 
 An earlier implementation with a different structure is kept in the Git history. See [Earlier work](ROADMAP.md#earlier-work) in the roadmap.
 

@@ -1,0 +1,13 @@
+# The Vercel CLI uploads every file it is not told to leave out.
+# It reads this file, not .gitignore.
+
+# Local environment configuration and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Build output and caches, rebuilt on Vercel
+dist/
+coverage/
+*.tsbuildinfo

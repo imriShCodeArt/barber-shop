@@ -39,7 +39,62 @@ Thank you for contributing to the template and packages for appointment-based we
 
 ## Development commands
 
-There are none yet. The repository contains documentation only. The commands for installing, testing and running the lint check will be listed here when the workspace is set up in Phase 2 of the [roadmap](ROADMAP.md).
+You need Node.js 24 or later, npm, and Docker for the local PostgreSQL database.
+
+Set up once:
+
+```sh
+npm install
+npm run db:up                           # start PostgreSQL in Docker, on port 5433
+cp template/.env.example template/.env  # the database address for local work
+npm run build                           # build the packages, which the template uses
+npm run db:migrate                      # create the tables
+npm run db:seed                         # add a sample business to an empty database
+```
+
+Run the template at <http://localhost:3000>:
+
+```sh
+npm run dev
+```
+
+After changing a package, run `npm run build` again so that the template sees the change.
+
+Run the checks that CI runs:
+
+| Command | Checks |
+| --- | --- |
+| `npm run format` | Formatting, with Prettier |
+| `npm run typecheck` | Types in the packages and the template |
+| `npm run lint` | The template's lint rules, including the [dependency rules](ARCHITECTURE.md#dependency-rules) |
+| `npm test` | Unit tests of `core` and the template. No database needed |
+| `npm run test:db` | Tests of `postgres` against the local PostgreSQL, including simultaneous bookings |
+| `npm run build:template` | The packages and a production build of the template. It also runs the migrations |
+
+`npm run db:down` stops the database. Its data is kept in a Docker volume.
+
+### Deploying the template from this repository
+
+Until the packages are published, the template is deployed from this repository. The Vercel project needs these settings:
+
+- **Root Directory:** `template`
+- **Build Command:** `cd .. && npm run build:template`
+- **Node.js Version:** 24.x
+- **Environment variable:** `DATABASE_URL`, the pooled connection string of a PostgreSQL database. Adding a Neon database to the project from Vercel's marketplace sets it.
+
+The test deployment was made with the Vercel CLI, from the repository root, with these steps:
+
+1. `vercel project add <name>`, then set the settings above with `vercel api /v9/projects/<name> -X PATCH -f rootDirectory=template -f framework=nextjs -f nodeVersion=24.x -f "buildCommand=cd .. && npm run build:template"`. The project's settings page on vercel.com has the same fields, but that route was not tried.
+2. `vercel link --yes --project <name>`
+3. `vercel integration add neon --plan free_v3 -m region=iad1 -m auth=false --no-env-pull`
+4. `vercel deploy --prod`
+5. `vercel env run -e production -- npm run db:seed`, once, to add the sample business.
+
+The build runs the migrations, so every deployment brings the database up to date first. The setup command of Phase 5 will replace these steps.
+
+The Vercel CLI uploads the files in the folder and reads `.vercelignore`, not `.gitignore`. Keep `.env` files listed in `.vercelignore`, or the CLI uploads them with the source.
+
+The Neon database is connected to the Production, Preview and Development environments of the Vercel project, so a preview deployment runs its migrations against the same database as production. Deploying by CLI does not connect the project to GitHub, so a push does not deploy.
 
 ## Licensing
 

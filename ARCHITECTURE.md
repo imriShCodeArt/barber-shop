@@ -18,7 +18,7 @@ packages/
 template/     The project that each delivered app is created from
 ```
 
-`core` and `postgres` are the logic packages of the [product specification](PRODUCT_SPEC.md), and `ui` is the UI package. These are working names. The published names depend on the npm scope, which the founder chooses before the first publication.
+`core` and `postgres` are the logic packages of the [product specification](PRODUCT_SPEC.md), and `ui` is the UI package. `ui` does not exist yet. These are working names. Inside the workspace the packages are called `@barber-shop/core` and `@barber-shop/postgres`, and they are marked private so that they cannot be published by accident. The published names depend on the npm scope, which the founder chooses before the first publication.
 
 The repository is an npm workspace. Inside it, the template uses the packages straight from the workspace, so a package change is tested together with the template. A delivered app installs the published versions.
 
@@ -30,6 +30,7 @@ The repository is an npm workspace. Inside it, the template uses the packages st
 app/                     Pages, components, server actions, theme (globals.css)
 di/                      container.ts, types.ts, modules/
 drizzle/                 Database client, this app's own schema and migrations
+scripts/                 migrate.ts, seed.ts
 src/
   entities/              models/, errors/
   application/           use-cases/, repositories/, services/
@@ -38,7 +39,9 @@ src/
 tests/unit/              Mirrors src
 ```
 
-File names follow the reference: `sign-in.use-case.ts`, `book-appointment.controller.ts`, `users.repository.interface.ts`, and a `.mock.ts` implementation beside each real one for use in tests.
+File names follow the reference: `sign-in.use-case.ts`, `book-appointment.controller.ts`, `accounts.repository.interface.ts`, and a `.mock.ts` implementation beside each real one for use in tests.
+
+As in the reference, use cases and controllers are functions that receive what they depend on, and `di` binds them. A page or server action asks the container for a controller with `getInjection`. When tests run, the container supplies the `.mock.ts` implementations, and for the appointment interfaces the in-memory ones that `core` ships for this purpose.
 
 ## What lives where
 
@@ -47,8 +50,8 @@ The packages supply the appointment code, which must be the same in every delive
 | Layer | In the delivered app | From the packages |
 | --- | --- | --- |
 | Entities | `src/entities`: account, session and cookie models, sign-in errors | `core`: appointment models and errors |
-| Application | `src/application`: sign-in, sign-up and sign-out use cases; interfaces for the users repository and the authentication service | `core`: appointment use cases; interfaces for the appointment repositories and the transaction manager |
-| Infrastructure | `src/infrastructure`: users repository, authentication service, monitoring services | `postgres`: appointment repositories, transaction manager, migrations |
+| Application | `src/application`: sign-in, sign-up and sign-out use cases; interfaces for the accounts repository and the authentication service | `core`: appointment use cases; interfaces for the appointment repositories and the transaction manager |
+| Infrastructure | `src/infrastructure`: accounts repository, authentication service, monitoring services | `postgres`: appointment repositories, transaction manager, migrations |
 | Interface adapters | `src/interface-adapters`: a controller for every operation the pages use | None |
 | Dependency injection | `di`: one module per area, binding each interface to an implementation from the app or from `postgres` | None |
 | Frameworks and drivers | `app` and `drizzle` | `ui`: booking components |
@@ -66,9 +69,9 @@ A feature that only one client needs goes in the same folders of that client's r
 1. `core` imports no framework, database library, React, or other package from this repository.
 2. `postgres` imports `core`, Drizzle and the PostgreSQL driver only.
 3. `ui` imports React and Radix UI only. It does not import `core` or `postgres`.
-4. In a delivered app the reference's rule holds: each layer uses only layers further in, and `app` uses controllers, models and errors, never use cases, repositories or services. `app` also uses `ui`.
-5. Only `di` and the migration script import `postgres`.
-6. `eslint-plugin-boundaries` enforces these rules, as in the reference. The check runs in this repository's CI and ships inside the template, so each delivered app keeps it.
+4. In a delivered app the reference's rule holds: each layer uses only layers further in, and `app` uses controllers, models and errors, never use cases, repositories or services. `app` reaches a controller through the container in `di`, as in the reference. `app` also uses `ui`.
+5. Only `di` and the files in `scripts` import `postgres`.
+6. `eslint-plugin-boundaries` enforces rules 4 and 5, as in the reference. The check runs in this repository's CI and ships inside the template, so each delivered app keeps it. A test in the template lints code that breaks the rules and expects the check to reject it. Rules 1 to 3 are kept by review and by each package's list of dependencies. A lint check for them is not in place yet.
 
 ## How a booking travels through the layers
 
@@ -86,12 +89,16 @@ A feature that only one client needs goes in the same folders of that client's r
 - Every use case that writes runs in one transaction. If any step fails, nothing is saved.
 - Each booking request carries a key. A repeated request with the same key returns the first appointment.
 - Appointment times are stored in UTC. Working hours are stored as local times and read with the business's time zone.
-- The appointment tables and their migrations ship inside `postgres` as SQL files. The accounts and sessions tables, and any table one client needs, belong to the delivered app and live in its `drizzle` folder.
+- The appointment tables and their migrations ship inside `postgres` as SQL files. The tables live in a PostgreSQL schema of their own, named `booking`, so their names cannot collide with a delivered app's tables. The accounts and sessions tables, and any table one client needs, belong to the delivered app and live in its `drizzle` folder.
+- The two sets of migrations are recorded separately. `scripts/migrate.ts` in the delivered app applies both, the package's first.
 - The appointment tables refer to an account by its id only, so a delivered app can change its accounts table freely.
 
 ## Sign-in and access
 
 - Accounts and sessions are stored in the delivered app's database by the app's own code. No outside sign-in provider is required.
+- A password is stored only as a salted scrypt hash, made with Node.js's built-in `crypto` module.
+- A session is a random token in a cookie that page scripts cannot read. The database stores only a hash of the token. A session ends after 30 days or at sign-out.
+- Anyone can create an account. A new account has access to nothing until it is linked to a staff member or a customer, which Phase 3 adds.
 - Access checks happen inside the `core` use cases.
 - A guest link holds a random secret. The database stores only its hash.
 
@@ -105,7 +112,7 @@ A feature that only one client needs goes in the same folders of that client's r
 
 ## Creating and deploying a delivered app
 
-A delivered app is one Next.js application and one PostgreSQL database. It reads the database address, a session secret and its public address from environment variables.
+A delivered app is one Next.js application and one PostgreSQL database. It reads the database address from the `DATABASE_URL` environment variable. Sessions need no secret, because each session token is random and stored as a hash. The app will also read its public address once it sends links, which starts with guest links in Phase 3.
 
 1. Create the project with `create-next-app` and its `--example` option pointed at the `template` folder of this repository. This copies the template, installs the packages and starts a Git repository.
 2. Push it to a new repository for the client.
@@ -114,6 +121,8 @@ A delivered app is one Next.js application and one PostgreSQL database. It reads
 5. Run the setup command once. It reads a setup file with the business name, time zone, currency and owner email, and optionally services, staff members and working hours. It applies the file only to an empty database, creates the owner account, and prints a one-time link for setting the owner's password.
 
 After setup, staff change everything in the app. The setup file is not read again.
+
+The setup command does not exist yet. Until Phase 5, `scripts/seed.ts` adds a sample business to an empty database.
 
 The deployment guide covers Vercel for the app and Neon for the database first. Any host that runs Next.js on Node.js with a PostgreSQL database will work.
 
@@ -133,7 +142,7 @@ Step 1 works outside this repository only after the packages are published. Unti
 | `core` | Every use case and rule, with in-memory stand-ins for the interfaces. No database needed. |
 | `postgres` | Repositories and migrations against a real PostgreSQL, including two simultaneous bookings. |
 | `ui` | Each component, including keyboard use. |
-| `template` | Controllers and sign-in use cases in `tests/unit`, as in the reference. A booking through the browser from start to finish. The lint check. |
+| `template` | Controllers and sign-in use cases in `tests/unit`, as in the reference. The lint check. A booking through the browser from start to finish, which is not automated yet. |
 | Whole repository | A new project created from the template installs, builds and passes its tests before any code is changed. |
 
 ## Decisions
@@ -156,5 +165,24 @@ Step 1 works outside this repository only after the packages are published. Unti
 | Creating a project | `create-next-app --example` pointed at `template` | Not in the reference | It needs no tool of our own, and it works on a folder inside a repository. |
 | Hosting covered first | Vercel and Neon | The reference also deploys to Vercel | Both can be set up in minutes, which the deployment target needs. |
 | Package manager | npm, with workspaces in this repository | Yes | |
+
+### Proposed while building Phase 2
+
+These choices were made while building the first working slice. They are proposals until the founder accepts them.
+
+| Topic | Proposal | Same as the reference? | Reason |
+| --- | --- | --- | --- |
+| Name for a sign-in identity | `Account`, with an accounts repository and an `accounts` table | No. The reference calls it a user. | The [domain model](DOMAIN_MODEL.md) uses Account, because both staff members and customers can have one. |
+| Signing in with | Email and password | No. The reference uses a username. | The business already holds an email for staff members and customers. |
+| Password hashing | scrypt from Node.js's `crypto` module | No | It needs no dependency and no native build step on the host. |
+| Sessions | A random token in a cookie, stored as a hash, valid for 30 days | No. The reference leaves this to Lucia. | Follows from the decision not to use Lucia. No session secret is needed. |
+| Checking the session | In the page that needs it, through a controller | No. The reference also has a `middleware.ts`. | One check in one place is enough for the single protected page of Phase 2. Phase 3 can add that file, which Next.js now calls `proxy.ts`. |
+| Names in the container | Plain names such as `'IBookAppointmentController'`, listed in `di/types.ts` | Partly. The reference maps the same names to symbols. | With plain names, ioctopus checks every binding and its list of dependencies against `di/types.ts` at compile time. |
+| Theme and Tailwind setup | Tailwind 4, configured in `app/globals.css`, with no `tailwind.config.ts` | Partly. Same variables, newer setup. | Follows from using current versions. |
+| Lint configuration | `eslint.config.mjs` | Partly. The reference uses `.eslintrc.json`. | Current ESLint reads only this format. |
+| Appointment tables | In a PostgreSQL schema named `booking` | Not in the reference | Keeps the package's tables apart from the app's. |
+| Running migrations | `scripts/migrate.ts`, run by the `build` script before `next build` | Not in the reference | A deploy applies new migrations without a separate step. |
+| Sample data | `scripts/seed.ts` | Not in the reference | Lets a new deployment be tried before the setup command exists. |
+| TypeScript version | 6.0, not the newest release | — | The lint tools do not support a newer one yet. |
 
 **Still open:** the npm scope for the published packages. It has to be registered on npm by the founder, and it is needed only when the packages are first published.
