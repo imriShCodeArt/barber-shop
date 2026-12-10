@@ -6,21 +6,22 @@ The goal is version 1.0: the template and packages meet all five [success criter
 
 ## Phase 1: Definition (current)
 
-- [x] Draft the product specification.
-- [ ] Draft and accept the [domain model](DOMAIN_MODEL.md) and the [architecture](ARCHITECTURE.md).
-- [ ] Answer the [open questions](PRODUCT_SPEC.md#open-questions) in the specification.
-- [ ] Answer the [proposed decisions](ARCHITECTURE.md#proposed-decisions) in the architecture.
+- [x] Draft the product specification, the [domain model](DOMAIN_MODEL.md) and the [architecture](ARCHITECTURE.md).
+- [x] Answer the open questions in the specification. Only the npm scope is left, and it is not needed before Phase 5.
+- [x] Record the [architecture decisions](ARCHITECTURE.md#decisions).
+- [ ] Merge the restart into `main`, replacing the earlier implementation.
 
-**Done when:** the founder has accepted all three documents and no open question blocks Phase 2.
+**Done when:** the restart is on `main` and no open question blocks Phase 2.
 
 ## Phase 2: First working slice
 
 Build one path through every layer before widening anything.
 
 - [ ] Set up the workspace, TypeScript, tests, the lint check for the layer rule, and CI.
-- [ ] Create `core`, `postgres` and `template` with only what one path needs: a guest customer picks a service, a staff member and a time, and books.
+- [ ] Build `template` in the reference's layout, with its folders, file naming, dependency injection and sign-in. The code is written for this project, because the reference has no licence.
+- [ ] Create `core` and `postgres` with only what one path needs: a guest customer picks a service, a staff member and a time, and books.
 - [ ] Protect that path against double booking in the database.
-- [ ] Deploy the template to a real host with a real database.
+- [ ] Deploy the template to Vercel with a Neon database.
 
 **Done when:** a guest completes a booking on a live URL, the test for two simultaneous bookings passes, and the lint check rejects a change that breaks the layer rule.
 
@@ -44,9 +45,9 @@ Build one path through every layer before widening anything.
 
 ## Phase 5: Delivery
 
-- [ ] Publish the packages.
-- [ ] Build the command that creates a new project from the template.
-- [ ] Build the setup command and write the deployment guide.
+- [ ] Choose the npm scope and publish the packages.
+- [ ] Create a project from the template with `create-next-app --example`, outside this repository, and push it to a repository of its own.
+- [ ] Build the setup command and write the deployment guide for Vercel and Neon.
 - [ ] Time a deployment from an empty folder to a live URL.
 - [ ] Release a package fix and upgrade an already deployed app to it.
 
@@ -66,4 +67,4 @@ Candidates come from the [out of scope](PRODUCT_SPEC.md#out-of-scope-for-the-fir
 
 ## Earlier work
 
-The `main` branch holds an earlier implementation with tests for availability, double-booking protection, booking and access. Reuse its rules and tests where they fit the new structure. Do not carry over its package layout.
+Before the restart, this repository held an earlier implementation with tests for availability, double-booking protection, booking and access. Its last commit is [`9bae72b`](https://github.com/imriShCodeArt/barber-shop/tree/9bae72b8c5b6939cb276d301db60a47f60062b56). Reuse its rules and tests where they fit the new structure. Do not carry over its package layout.

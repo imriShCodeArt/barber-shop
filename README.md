@@ -4,14 +4,14 @@ This project exists to deliver web apps for barber shops, clinics, studios and o
 
 It consists of:
 
-- **A Next.js template** that follows [nikolovlazar/nextjs-clean-architecture](https://github.com/nikolovlazar/nextjs-clean-architecture).
+- **A Next.js template** that follows [nikolovlazar/nextjs-clean-architecture](https://github.com/nikolovlazar/nextjs-clean-architecture). Every delivered app is a repository laid out like it.
 - **npm packages**, pre-installed in the template, that hold the appointment rules and a set of themed booking components. A fix in a package reaches every delivered app through a version upgrade.
 
 ## Status
 
-This branch restarts the project. It contains documentation only: no template, no packages and no commands yet. The documents are drafts waiting for the founder's review.
+The project was restarted in December 2026. The repository contains documentation only: no template, no packages and no commands yet. The documents are drafts waiting for the founder's review.
 
-The `main` branch holds an earlier implementation with a different structure. See [Earlier work](ROADMAP.md#earlier-work) in the roadmap.
+An earlier implementation with a different structure is kept in the Git history. See [Earlier work](ROADMAP.md#earlier-work) in the roadmap.
 
 ## Documentation
 
@@ -19,7 +19,7 @@ The `main` branch holds an earlier implementation with a different structure. Se
 | --- | --- |
 | [Product specification](PRODUCT_SPEC.md) | What the template and packages must do, and how success is measured |
 | [Domain model](DOMAIN_MODEL.md) | The concepts in a booking app and the rules between them |
-| [Architecture](ARCHITECTURE.md) | How the repository, packages and template are structured, and which decisions are still open |
+| [Architecture](ARCHITECTURE.md) | How the repository, packages and template are structured, and which decisions were made |
 | [Roadmap](ROADMAP.md) | The order of work up to version 1.0 |
 | [Agent guidelines](AGENTS.md) | Rules for AI-assisted contributions |
 

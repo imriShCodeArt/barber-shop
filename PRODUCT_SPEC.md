@@ -25,7 +25,7 @@ Both are open source under the Apache License 2.0, and neither requires a paid s
 
 ## The template
 
-The template is a Next.js project that follows the structure and rules of [nikolovlazar/nextjs-clean-architecture](https://github.com/nikolovlazar/nextjs-clean-architecture).
+The template is a Next.js project that follows the structure and rules of [nikolovlazar/nextjs-clean-architecture](https://github.com/nikolovlazar/nextjs-clean-architecture), called the reference below. Every delivered app is a repository laid out like the reference.
 
 | Layer | Folder | Holds |
 | --- | --- | --- |
@@ -42,7 +42,9 @@ Requirements:
 2. A lint check enforces that rule. It runs locally and in the template's CI.
 3. A new project created from the template runs as a complete booking app before any code is changed.
 4. The template ships a default UI that covers every capability in [What a delivered app does](#what-a-delivered-app-does).
-5. Each delivered app is its own repository. Changes made for one client do not affect another.
+5. Each delivered app is its own repository, created from the template with one command. Changes made for one client do not affect another.
+6. The template keeps the reference's folder layout, file naming and tools. [ARCHITECTURE.md](ARCHITECTURE.md#decisions) lists each difference and the reason for it.
+7. Sign-in lives in the template, as in the reference, so a delivered app can change how people sign in. What a signed-in person may do is decided by the packages.
 
 ## The packages
 
@@ -84,12 +86,13 @@ A developer must be able to stand up a new delivered app, or redeploy an existin
 
 Requirements:
 
-1. One documented procedure takes a new project from the template to a live URL. The proposed target is under 10 minutes, not counting the time to create hosting or database accounts.
-2. Everything that differs per business is configuration: business name, time zone, currency, services, staff and working hours. None of it requires a code change.
-3. Secrets and connection settings come from environment variables. The repository contains none.
-4. Database setup and migrations run as part of the procedure, with no manual SQL.
-5. Redeploying after a change is one command or one push.
-6. Each delivered app has its own database and its own user accounts. Delivered apps share no data.
+1. One documented procedure takes a new project from the template to a live URL. The target is under 10 minutes, not counting the time to create hosting or database accounts.
+2. The procedure is documented first for Vercel, which hosts the app, and Neon, which hosts the database. Other hosts for Next.js and PostgreSQL can be used but are not documented yet.
+3. Everything that differs per business is configuration: business name, time zone, currency, services, staff and working hours. None of it requires a code change.
+4. Secrets and connection settings come from environment variables. The repository contains none.
+5. Database setup and migrations run as part of the procedure, with no manual SQL.
+6. Redeploying after a change is one command or one push.
+7. Each delivered app has its own database and its own user accounts. Delivered apps share no data.
 
 ## UI customization
 
@@ -147,9 +150,6 @@ A hosted service where many businesses share one deployment is also out of scope
 4. The lint check rejects a change that breaks the layer rule.
 5. Automated tests cover the rules that always hold, including two simultaneous bookings for the same staff member and time.
 
-## Open questions
+## Open question
 
-1. Is under 10 minutes the right deployment target, and which hosting and database providers does the documented procedure support first?
-2. Under which npm scope are the packages published?
-3. How is a new project created from the template: a GitHub template repository, or a command that scaffolds it?
-4. Does the template keep the reference repository's tools (Drizzle, Lucia, ioctopus, Sentry), or only its structure?
+Under which npm scope are the packages published? The founder registers the scope on npm. It is needed when the packages are first published, in Phase 5 of the [roadmap](ROADMAP.md).

@@ -13,6 +13,7 @@ A Next.js template and a set of npm packages for delivering booking apps to appo
 - Only the founder accepts a decision. Mark anything you propose as proposed, and do not record it as accepted.
 - Put each change where [CONTRIBUTING.md](CONTRIBUTING.md#where-a-change-belongs) says it belongs. Booking rules go in a logic package, never in the template or the UI package.
 - Keep to the [dependency rules](ARCHITECTURE.md#dependency-rules). Do not work around the lint check.
+- The template keeps the folder layout, file naming and tools of [nikolovlazar/nextjs-clean-architecture](https://github.com/nikolovlazar/nextjs-clean-architecture). Differences need a recorded [decision](ARCHITECTURE.md#decisions). Do not copy code from that repository, because it has no licence.
 - A package change must not require edits in delivered apps unless it is released as a major version with upgrade steps.
 - Do not invent commands, dependencies, decisions or test results. Run the documented checks when they exist, and say what you could not check.
 - Use made-up data in tests and examples. Never commit secrets, `.env` files or personal data.

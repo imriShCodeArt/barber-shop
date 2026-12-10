@@ -25,7 +25,7 @@ Thank you for contributing to the template and packages for appointment-based we
 | --- | --- |
 | A booking rule, or anything that must be identical in every delivered app | A logic package |
 | A reusable booking component | The UI package |
-| Pages, wiring and the default look of a new project | The template |
+| Pages, controllers, sign-in, wiring and the default look of a new project | The template |
 | Something only one client needs | That client's delivered app, not this repository |
 
 ## Quality expectations
@@ -39,7 +39,7 @@ Thank you for contributing to the template and packages for appointment-based we
 
 ## Development commands
 
-There are none yet. This branch contains documentation only. The commands for installing, testing and running the lint check will be listed here when the workspace is set up in Phase 2 of the [roadmap](ROADMAP.md).
+There are none yet. The repository contains documentation only. The commands for installing, testing and running the lint check will be listed here when the workspace is set up in Phase 2 of the [roadmap](ROADMAP.md).
 
 ## Licensing
 
