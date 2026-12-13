@@ -4,11 +4,14 @@
 # Local environment configuration and secrets
 .env
 .env.*
+setup.local.json
 *.pem
 *.key
 
 # Build output and caches, rebuilt on Vercel
 dist/
+*.tgz
+/packages/*/LICENSE
 coverage/
 test-results/
 playwright-report/

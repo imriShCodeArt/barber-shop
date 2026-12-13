@@ -2,7 +2,7 @@ import type {
   Business,
   IBusinessRepository,
   ITransaction,
-} from '@barber-shop/core';
+} from '@clearweb/rails';
 
 import { executor, type BookingDatabase } from '../database.js';
 import { business } from '../schema.js';

@@ -2,7 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { IBaselineRepository } from '../../../../../src/application/repositories/baseline.repository.interface.js';
 import type { ITransactionManagerService } from '../../../../../src/application/services/transaction-manager.service.interface.js';
-import { manageBusinessUseCase } from '../../../../../src/application/use-cases/business/manage-business.use-case.js';
+import {
+  initializeBusinessUseCase,
+  manageBusinessUseCase,
+} from '../../../../../src/application/use-cases/business/manage-business.use-case.js';
 import {
   AccessDeniedError,
   BaselineConflictError,
@@ -228,18 +231,24 @@ function setup(configured = true) {
       state.blocks.delete(id);
     },
   } satisfies IBaselineRepository;
+  const businessRepository = {
+    async getBusiness(tx?: ITransaction) {
+      checkTx(tx);
+      return state.business;
+    },
+  };
   const manage = manageBusinessUseCase(
     repo,
-    {
-      async getBusiness(tx) {
-        checkTx(tx);
-        return state.business;
-      },
-    },
+    businessRepository,
     staff,
     transactionManager,
   );
-  return { manage, state, staff, repo };
+  const initialize = initializeBusinessUseCase(
+    repo,
+    businessRepository,
+    transactionManager,
+  );
+  return { manage, initialize, state, staff, repo };
 }
 
 const overlappingBlock = {
@@ -249,6 +258,62 @@ const overlappingBlock = {
 };
 
 describe('manageBusinessUseCase', () => {
+  const initial = {
+    business,
+    owner: { accountId: OWNER, name: 'Example Owner' },
+    services: [haircut],
+    staff: [
+      {
+        ...alex,
+        serviceIds: [haircut.id],
+        hours: [hours(540, 720), hours(720, 1020)],
+      },
+    ],
+  };
+
+  it('initializes the business, service, hours and nonbookable owner once', async () => {
+    const { manage, initialize } = setup(false);
+    await initialize(initial);
+    await expect(manage.get(OWNER)).resolves.toMatchObject({
+      business,
+      role: 'owner',
+      services: [haircut],
+      staff: [
+        { ...alex, hours: [hours(540, 1020)] },
+        { name: initial.owner.name, active: true, bookable: false, hours: [] },
+      ],
+      access: [{ accountId: OWNER, role: 'owner' }],
+    });
+    await expect(
+      initialize({
+        ...initial,
+        business: { ...business, name: 'Unwanted replacement' },
+      }),
+    ).rejects.toBeInstanceOf(BaselineConflictError);
+    await expect(manage.get(OWNER)).resolves.toMatchObject({ business });
+  });
+
+  it('validates the entire setup before any write', async () => {
+    const { initialize, state, staff, repo } = setup(false);
+    for (const input of [
+      { ...initial, business: { ...business, timeZone: '+04:00' } },
+      { ...initial, services: [haircut, haircut] },
+      { ...initial, services: [] },
+      {
+        ...initial,
+        staff: [
+          { ...initial.staff[0]!, hours: [hours(540, 900), hours(870, 1020)] },
+        ],
+      },
+    ]) {
+      await expect(initialize(input)).rejects.toBeInstanceOf(InputParseError);
+    }
+    expect(state.business).toBeUndefined();
+    expect(state.services.size).toBe(0);
+    expect(staff.staffMembers).toEqual([]);
+    expect(repo.saveStaffAccess).not.toHaveBeenCalled();
+  });
+
   it('only reads access links for an owner', async () => {
     const { manage, repo } = setup();
 

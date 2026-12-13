@@ -2,13 +2,13 @@ import {
   BusinessNotSetUpError,
   NotBookableError,
   SlotUnavailableError,
-} from '@barber-shop/core';
+} from '@clearweb/rails';
 import type {
   MockBusinessRepository,
   MockClockService,
   MockServicesRepository,
   MockStaffMembersRepository,
-} from '@barber-shop/core/testing';
+} from '@clearweb/rails/testing';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { getInjection } from '@/di/container';

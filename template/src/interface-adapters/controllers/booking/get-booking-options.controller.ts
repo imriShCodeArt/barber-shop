@@ -1,7 +1,7 @@
 import type {
   BookingOptions,
   IGetBookingOptionsUseCase,
-} from '@barber-shop/core';
+} from '@clearweb/rails';
 
 import type { IInstrumentationService } from '@/src/application/services/instrumentation.service.interface';
 

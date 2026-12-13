@@ -5,7 +5,7 @@ import {
   getAvailableTimesUseCase,
   getBookingOptionsUseCase,
   type IClockService,
-} from '@barber-shop/core';
+} from '@clearweb/rails';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 

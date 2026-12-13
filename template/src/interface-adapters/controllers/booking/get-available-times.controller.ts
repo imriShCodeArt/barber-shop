@@ -1,4 +1,4 @@
-import type { IGetAvailableTimesUseCase } from '@barber-shop/core';
+import type { IGetAvailableTimesUseCase } from '@clearweb/rails';
 import { z } from 'zod';
 
 import type { IInstrumentationService } from '@/src/application/services/instrumentation.service.interface';

@@ -1,7 +1,4 @@
-import type {
-  ITransaction,
-  ITransactionManagerService,
-} from '@barber-shop/core';
+import type { ITransaction, ITransactionManagerService } from '@clearweb/rails';
 
 import { executor, type BookingDatabase } from '../database.js';
 import { lockBookingConfiguration } from '../locks.js';

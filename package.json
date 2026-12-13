@@ -10,20 +10,21 @@
     "template"
   ],
   "scripts": {
-    "build": "npm run build -w @barber-shop/core -w @barber-shop/postgres -w @barber-shop/ui",
+    "build": "npm run build -w @clearweb/rails -w @clearweb/rails-postgres -w @clearweb/rails-ui",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
-    "test": "npm run test -w @barber-shop/core -w @barber-shop/template",
-    "test:db": "npm run test -w @barber-shop/postgres",
-    "test:e2e": "npm run test:e2e -w @barber-shop/template --",
+    "test": "npm run test -w @clearweb/rails -w template",
+    "test:db": "npm run test -w @clearweb/rails-postgres",
+    "test:e2e": "npm run test:e2e -w template --",
+    "test:delivery": "node --env-file-if-exists=template/.env scripts/check-delivery.mjs",
     "format": "prettier --check .",
     "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose down",
-    "dev": "npm run build && npm run dev -w @barber-shop/template",
-    "db:migrate": "npm run db:migrate -w @barber-shop/template",
-    "db:seed": "npm run db:seed -w @barber-shop/template",
-    "db:owner": "npm run db:owner -w @barber-shop/template --",
-    "build:template": "npm run build && npm run build -w @barber-shop/template"
+    "dev": "npm run build && npm run dev -w template",
+    "db:migrate": "npm run db:migrate -w template",
+    "db:seed": "npm run db:seed -w template",
+    "db:owner": "npm run db:owner -w template --",
+    "build:template": "npm run build && npm run build -w template"
   },
   "devDependencies": {
     "prettier": "^3.10.2",

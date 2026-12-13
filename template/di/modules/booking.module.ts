@@ -5,7 +5,7 @@ import {
   manageAppointmentsUseCase,
   manageBusinessUseCase,
   SystemClockService,
-} from '@barber-shop/core';
+} from '@clearweb/rails';
 import {
   MockAppointmentsRepository,
   MockBaselineRepository,
@@ -14,7 +14,7 @@ import {
   MockCustomersRepository,
   MockServicesRepository,
   MockStaffMembersRepository,
-} from '@barber-shop/core/testing';
+} from '@clearweb/rails/testing';
 import {
   AppointmentsRepository,
   BaselineRepository,
@@ -22,7 +22,7 @@ import {
   CustomersRepository,
   ServicesRepository,
   StaffMembersRepository,
-} from '@barber-shop/postgres';
+} from '@clearweb/rails-postgres';
 import { createModule } from '@evyweb/ioctopus';
 
 import type { DI_RETURN_TYPES } from '@/di/types';

@@ -8,8 +8,8 @@ import {
   TimeSlotPicker,
   type ServicePickerProps,
   type TimeSlotState,
-} from '@barber-shop/ui';
-import '@barber-shop/ui/styles.css';
+} from '@clearweb/rails-ui';
+import '@clearweb/rails-ui/styles.css';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 

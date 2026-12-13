@@ -1,4 +1,4 @@
-import { AppointmentDetails as AppointmentDetailsView } from '@barber-shop/ui';
+import { AppointmentDetails as AppointmentDetailsView } from '@clearweb/rails-ui';
 
 import {
   formatDay,

@@ -1,4 +1,4 @@
-import { BusinessNotSetUpError } from '@barber-shop/core';
+import { BusinessNotSetUpError } from '@clearweb/rails';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { connection } from 'next/server';

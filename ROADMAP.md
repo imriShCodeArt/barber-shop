@@ -7,7 +7,7 @@ The goal is version 1.0: the template and packages meet all five [success criter
 ## Phase 1: Definition (complete)
 
 - [x] Draft the product specification, the [domain model](DOMAIN_MODEL.md) and the [architecture](ARCHITECTURE.md).
-- [x] Answer the open questions in the specification. Only the npm scope is left, and it is not needed before Phase 5.
+- [x] Answer the questions needed to start implementation. Defer npm release naming to Phase 5.
 - [x] Record the [architecture decisions](ARCHITECTURE.md#decisions).
 - [x] Merge the restart into `main`, replacing the earlier implementation.
 
@@ -51,9 +51,9 @@ Browser tests verify that theme tokens change both template and package styles, 
 
 ## Phase 5: Delivery
 
-- [ ] Choose the npm scope and publish the packages.
+- [ ] Register the `@clearweb` npm scope and publish the [Rails packages](ARCHITECTURE.md#proposed-package-names-for-phase-5).
 - [ ] Create a project from the template with `create-next-app --example`, outside this repository, and push it to a repository of its own.
-- [ ] Build the setup command and write the deployment guide for Vercel and Neon.
+- [x] Build the setup command and write the [deployment guide for Vercel and Neon](DELIVERY.md).
 - [ ] Time a deployment from an empty folder to a live URL.
 - [ ] Release a package fix and upgrade an already deployed app to it.
 

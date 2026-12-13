@@ -6,7 +6,7 @@ import {
   type IAppointmentsRepository,
   type ITransaction,
   type TimeInterval,
-} from '@barber-shop/core';
+} from '@clearweb/rails';
 import { and, asc, eq, gt, isNull, lt, ne, or } from 'drizzle-orm';
 
 import {

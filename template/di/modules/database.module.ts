@@ -1,5 +1,5 @@
-import { MockTransactionManagerService } from '@barber-shop/core/testing';
-import { TransactionManagerService } from '@barber-shop/postgres';
+import { MockTransactionManagerService } from '@clearweb/rails/testing';
+import { TransactionManagerService } from '@clearweb/rails-postgres';
 import { createModule } from '@evyweb/ioctopus';
 
 import type { DI_RETURN_TYPES } from '@/di/types';

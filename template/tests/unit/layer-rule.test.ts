@@ -36,7 +36,7 @@ describe('the lint check for the dependency rule', { timeout: 60_000 }, () => {
   it('rejects a page that imports a use case or the postgres package', async () => {
     const errors = await layerErrors(
       'app/example/page.tsx',
-      "import { schema } from '@barber-shop/postgres';\nimport { signInUseCase } from '@/src/application/use-cases/auth/sign-in.use-case';\nexport default [schema, signInUseCase];\n",
+      "import { schema } from '@clearweb/rails-postgres';\nimport { signInUseCase } from '@/src/application/use-cases/auth/sign-in.use-case';\nexport default [schema, signInUseCase];\n",
     );
 
     expect(errors).toHaveLength(2);
@@ -45,7 +45,7 @@ describe('the lint check for the dependency rule', { timeout: 60_000 }, () => {
   it('rejects a controller that imports the UI package', async () => {
     const errors = await layerErrors(
       'src/interface-adapters/controllers/example.controller.ts',
-      "import { StaffSchedule } from '@barber-shop/ui';\nexport default StaffSchedule;\n",
+      "import { StaffSchedule } from '@clearweb/rails-ui';\nexport default StaffSchedule;\n",
     );
 
     expect(errors).toHaveLength(1);
@@ -54,7 +54,7 @@ describe('the lint check for the dependency rule', { timeout: 60_000 }, () => {
   it('also rejects imports of postgres package subpaths from a page', async () => {
     const errors = await layerErrors(
       'app/example/page.tsx',
-      "import { migrate } from '@barber-shop/postgres/migrate';\nexport default migrate;\n",
+      "import { migrate } from '@clearweb/rails-postgres/migrate';\nexport default migrate;\n",
     );
     expect(errors).toHaveLength(1);
   });
@@ -62,7 +62,7 @@ describe('the lint check for the dependency rule', { timeout: 60_000 }, () => {
   it('accepts imports that follow the rule', async () => {
     const errors = await layerErrors(
       'app/example/page.tsx',
-      "import { InputParseError } from '@barber-shop/core';\nimport { StaffSchedule } from '@barber-shop/ui';\nimport { getInjection } from '@/di/container';\nimport { SESSION_COOKIE } from '@/config';\nimport type { ISignInController } from '@/src/interface-adapters/controllers/auth/sign-in.controller';\nexport default [InputParseError, StaffSchedule, getInjection, SESSION_COOKIE] as unknown as ISignInController;\n",
+      "import { InputParseError } from '@clearweb/rails';\nimport { StaffSchedule } from '@clearweb/rails-ui';\nimport { getInjection } from '@/di/container';\nimport { SESSION_COOKIE } from '@/config';\nimport type { ISignInController } from '@/src/interface-adapters/controllers/auth/sign-in.controller';\nexport default [InputParseError, StaffSchedule, getInjection, SESSION_COOKIE] as unknown as ISignInController;\n",
     );
 
     expect(errors).toEqual([]);

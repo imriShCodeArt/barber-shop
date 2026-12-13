@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
 import './globals.css';
-import '@barber-shop/ui/styles.css';
+import '@clearweb/rails-ui/styles.css';
 
 export const metadata: Metadata = {
   title: 'Book an appointment',

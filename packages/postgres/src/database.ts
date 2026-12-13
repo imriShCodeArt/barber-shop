@@ -1,4 +1,4 @@
-import type { ITransaction } from '@barber-shop/core';
+import type { ITransaction } from '@clearweb/rails';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 
 /**

@@ -18,7 +18,7 @@ packages/
 template/     The project that each delivered app is created from
 ```
 
-`core` and `postgres` are the logic packages of the [product specification](PRODUCT_SPEC.md), and [`ui`](packages/ui/README.md) is the UI package. These are working names. Inside the workspace the packages are called `@barber-shop/core`, `@barber-shop/postgres` and `@barber-shop/ui`, and they are marked private so that they cannot be published by accident. The published names depend on the npm scope, which the founder chooses before the first publication.
+`core` and `postgres` are the logic packages of the [product specification](PRODUCT_SPEC.md), and [`ui`](packages/ui/README.md) is the UI package. The workspace uses the [Phase 5 release names](#proposed-package-names-for-phase-5) for these packages so the template can install the same artifacts from npm.
 
 The repository is an npm workspace. Inside it, the template uses the packages straight from the workspace, so a package change is tested together with the template. A delivered app installs the published versions.
 
@@ -118,13 +118,11 @@ A delivered app is one Next.js application and one PostgreSQL database. It reads
 2. Push it to a new repository for the client.
 3. Create a database and set the environment variables.
 4. Deploy. The build runs the migrations before the app starts.
-5. Run the setup command once. It reads a setup file with the business name, time zone, currency and owner email, and optionally services, staff members and working hours. It applies the file only to an empty database, creates the owner account, and prints a one-time link for setting the owner's password.
+5. Run `npm run db:setup -- setup.local.json <app-origin>` once. It reads the business name, time zone, currency and owner email, and optionally services, staff members and working hours. It applies the file only to an empty database, creates the owner account, and prints a one-time link for setting the owner's password.
 
 After setup, staff change everything in the app. The setup file is not read again.
 
-The setup command does not exist yet. Until Phase 5, `scripts/seed.ts` adds a sample business to an empty database, and `scripts/bootstrap-owner.ts` grants the first owner to an existing account from the command line.
-
-The deployment guide covers Vercel for the app and Neon for the database first. Any host that runs Next.js on Node.js with a PostgreSQL database will work.
+The [delivery guide](DELIVERY.md) covers Vercel and Neon. Any host that runs Next.js on Node.js with a PostgreSQL database will work. `scripts/seed.ts` and `scripts/bootstrap-owner.ts` still support the earlier sample and owner workflows.
 
 Step 1 works outside this repository only after the packages are published. Until then, the template is deployed from this repository.
 
@@ -193,4 +191,15 @@ These choices were made while building the first working slice. They are proposa
 - Limit sign-in attempts per normalized email with atomic PostgreSQL counters, without introducing an auth provider or cache service.
 - Use Playwright for browser tests and keep Vitest for unit and database tests.
 
-**Still open:** the npm scope for the published packages. It has to be registered on npm by the founder, and it is needed only when the packages are first published.
+### Proposed package names for Phase 5
+
+Keep the three packages separate under the [Rails release name](PRODUCT_SPEC.md#phase-5-release-naming):
+
+- `@clearweb/rails` for `core`, the appointment rules.
+- `@clearweb/rails-postgres` for `postgres`, the PostgreSQL repositories and migrations.
+- `@clearweb/rails-ui` for `ui`, the optional booking components.
+
+### Proposed while building Phase 5
+
+- The operator command creates the account and invokes the core initializer on the same PostgreSQL transaction. The core write holds the same configuration lock as other schedule writes.
+- The password link carries its secret in a URL fragment. The template stores only a hash with a 24-hour expiry and consumes it in the same transaction that sets the password. An operator can rotate an unclaimed link without reopening business setup.

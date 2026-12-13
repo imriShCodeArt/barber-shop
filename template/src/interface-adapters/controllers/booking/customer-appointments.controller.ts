@@ -5,7 +5,7 @@ import {
   type AppointmentAccess,
   type IManageAppointmentsUseCase,
   type ManagedAppointment,
-} from '@barber-shop/core';
+} from '@clearweb/rails';
 import { z } from 'zod';
 
 import type { IAuthenticationService } from '@/src/application/services/authentication.service.interface';
