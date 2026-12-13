@@ -51,14 +51,18 @@ Browser tests verify that theme tokens change both template and package styles, 
 
 ## Phase 5: Delivery
 
+**Status: Complete.**
+
 - [x] Publish Rails 0.1.0 to npm: [`@clearweb/rails`](https://www.npmjs.com/package/@clearweb/rails/v/0.1.0), [`@clearweb/rails-postgres`](https://www.npmjs.com/package/@clearweb/rails-postgres/v/0.1.0), and [`@clearweb/rails-ui`](https://www.npmjs.com/package/@clearweb/rails-ui/v/0.1.0).
 - [x] Create a project from the template with `create-next-app --example`, outside this repository. Typecheck, lint, and the unit tests passed against the published packages.
 - [x] Push that project to its own private repository: <https://github.com/imriShCodeArt/rails-demo>.
 - [x] Build the setup command and write the [deployment guide for Vercel and Neon](DELIVERY.md).
 - [x] Time a deployment from an empty folder to a live URL.
-- [ ] Release a package fix and upgrade an already deployed app to it.
+- [x] Release a package fix and upgrade an already deployed app to it.
 
-On 13 December 2026, a deployment from an empty folder reached <https://rails-timed.vercel.app> in 6 minutes 42 seconds. The repository is <https://github.com/imriShCodeArt/rails-timed>. A guest booked Haircut with Alex for Monday 14 December 2026 at 09:00.
+On 13 December 2026, a fresh [standalone scaffold](https://github.com/imriShCodeArt/rails-timed) went live at <https://rails-timed.vercel.app> and confirmed a guest booking in [6 minutes 42 seconds](https://github.com/imriShCodeArt/barber-shop/issues/92#issuecomment-7671355443).
+
+The same app received the booking button accessibility fix in [`@clearweb/rails-ui` 0.1.1](https://www.npmjs.com/package/@clearweb/rails-ui/v/0.1.1) through an [upgrade that changed only `package.json` and `package-lock.json`](https://github.com/imriShCodeArt/rails-timed/commit/f8a5e3a916e10d911c5db7ae246fc19786ac6925). The [live check](https://github.com/imriShCodeArt/barber-shop/issues/92#issuecomment-7671534341) confirmed the fix, the original booking, unchanged light and dark styling, and a new guest booking.
 
 **Done when:** a new project reaches a live URL within the deployment target, and an existing app receives a package fix through a version upgrade alone.
 
