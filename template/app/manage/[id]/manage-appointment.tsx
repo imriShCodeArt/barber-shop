@@ -10,11 +10,13 @@ import {
   type SubmitEvent,
 } from 'react';
 
+import type { Messages } from '@/app/_lib/i18n';
 import { AppointmentDetails } from '@/app/_components/appointment-details';
 import { Button } from '@/app/_components/ui/button';
 import { Input } from '@/app/_components/ui/input';
 import { Label } from '@/app/_components/ui/label';
 import { formatTime } from '@/app/format';
+import type { Locale } from '@/config';
 import type { AppointmentManagementInput } from '@/src/interface-adapters/controllers/booking/customer-appointments.controller';
 
 import {
@@ -25,8 +27,6 @@ import {
   type ManagementDetails,
 } from './actions';
 
-const NO_CONNECTION =
-  'Could not reach the server. Check your connection and try again.';
 const SELECT_STYLE =
   'h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring';
 
@@ -48,27 +48,40 @@ function loadingFragment() {
   return undefined;
 }
 
-export function ManageAppointment({ id }: { id: string }) {
-  // The fragment is private to the browser. Wait until hydration before deciding which
-  // credential to use, then send it only in the body of the server action.
+export function ManageAppointment({
+  id,
+  locale,
+  m,
+}: {
+  id: string;
+  locale: Locale;
+  m: Messages['manage'];
+}) {
   const fragment = useSyncExternalStore<string | undefined>(
     subscribeToFragment,
     readFragment,
     loadingFragment,
   );
   if (fragment === undefined) {
-    return <p role="status">Loading appointment…</p>;
+    return <p role="status">{m.loading}</p>;
   }
   return (
     <AppointmentManager
       key={`${id}:${fragment}`}
       id={id}
       guestToken={fragment ? fragment.slice(1) : undefined}
+      locale={locale}
+      m={m}
     />
   );
 }
 
-function AppointmentManager({ id, guestToken }: AppointmentManagementInput) {
+function AppointmentManager({
+  id,
+  guestToken,
+  locale,
+  m,
+}: AppointmentManagementInput & { locale: Locale; m: Messages['manage'] }) {
   const [details, setDetails] = useState<DetailsResult>();
   const [retry, setRetry] = useState(0);
   const [notice, setNotice] = useState<{
@@ -89,13 +102,13 @@ function AppointmentManager({ id, guestToken }: AppointmentManagementInput) {
       },
       () => {
         if (active)
-          setDetails({ ok: false, error: NO_CONNECTION, reason: 'other' });
+          setDetails({ ok: false, error: m.loading, reason: 'other' });
       },
     );
     return () => {
       active = false;
     };
-  }, [id, guestToken, retry]);
+  }, [id, guestToken, retry, m.loading]);
 
   function change(action: () => Promise<ChangeResult>, successMessage: string) {
     if (isChanging) return;
@@ -122,7 +135,7 @@ function AppointmentManager({ id, guestToken }: AppointmentManagementInput) {
           });
         }
       } catch {
-        setNotice({ text: NO_CONNECTION, error: true });
+        setNotice({ text: m.loading, error: true });
       }
     });
   }
@@ -130,7 +143,7 @@ function AppointmentManager({ id, guestToken }: AppointmentManagementInput) {
   if (!details) {
     return (
       <div role="status" className="grid gap-3">
-        <p className="font-medium">Loading appointment…</p>
+        <p className="font-medium">{m.loading}</p>
         <div
           className="h-28 animate-pulse rounded-md bg-muted"
           aria-hidden="true"
@@ -141,7 +154,7 @@ function AppointmentManager({ id, guestToken }: AppointmentManagementInput) {
   if (!details.ok) {
     return (
       <div className="flex flex-col gap-3">
-        <Notice tone="error" live="assertive" title="Appointment unavailable">
+        <Notice tone="error" live="assertive" title={m.unavailableTitle}>
           <p>{details.error}</p>
         </Notice>
         {details.reason !== 'denied' && (
@@ -154,7 +167,7 @@ function AppointmentManager({ id, guestToken }: AppointmentManagementInput) {
               setRetry((attempt) => attempt + 1);
             }}
           >
-            Try again
+            {m.tryAgain}
           </Button>
         )}
       </div>
@@ -184,6 +197,8 @@ function AppointmentManager({ id, guestToken }: AppointmentManagementInput) {
             data={data}
             disabled={isChanging}
             staleTimes={notice?.staleTimes === true}
+            locale={locale}
+            m={m}
             loadTimes={(staffMemberId, localDate) => {
               if (notice?.staleTimes) setNotice(undefined);
               return getRescheduleTimes({
@@ -203,7 +218,7 @@ function AppointmentManager({ id, guestToken }: AppointmentManagementInput) {
                     staffMemberId,
                     startsAt,
                   }),
-                'Your appointment has been rescheduled.',
+                m.rescheduled,
               )
             }
           />
@@ -218,13 +233,13 @@ function AppointmentManager({ id, guestToken }: AppointmentManagementInput) {
               disabled={isChanging}
               onClick={() => setConfirmCancel((open) => !open)}
             >
-              Cancel appointment
+              {m.cancel.button}
             </Button>
             <div id="cancel-confirmation">
               {confirmCancel && (
-                <Notice tone="warning" title="Confirm cancellation">
+                <Notice tone="warning" title={m.cancel.confirmTitle}>
                   <p className="text-sm" id="cancel-warning">
-                    Cancel this appointment? This cannot be undone.
+                    {m.cancel.confirmText}
                   </p>
                   <ActionBar>
                     <Button
@@ -236,7 +251,7 @@ function AppointmentManager({ id, guestToken }: AppointmentManagementInput) {
                         cancelButton.current?.focus();
                       }}
                     >
-                      Keep appointment
+                      {m.cancel.keep}
                     </Button>
                     <Button
                       type="button"
@@ -247,11 +262,11 @@ function AppointmentManager({ id, guestToken }: AppointmentManagementInput) {
                       onClick={() =>
                         change(
                           () => cancelAppointment({ id, guestToken }),
-                          'Your appointment has been cancelled.',
+                          m.cancelled,
                         )
                       }
                     >
-                      Confirm cancellation
+                      {m.cancel.confirm}
                     </Button>
                   </ActionBar>
                 </Notice>
@@ -268,6 +283,8 @@ function RescheduleForm({
   data,
   disabled,
   staleTimes,
+  locale,
+  m,
   loadTimes,
   onDenied,
   onSave,
@@ -275,10 +292,13 @@ function RescheduleForm({
   data: ManagementDetails;
   disabled: boolean;
   staleTimes: boolean;
+  locale: Locale;
+  m: Messages['manage'];
   loadTimes: (staffMemberId: string, localDate: string) => Promise<TimesResult>;
   onDenied: (failure: Failure) => void;
   onSave: (staffMemberId: string, startsAt: string) => void;
 }) {
+  const rs = m.reschedule;
   const [staffMemberId, setStaffMemberId] = useState(
     data.staffMembers.some(({ id }) => id === data.appointment.staffMemberId)
       ? data.appointment.staffMemberId
@@ -307,7 +327,7 @@ function RescheduleForm({
           setTimes(result);
         }
       } catch {
-        setTimes({ ok: false, error: NO_CONNECTION, reason: 'other' });
+        setTimes({ ok: false, error: rs.noTimes, reason: 'other' });
       }
     });
   }
@@ -318,12 +338,10 @@ function RescheduleForm({
       className="flex flex-col gap-3 border-t pt-4"
     >
       <h2 id="reschedule-heading" className="text-lg font-semibold">
-        Reschedule appointment
+        {rs.title}
       </h2>
       {data.staffMembers.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          This service cannot currently be rescheduled online.
-        </p>
+        <p className="text-sm text-muted-foreground">{rs.noStaff}</p>
       ) : (
         <>
           <form onSubmit={showTimes}>
@@ -331,9 +349,9 @@ function RescheduleForm({
               disabled={disabled || isLoading}
               className="flex flex-col gap-3"
             >
-              <legend className="sr-only">Choose a staff member and day</legend>
+              <legend className="sr-only">{rs.srLegend}</legend>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="reschedule-staff">Staff member</Label>
+                <Label htmlFor="reschedule-staff">{rs.staffMember}</Label>
                 <select
                   id="reschedule-staff"
                   className={SELECT_STYLE}
@@ -352,7 +370,7 @@ function RescheduleForm({
                 </select>
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="reschedule-date">New day</Label>
+                <Label htmlFor="reschedule-date">{rs.newDay}</Label>
                 <Input
                   id="reschedule-date"
                   type="date"
@@ -370,12 +388,11 @@ function RescheduleForm({
                   id="reschedule-time-zone"
                   className="text-xs text-muted-foreground"
                 >
-                  Days and times are in the business&apos;s time zone (
-                  {data.timeZone}).
+                  {rs.timeZoneNote(data.timeZone)}
                 </p>
               </div>
               <Button type="submit" variant="outline" className="self-start">
-                Show available times
+                {rs.showTimes}
               </Button>
             </fieldset>
           </form>
@@ -384,11 +401,11 @@ function RescheduleForm({
             className="text-sm text-muted-foreground empty:hidden"
           >
             {isLoading
-              ? 'Loading the free times…'
+              ? rs.loadingTimes
               : !staleTimes && times?.ok
                 ? times.value.length
-                  ? 'Free times are ready.'
-                  : 'No times are free on this day. Try another day.'
+                  ? rs.ready
+                  : rs.noTimes
                 : ''}
           </p>
           {times && !times.ok && (
@@ -404,9 +421,9 @@ function RescheduleForm({
               }}
             >
               <fieldset disabled={disabled} className="flex flex-col gap-3">
-                <legend className="sr-only">Choose a free time</legend>
+                <legend className="sr-only">{rs.newTime}</legend>
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="reschedule-time">New time</Label>
+                  <Label htmlFor="reschedule-time">{rs.newTime}</Label>
                   <select
                     id="reschedule-time"
                     className={SELECT_STYLE}
@@ -414,10 +431,10 @@ function RescheduleForm({
                     onChange={(event) => setStartsAt(event.target.value)}
                     required
                   >
-                    <option value="">Select a time</option>
+                    <option value="">{rs.selectTime}</option>
                     {times.value.map((time) => (
                       <option key={time} value={time}>
-                        {formatTime(time, data.timeZone)}
+                        {formatTime(time, data.timeZone, locale)}
                       </option>
                     ))}
                   </select>
@@ -427,7 +444,7 @@ function RescheduleForm({
                   className="self-start"
                   disabled={!startsAt}
                 >
-                  Save new time
+                  {rs.save}
                 </Button>
               </fieldset>
             </form>

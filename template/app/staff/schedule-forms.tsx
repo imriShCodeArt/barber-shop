@@ -65,7 +65,7 @@ export function StaffBookingForm({
             {options.map(({ service, members }) => (
               <optgroup
                 key={service.id}
-                label={`${service.name} · ${formatDuration(service.durationMinutes)} · ${formatPrice(service.priceMinor, currency)}`}
+                label={`${service.name} · ${formatDuration(service.durationMinutes)} · ${formatPrice(service.priceMinor, currency, 'he')}`}
               >
                 {members.map((member) => (
                   <option key={member.id} value={`${service.id}:${member.id}`}>
@@ -123,7 +123,7 @@ export function scheduleEntries(
       appointment.endsAt,
       timeZone,
     ),
-    termsLabel: `${formatDuration(appointment.durationMinutes)} · ${formatPrice(appointment.priceMinor, appointment.currency)}`,
+    termsLabel: `${formatDuration(appointment.durationMinutes)} · ${formatPrice(appointment.priceMinor, appointment.currency, 'he')}`,
     statusLabel: STATUS_LABELS[appointment.status],
     statusTone: STATUS_TONES[appointment.status],
     phone: appointment.customer.phone,

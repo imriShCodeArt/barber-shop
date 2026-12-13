@@ -7,6 +7,8 @@ import { StaffSchedule } from '@clearweb/rails-ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { getMessages } from '@/app/_lib/i18n';
+import { getLocale } from '@/app/_lib/locale';
 import { Button } from '@/app/_components/ui/button';
 import { getInjection } from '@/di/container';
 import { UnauthenticatedError } from '@/src/entities/errors/auth';
@@ -21,7 +23,11 @@ import {
 import { loadStaffSettings, staffSessionToken } from './staff-session';
 import { StaffAccessDenied, StaffPageFrame, StaffSection } from './staff-ui';
 
-export const metadata: Metadata = { title: 'Staff schedule' };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const m = getMessages(locale);
+  return { title: m.staff.schedule.pageTitle };
+}
 
 type Filters = { date?: string | string[]; staff?: string | string[] };
 
@@ -36,20 +42,27 @@ export default async function StaffPage({
 }: {
   searchParams: Promise<Filters>;
 }) {
-  const config = await loadStaffSettings();
-  if (!config) return <StaffAccessDenied />;
+  const [locale, config] = await Promise.all([
+    getLocale(),
+    loadStaffSettings(),
+  ]);
+  const m = getMessages(locale);
+  const sm = m.staff;
+
+  if (!config) return <StaffAccessDenied m={sm} />;
 
   const { business, role, staff, services } = config;
   if (!business) {
     return (
       <StaffPageFrame
-        title="Staff schedule"
+        title={sm.schedule.pageTitle}
         active="/staff"
         owner={role === 'owner'}
+        m={sm}
       >
-        <StaffSection title="Set up the business to start taking appointments">
+        <StaffSection title={sm.schedule.setup.title}>
           <Button asChild className="self-start">
-            <Link href="/staff/settings">Open business settings</Link>
+            <Link href="/staff/settings">{sm.schedule.setup.openSettings}</Link>
           </Button>
         </StaffSection>
       </StaffPageFrame>
@@ -79,45 +92,46 @@ export default async function StaffPage({
       });
     } catch (error) {
       if (!(error instanceof InputParseError)) throw error;
-      filterError = `${error.message} Showing today's schedule for all staff.`;
+      filterError = `${error.message} ${sm.schedule.showTodayAll}.`;
       date = today;
       filter = '';
       schedule = await controller.listSchedule(token, { localDate: date });
     }
   } catch (error) {
     if (error instanceof UnauthenticatedError) redirect('/sign-in');
-    if (error instanceof AccessDeniedError) return <StaffAccessDenied />;
+    if (error instanceof AccessDeniedError) return <StaffAccessDenied m={sm} />;
     if (error instanceof BusinessNotSetUpError) redirect('/staff/settings');
     throw error;
   }
 
   return (
     <StaffPageFrame
-      title="Staff schedule"
+      title={sm.schedule.pageTitle}
       active="/staff"
       owner={role === 'owner'}
       businessName={business.name}
+      m={sm}
     >
       <StaffSection
-        title={displayLocalDate(date)}
-        description={`All times are shown in ${schedule.timeZone}.`}
+        title={displayLocalDate(date, locale)}
+        description={sm.schedule.allTimesIn(schedule.timeZone)}
       >
         <div className="staff-summary-grid" aria-label="Schedule summary">
           <div className="staff-summary-card">
-            <span>Appointments</span>
+            <span>{sm.schedule.appointments}</span>
             <strong>{schedule.appointments.length}</strong>
           </div>
           <div className="staff-summary-card">
-            <span>Showing</span>
+            <span>{sm.schedule.showing}</span>
             <strong className="text-base">
               {filter
                 ? (staff.find((member) => member.id === filter)?.name ??
-                  'Selected staff')
-                : 'All staff'}
+                  sm.schedule.selectedStaff)
+                : sm.schedule.allStaff}
             </strong>
           </div>
           <div className="staff-summary-card">
-            <span>Business time zone</span>
+            <span>{sm.schedule.timezone}</span>
             <strong className="text-base">{schedule.timeZone}</strong>
           </div>
         </div>
@@ -141,34 +155,36 @@ export default async function StaffPage({
             <div className="staff-day-navigation">
               <Button asChild size="sm" variant="outline">
                 <Link href={scheduleHref(shiftLocalDate(date, -1), filter)}>
-                  Previous day
+                  {sm.schedule.prevDay}
                 </Link>
               </Button>
               <Button asChild size="sm" variant="outline">
-                <Link href={scheduleHref(today, filter)}>Today</Link>
+                <Link href={scheduleHref(today, filter)}>
+                  {sm.schedule.today}
+                </Link>
               </Button>
               <Button asChild size="sm" variant="outline">
                 <Link href={scheduleHref(shiftLocalDate(date, 1), filter)}>
-                  Next day
+                  {sm.schedule.nextDay}
                 </Link>
               </Button>
             </div>
           }
-          summary={`${schedule.appointments.length} ${
-            schedule.appointments.length === 1 ? 'appointment' : 'appointments'
-          }`}
+          summary={sm.schedule.count(schedule.appointments.length)}
           emptyAction={
             date !== today || filter ? (
               <Button asChild size="sm" variant="outline">
-                <Link href={scheduleHref(today)}>Show today for all staff</Link>
+                <Link href={scheduleHref(today)}>
+                  {sm.schedule.showTodayAll}
+                </Link>
               </Button>
             ) : undefined
           }
         />
       </StaffSection>
       <StaffSection
-        title="Book a phone or walk-in appointment"
-        description={`Enter the start time in ${schedule.timeZone}. A phone number or email is required.`}
+        title={sm.walkIn.title}
+        description={sm.walkIn.description(schedule.timeZone)}
       >
         <StaffBookingForm
           services={services}
