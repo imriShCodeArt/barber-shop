@@ -293,6 +293,11 @@ export function BookingForm({
         current: !service ? 1 : !staffMember ? 2 : !startsAt ? 3 : 4,
         label: bf.progress.label,
         steps: bf.progress.steps,
+        messages: {
+          step: bf.progress.step,
+          complete: bf.progress.complete,
+          current: bf.progress.current,
+        },
       }}
       contact={
         detailsOpen && times.status !== 'idle'
@@ -323,6 +328,11 @@ export function BookingForm({
       }
       messages={{
         contactLegend: bf.contact.legend,
+        nameLabel: bf.contact.name,
+        emailLabel: bf.contact.email,
+        phoneLabel: bf.contact.phone,
+        contactNote: bf.contact.note,
+        accountNote: bf.contact.accountNote,
         submit: bf.submit,
         submitting: bf.submitting,
       }}
@@ -365,7 +375,11 @@ export function BookingForm({
             onChange={chooseDate}
             timeZone={timeZone}
             disabled={isBooking}
-            messages={{ legend: bf.pickers.day, label: bf.pickers.day }}
+            messages={{
+              legend: bf.pickers.day,
+              label: bf.pickers.day,
+              timeZoneNote: bf.pickers.timeZoneNote,
+            }}
           />
           <TimeSlotPicker
             name="time"
@@ -383,7 +397,12 @@ export function BookingForm({
                   }
                 : times
             }
-            messages={{ legend: bf.pickers.time }}
+            messages={{
+              legend: bf.pickers.time,
+              loading: bf.pickers.loading,
+              empty: bf.pickers.empty,
+              available: bf.pickers.available,
+            }}
           />
         </>
       )}

@@ -1,9 +1,11 @@
 import type { ScheduleEntry } from '@clearweb/rails-ui';
 import Link from 'next/link';
 
+import { getMessages } from '@/app/_lib/i18n';
 import { Button } from '@/app/_components/ui/button';
 import { Input } from '@/app/_components/ui/input';
 import { formatDuration, formatPrice } from '@/app/format';
+import type { Locale } from '@/config';
 import type {
   StaffAppointmentView,
   StaffSettingsView,
@@ -93,13 +95,6 @@ export function StaffBookingForm({
   );
 }
 
-const STATUS_LABELS: Record<StaffAppointmentView['status'], string> = {
-  confirmed: 'Confirmed',
-  cancelled: 'Cancelled',
-  completed: 'Completed',
-  no_show: 'No-show',
-};
-
 const STATUS_TONES = {
   confirmed: 'neutral',
   cancelled: 'danger',
@@ -111,7 +106,9 @@ export function scheduleEntries(
   appointments: StaffAppointmentView[],
   staff: StaffSettingsView['staff'],
   timeZone: string,
+  locale: Locale = 'he',
 ): ScheduleEntry[] {
+  const messages = getMessages(locale);
   return appointments.map((appointment) => ({
     id: appointment.id,
     anchorId: `appointment-${appointment.id}`,
@@ -123,8 +120,11 @@ export function scheduleEntries(
       appointment.endsAt,
       timeZone,
     ),
-    termsLabel: `${formatDuration(appointment.durationMinutes)} · ${formatPrice(appointment.priceMinor, appointment.currency, 'he')}`,
-    statusLabel: STATUS_LABELS[appointment.status],
+    termsLabel: `${formatDuration(appointment.durationMinutes, messages.format.duration)} · ${formatPrice(appointment.priceMinor, appointment.currency, locale)}`,
+    statusLabel:
+      messages.appointmentStatus[
+        appointment.status === 'no_show' ? 'no-show' : appointment.status
+      ],
     statusTone: STATUS_TONES[appointment.status],
     phone: appointment.customer.phone,
     email: appointment.customer.email,
