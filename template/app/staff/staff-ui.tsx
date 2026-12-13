@@ -58,7 +58,8 @@ export function StaffPageFrame({
       utilities={
         <>
           <Link href="/account">Account</Link>
-          <Link href="/">Booking page</Link>
+          <Link href="/">Website</Link>
+          <Link href="/book">Booking page</Link>
         </>
       }
     >

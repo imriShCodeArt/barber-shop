@@ -15,7 +15,8 @@ Open the one-time link privately to set the owner password. Keep the setup file,
 ## Explore the default app
 
 - Shared customer navigation is in `app/_components/app-shell.tsx`; the staff frame is in `app/staff/staff-ui.tsx`. Both compose `AppShell`, `PageHeader`, `Panel`, feedback and empty states from Rails UI while keeping routes and access decisions in this app.
-- Customer booking starts at `/` (`app/page.tsx` and `app/booking-form.tsx`). The page supplies the business name and booking options. The form composes the service, staff, date and time pickers and shows the confirmed visit.
+- The customer website starts at `/` (`app/page.tsx`). It introduces the configured business, lists live services and links each one into the booking journey without requiring separate marketing content or assets.
+- Customer booking is at `/book` (`app/book/page.tsx` and `app/booking-form.tsx`). The page supplies the business name and booking options. The form composes the service, staff, date and time pickers and shows the confirmed visit.
 - Signed-in customers find upcoming visits at `/account`. `app/manage/[id]` handles appointment changes for accounts and guests with their private link. Sign-in, sign-up and owner setup are in `app/(auth)`.
 - Staff start at `/staff` (`app/staff/page.tsx`). The schedule opens on the business-local day with previous, today and next navigation, filters and app-supplied actions. Business, services, staff and hours are under `/staff/settings`; owners manage access at `/staff/access`.
 

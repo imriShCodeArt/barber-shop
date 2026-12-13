@@ -6,11 +6,11 @@ import '@clearweb/rails-ui/styles.css';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Book an appointment',
-    template: '%s · Appointment booking',
+    default: 'Appointment website',
+    template: '%s · Appointment website',
   },
   description:
-    'Book and manage appointments, or sign in to the staff workspace.',
+    'Explore services, book and manage appointments, or sign in to the staff workspace.',
 };
 
 export const viewport: Viewport = {

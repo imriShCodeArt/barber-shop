@@ -30,10 +30,10 @@ export default function SignUpPage() {
             </Link>
           </p>
           <Link
-            href="/"
+            href="/book"
             className="text-center text-sm underline underline-offset-4 hover:text-foreground"
           >
-            Continue as a guest
+            Book as a guest
           </Link>
         </div>
       </Panel>

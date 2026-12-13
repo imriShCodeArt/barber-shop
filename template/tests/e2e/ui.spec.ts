@@ -177,7 +177,7 @@ test('a custom service component leaves the other packaged components working', 
 test('changing only template theme tokens styles both its page and the package', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/book');
   const tile = page
     .getByRole('radio', { name: /^Haircut 30 min/ })
     .locator('..');

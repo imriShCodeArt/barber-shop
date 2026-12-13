@@ -40,7 +40,7 @@ Requirements:
 
 1. Layers depend only on layers further in. The UI calls controllers and never calls use cases, repositories or services directly.
 2. A lint check enforces that rule. It runs locally and in the template's CI.
-3. A new project created from the template runs as a complete booking app before any code is changed.
+3. A new project created from the template runs as a complete business website and booking app before any code is changed.
 4. The template ships a default UI that covers every capability in [What a delivered app does](#what-a-delivered-app-does).
 5. Each delivered app is its own repository, created from the template with one command. Changes made for one client do not affect another.
 6. The template keeps the reference's folder layout, file naming and tools. [ARCHITECTURE.md](ARCHITECTURE.md#decisions) lists each difference and the reason for it.
@@ -48,12 +48,13 @@ Requirements:
 
 ### Default experience
 
-The template is the working example of the UI package. A developer should not have to assemble a navigation system, design forms or supply marketing content to make a generated app usable and visually finished.
+The template is the working example of the UI package. A developer should not have to assemble a website, navigation system, or forms, or supply marketing content to make a generated app usable and visually finished.
 
-1. Customers can compare services, see progress and edit choices before committing. Confirmation leads directly to managing the visit. Guest and account paths are both complete.
-2. Staff start from the day's schedule and can handle a booking without losing the selected day or staff filter. Settings and owner access have distinct, discoverable destinations.
-3. The app uses one visual language across booking, account, sign-in, setup and management. Layout and information density suit the task and screen size. The current location, primary action and way back are clear.
-4. Every workflow handles relevant loading, empty, validation, pending, success, conflict and failure states. People can recover without re-entering unrelated information.
+1. Customers land on a business homepage before the booking workflow. They can understand what the business offers, browse services and useful guidance, navigate the site and choose when to start booking. The website needs no logo, photographs, testimonials, contact details or content-management setup.
+2. Customers can compare services, see progress and edit choices before committing. Confirmation leads directly to managing the visit. Guest and account paths are both complete.
+3. Staff start from the day's schedule and can handle a booking without losing the selected day or staff filter. Settings and owner access have distinct, discoverable destinations.
+4. The app uses one visual language across the website, booking, account, sign-in, setup and management. Layout and information density suit the task and screen size. The current location, primary action and way back are clear.
+5. Every workflow handles relevant loading, empty, validation, pending, success, conflict and failure states. People can recover without re-entering unrelated information.
 
 The [UI specification](UI_SPEC.md) defines the interaction, visual and accessibility checks. It does not change [what a delivered app does](#what-a-delivered-app-does) or the [domain rules](DOMAIN_MODEL.md).
 
@@ -126,6 +127,7 @@ This is the baseline that every new project has on day one.
 
 **Customers can:**
 
+- Browse a business homepage, navigate to services and account access, and choose when to begin booking.
 - See the services on offer, with price and duration.
 - Choose a staff member who performs the service and see that person's free times.
 - Book an appointment, as a guest or with an account.
