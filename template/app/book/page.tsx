@@ -3,6 +3,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { connection } from 'next/server';
 
+import { getMessages } from '@/app/_lib/i18n';
+import { getLocale } from '@/app/_lib/locale';
 import { CustomerShell } from '@/app/_components/app-shell';
 import { Button } from '@/app/_components/ui/button';
 import {
@@ -11,22 +13,26 @@ import {
 } from '@/app/_lib/customer-context';
 import { BookingForm } from '@/app/booking-form';
 
-export const metadata: Metadata = {
-  title: 'Book an appointment',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const m = getMessages(locale);
+  return { title: m.booking.pageTitle };
+}
 
 export default async function BookingPage({
   searchParams,
 }: {
   searchParams: Promise<{ service?: string }>;
 }) {
-  // The services and dates change, so the page is built for each request.
   await connection();
-  const [options, accountEmail, query] = await Promise.all([
+  const [locale, options, accountEmail, query] = await Promise.all([
+    getLocale(),
     loadBookingOptions(),
     loadAccountEmail(),
     searchParams,
   ]);
+  const m = getMessages(locale);
+
   const initialServiceId = options?.services.some(
     (service) => service.id === query.service,
   )
@@ -38,19 +44,22 @@ export default async function BookingPage({
       businessName={options?.businessName}
       current="booking"
       signedIn={Boolean(accountEmail)}
+      m={m}
     >
       <PageHeader
-        eyebrow="Online booking"
-        title={options ? `Book with ${options.businessName}` : 'Online booking'}
-        description={
+        eyebrow={m.booking.eyebrow}
+        title={
           options
-            ? 'Choose a service, a team member and a time that works for you. You can review everything before booking.'
-            : 'This business has not finished setting up online appointments.'
+            ? m.booking.titleWith(options.businessName)
+            : m.booking.titleFallback
+        }
+        description={
+          options ? m.booking.description : m.booking.notReadyDescription
         }
         actions={
           accountEmail ? (
             <Button asChild variant="outline">
-              <Link href="/account">View your appointments</Link>
+              <Link href="/account">{m.booking.viewAppointments}</Link>
             </Button>
           ) : undefined
         }
@@ -58,26 +67,28 @@ export default async function BookingPage({
 
       {!options ? (
         <EmptyState
-          title="Online booking is not ready yet"
-          description="The business needs to finish setup before customers can choose an appointment."
+          title={m.booking.notReady.title}
+          description={m.booking.notReady.description}
           action={
             <Button asChild>
-              <Link href="/sign-in">Staff sign in</Link>
+              <Link href="/sign-in">{m.booking.notReady.staffSignIn}</Link>
             </Button>
           }
         />
       ) : options.services.length === 0 ? (
         <EmptyState
-          title="Nothing is available to book online"
-          description="Please check again later or contact the business directly."
+          title={m.booking.noServices.title}
+          description={m.booking.noServices.description}
           action={
             accountEmail ? (
               <Button asChild variant="outline">
-                <Link href="/account">View your appointments</Link>
+                <Link href="/account">
+                  {m.booking.noServices.viewAppointments}
+                </Link>
               </Button>
             ) : (
               <Button asChild variant="outline">
-                <Link href="/">Return home</Link>
+                <Link href="/">{m.booking.noServices.returnHome}</Link>
               </Button>
             )
           }
@@ -85,50 +96,59 @@ export default async function BookingPage({
       ) : (
         <div className="booking-layout">
           <Panel
-            title="Choose your appointment"
-            description={`Times are shown in ${options.timeZone}. Your choices stay visible until you confirm.`}
+            title={m.booking.panel.title}
+            description={m.booking.panel.descriptionTimezone(options.timeZone)}
           >
             <BookingForm
               options={options}
               accountEmail={accountEmail}
               initialServiceId={initialServiceId}
+              locale={locale}
+              m={{
+                bookingForm: m.bookingForm,
+                errors: m.errors,
+                format: m.format,
+              }}
             />
           </Panel>
 
-          <aside className="booking-aside" aria-label="Booking information">
-            <Panel title="Before you book" tone="muted">
+          <aside
+            className="booking-aside"
+            aria-label={m.booking.aside.beforeTitle}
+          >
+            <Panel title={m.booking.aside.beforeTitle} tone="muted">
               <ul className="booking-tips">
-                <li>Prices and durations are confirmed when you book.</li>
-                <li>You can change your choices before submitting.</li>
+                <li>{m.booking.aside.tip1}</li>
+                <li>{m.booking.aside.tip2}</li>
                 <li>
                   {accountEmail
-                    ? 'This appointment will appear in your account.'
-                    : 'Guests receive a private management link after booking.'}
+                    ? m.booking.aside.tipAccount
+                    : m.booking.aside.tipGuest}
                 </li>
               </ul>
             </Panel>
-            <Notice title="Need to come back later?">
+            <Notice title={m.booking.aside.comeBackTitle}>
               {accountEmail ? (
                 <p>
-                  Your confirmed appointments are always available from{' '}
+                  {m.booking.aside.comeBackAccountPre}{' '}
                   <Link
                     className="underline underline-offset-4"
                     href="/account"
                   >
-                    your account
+                    {m.booking.aside.comeBackAccountLink}
                   </Link>
-                  .
+                  {m.booking.aside.comeBackAccountPost}
                 </p>
               ) : (
                 <p>
-                  You can book without an account, or{' '}
+                  {m.booking.aside.comeBackGuestPre}
                   <Link
                     className="underline underline-offset-4"
                     href="/sign-up"
                   >
-                    create one
-                  </Link>{' '}
-                  to keep future appointments together.
+                    {m.booking.aside.comeBackGuestLink}
+                  </Link>
+                  {m.booking.aside.comeBackGuestPost}
                 </p>
               )}
             </Notice>

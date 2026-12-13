@@ -177,6 +177,12 @@ test('a custom service component leaves the other packaged components working', 
 test('changing only template theme tokens styles both its page and the package', async ({
   page,
 }) => {
+  // Set English locale so the booking page renders in English for label matching.
+  await page
+    .context()
+    .addCookies([
+      { name: 'locale', value: 'en', domain: '127.0.0.1', path: '/' },
+    ]);
   await page.goto('/book');
   const tile = page
     .getByRole('radio', { name: /^Haircut 30 min/ })

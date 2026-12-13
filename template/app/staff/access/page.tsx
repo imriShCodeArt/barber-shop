@@ -2,6 +2,8 @@ import { Notice, StatusBadge } from '@clearweb/rails-ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { getMessages } from '@/app/_lib/i18n';
+import { getLocale } from '@/app/_lib/locale';
 import { Input } from '@/app/_components/ui/input';
 
 import { grantAccess, revokeAccess } from '../actions';
@@ -15,12 +17,23 @@ import {
   StaffSelect,
 } from '../staff-ui';
 
-export const metadata: Metadata = { title: 'Staff access' };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const m = getMessages(locale);
+  return { title: m.staff.access.pageTitle };
+}
 
 export default async function StaffAccessPage() {
-  const config = await loadStaffSettings();
-  if (!config) return <StaffAccessDenied />;
-  if (config.role !== 'owner') return <StaffAccessDenied ownerOnly />;
+  const [locale, config] = await Promise.all([
+    getLocale(),
+    loadStaffSettings(),
+  ]);
+  const m = getMessages(locale);
+  const sm = m.staff;
+  const ac = sm.access;
+
+  if (!config) return <StaffAccessDenied m={sm} />;
+  if (config.role !== 'owner') return <StaffAccessDenied ownerOnly m={sm} />;
 
   const { business, staff, access } = config;
   const staffNames = Object.fromEntries(
@@ -29,19 +42,15 @@ export default async function StaffAccessPage() {
 
   return (
     <StaffPageFrame
-      title="Staff access"
+      title={ac.title}
       active="/staff/access"
       owner
       businessName={business?.name}
+      m={sm}
     >
-      <StaffSection
-        title="Accounts with access"
-        description="Owners can manage staff access as well as bookings and settings. The business must always have at least one owner."
-      >
+      <StaffSection title={ac.existingTitle} description={ac.existingDesc}>
         {access.length === 0 && (
-          <p className="text-sm text-muted-foreground">
-            No staff access is listed.
-          </p>
+          <p className="text-sm text-muted-foreground">{ac.noAccess}</p>
         )}
         <ul className="grid gap-3">
           {access.map((entry) => (
@@ -55,27 +64,27 @@ export default async function StaffAccessPage() {
                   <StatusBadge
                     tone={entry.role === 'owner' ? 'success' : 'neutral'}
                   >
-                    {entry.role === 'owner' ? 'Owner' : 'Staff'}
+                    {entry.role === 'owner' ? ac.owner : ac.staffBadge}
                   </StatusBadge>
-                  {entry.isCurrentAccount && ' (you)'}
+                  {entry.isCurrentAccount && ac.you}
                 </p>
                 <p className="text-xs break-all text-muted-foreground">
-                  Account ID: {entry.accountId}
+                  {ac.accountId} {entry.accountId}
                 </p>
               </div>
               <details className="rounded-md border p-3">
                 <summary className="cursor-pointer text-sm font-medium">
-                  Review removal
+                  {ac.reviewRemoval}
                 </summary>
                 <div className="mt-3 grid max-w-sm gap-3">
                   <p className="text-sm text-muted-foreground">
-                    Remove management access for{' '}
-                    {staffNames[entry.staffMemberId] ?? 'this staff member'}.
-                    Their account remains available for customer appointments.
+                    {ac.revokeNote(
+                      staffNames[entry.staffMemberId] ?? 'this staff member',
+                    )}
                   </p>
                   <StaffForm
                     action={revokeAccess}
-                    submitLabel="Revoke access"
+                    submitLabel={ac.revoke}
                     announceSuccess
                   >
                     <input
@@ -90,41 +99,31 @@ export default async function StaffAccessPage() {
           ))}
         </ul>
       </StaffSection>
-      <StaffSection
-        title="Grant access to an existing account"
-        description="Ask the person to sign up and share the account ID shown on their account page."
-      >
+      <StaffSection title={ac.grantTitle} description={ac.grantDesc}>
         <Notice tone="warning">
-          <p>
-            Granting access lets this account manage all appointments and
-            business settings. Owners can also manage staff access.
-          </p>
+          <p>{ac.grantWarning}</p>
         </Notice>
         {staff.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Add a staff member in{' '}
+            {ac.noStaffPre}
             <Link
               href="/staff/settings"
               className="underline underline-offset-4"
             >
-              settings
-            </Link>{' '}
-            before granting access.
+              {ac.noStaffLink}
+            </Link>
+            {ac.noStaffPost}
           </p>
         ) : (
-          <StaffForm
-            action={grantAccess}
-            submitLabel="Grant access"
-            resetOnSuccess
-          >
+          <StaffForm action={grantAccess} submitLabel={ac.grant} resetOnSuccess>
             <div className="grid gap-3 sm:grid-cols-3">
-              <Field label="Account ID">
+              <Field label={ac.accountIdLabel}>
                 <Input name="accountId" maxLength={36} required />
               </Field>
-              <Field label="Staff member">
+              <Field label={ac.staffMemberLabel}>
                 <StaffSelect name="staffMemberId" defaultValue="" required>
                   <option value="" disabled>
-                    Choose a staff member
+                    {ac.chooseStaff}
                   </option>
                   {staff.map((member) => (
                     <option key={member.id} value={member.id}>
@@ -133,10 +132,10 @@ export default async function StaffAccessPage() {
                   ))}
                 </StaffSelect>
               </Field>
-              <Field label="Role">
+              <Field label={ac.roleLabel}>
                 <StaffSelect name="role" defaultValue="staff">
-                  <option value="staff">Staff</option>
-                  <option value="owner">Owner</option>
+                  <option value="staff">{ac.staffRole}</option>
+                  <option value="owner">{ac.ownerRole}</option>
                 </StaffSelect>
               </Field>
             </div>

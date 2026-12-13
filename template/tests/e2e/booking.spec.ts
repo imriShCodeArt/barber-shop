@@ -1,5 +1,24 @@
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+
+/**
+ * Set the locale cookie so a test can run against the English UI.
+ * Most tests use English; a dedicated test checks the Hebrew default.
+ */
+async function useEnglish(page: Page) {
+  await page
+    .context()
+    .addCookies([
+      { name: 'locale', value: 'en', domain: '127.0.0.1', path: '/' },
+    ]);
+}
+
+/** Set English locale on a whole browser context (useful for multi-page tests). */
+async function useEnglishCtx(ctx: BrowserContext) {
+  await ctx.addCookies([
+    { name: 'locale', value: 'en', domain: '127.0.0.1', path: '/' },
+  ]);
+}
 
 async function selectChoice(page: Page, name: string | RegExp) {
   const radio = page.getByRole('radio', { name, exact: true });
@@ -17,6 +36,7 @@ async function nextWorkingDay(dateInput: ReturnType<Page['locator']>) {
 }
 
 async function book(page: Page, name: string, email: string, time: string) {
+  await useEnglish(page);
   await page.goto('/book');
   await expect(
     page.getByRole('heading', { name: 'Book with Example Studio' }),
@@ -37,6 +57,7 @@ async function book(page: Page, name: string, email: string, time: string) {
 }
 
 async function signUp(page: Page, email: string) {
+  await useEnglish(page);
   await page.goto('/sign-up');
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page
@@ -50,15 +71,89 @@ async function signUp(page: Page, email: string) {
 }
 
 async function setOwnerPassword(page: Page, hash: string, password: string) {
+  await useEnglish(page);
   await page.goto(`/owner-setup${hash}`);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByLabel('Repeat the password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Set password', exact: true }).click();
 }
 
-test('the default website and booking experience are responsive and accessible', async ({
+test('the homepage loads in Hebrew (default locale) with RTL direction and passes accessibility', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  // No locale cookie — Hebrew is the default.
+  await page.goto('/');
+  // Hebrew hero heading
+  await expect(
+    page.getByRole('heading', { name: 'התור הבא שלך, בפשטות.' }),
+  ).toBeVisible();
+  // The html element carries dir="rtl" for the default locale
+  const dir = await page.evaluate(() =>
+    document.documentElement.getAttribute('dir'),
+  );
+  expect(dir).toBe('rtl');
+  const lang = await page.evaluate(() =>
+    document.documentElement.getAttribute('lang'),
+  );
+  expect(lang).toBe('he');
+  // Hebrew navigation
+  const navigation = page.getByRole('navigation', {
+    name: 'Primary navigation',
+  });
+  await expect(navigation).toBeVisible();
+  await expect(
+    navigation.getByRole('link', { name: 'דף הבית' }),
+  ).toHaveAttribute('aria-current', 'page');
+  await expect(navigation.getByRole('link', { name: 'שירותים' })).toBeVisible();
+  await expect(navigation.getByRole('link', { name: 'הזמנה' })).toBeVisible();
+  // Service card links use Hebrew "הזמן [name]"
+  const serviceBooking = page.getByRole('link', { name: 'הזמן Haircut' });
+  await expect(serviceBooking).toHaveAttribute('href', /\/book\?service=/);
+  const widths = await page.evaluate(() => ({
+    document: document.documentElement.scrollWidth,
+    viewport: document.documentElement.clientWidth,
+  }));
+  expect(widths.document).toBeLessThanOrEqual(widths.viewport);
+  const scan = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(scan.violations).toEqual([]);
+});
+
+test('the locale switcher changes the UI from Hebrew to English and back', async ({
+  page,
+}) => {
+  await page.goto('/');
+  // Hebrew by default
+  await expect(
+    page.getByRole('heading', { name: 'התור הבא שלך, בפשטות.' }),
+  ).toBeVisible();
+  // Switch to English
+  await page.getByRole('button', { name: 'English' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Your next appointment, made simple.' }),
+  ).toBeVisible();
+  const dirEn = await page.evaluate(() =>
+    document.documentElement.getAttribute('dir'),
+  );
+  expect(dirEn).toBe('ltr');
+  // Switch back to Hebrew
+  await page.getByRole('button', { name: 'עברית' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'התור הבא שלך, בפשטות.' }),
+  ).toBeVisible();
+  const dirHe = await page.evaluate(() =>
+    document.documentElement.getAttribute('dir'),
+  );
+  expect(dirHe).toBe('rtl');
+});
+
+test('the English booking experience is responsive and accessible', async ({
+  page,
+}) => {
+  await useEnglish(page);
   await page.setViewportSize({ width: 375, height: 812 });
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   await page.goto('/');
@@ -114,6 +209,7 @@ test('the default website and booking experience are responsive and accessible',
 test('the homepage supports wide-screen browsing and section navigation', async ({
   page,
 }) => {
+  await useEnglish(page);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
   await page
@@ -195,6 +291,7 @@ test('a guest booking is not claimed by signing up with the same contact email',
 test('the real sign-in flow limits repeated failures for unknown emails', async ({
   page,
 }) => {
+  await useEnglish(page);
   await page.goto('/sign-in');
   const email = page.getByLabel('Email', { exact: true });
   const password = page.getByLabel('Password', { exact: true });
@@ -216,6 +313,8 @@ test('an owner grants staff access, and staff can book off-grid and see schedule
   baseURL,
 }) => {
   const staffContext = await browser.newContext({ baseURL });
+  await useEnglishCtx(staffContext);
+  await useEnglish(owner);
   const staff = await staffContext.newPage();
   await signUp(staff, 'staff@example.test');
   const staffId = await staff.getByTestId('account-id').innerText();

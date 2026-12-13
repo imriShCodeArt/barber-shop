@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { getMessages } from '@/app/_lib/i18n';
+import { getLocale } from '@/app/_lib/locale';
 import { Button } from '@/app/_components/ui/button';
 import { Input } from '@/app/_components/ui/input';
 import { formatPrice } from '@/app/format';
@@ -25,11 +27,21 @@ import {
 } from '../staff-ui';
 import { WeeklyHoursForm } from './weekly-hours-form';
 
-export const metadata: Metadata = { title: 'Business settings' };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const m = getMessages(locale);
+  return { title: m.staff.settings.pageTitle };
+}
 
 export default async function StaffSettingsPage() {
-  const config = await loadStaffSettings();
-  if (!config) return <StaffAccessDenied />;
+  const [locale, config] = await Promise.all([
+    getLocale(),
+    loadStaffSettings(),
+  ]);
+  const m = getMessages(locale);
+  const sm = m.staff;
+
+  if (!config) return <StaffAccessDenied m={sm} />;
 
   const { business, role, services, staff, blocks } = config;
   const staffNames = Object.fromEntries(
@@ -38,35 +50,38 @@ export default async function StaffSettingsPage() {
 
   return (
     <StaffPageFrame
-      title="Business settings"
+      title={sm.settings.title}
       active="/staff/settings"
       owner={role === 'owner'}
       businessName={business?.name}
+      m={sm}
     >
       <nav
-        aria-label="Settings sections"
+        aria-label={sm.settings.title}
         className="flex flex-wrap gap-2 rounded-md border bg-card p-2"
       >
         <Button asChild size="sm" variant="ghost">
-          <Link href="#business">Business</Link>
+          <Link href="#business">{sm.settings.sections.business}</Link>
         </Button>
         {business && (
           <>
             <Button asChild size="sm" variant="ghost">
-              <Link href="#services">Services</Link>
+              <Link href="#services">{sm.settings.sections.services}</Link>
             </Button>
             <Button asChild size="sm" variant="ghost">
-              <Link href="#team">Team and hours</Link>
+              <Link href="#team">{sm.settings.sections.team}</Link>
             </Button>
             <Button asChild size="sm" variant="ghost">
-              <Link href="#availability">Time off and closures</Link>
+              <Link href="#availability">
+                {sm.settings.sections.availability}
+              </Link>
             </Button>
           </>
         )}
       </nav>
       <StaffSection
         id="business"
-        title={business ? 'Business and booking policy' : 'Set up the business'}
+        title={business ? sm.settings.sections.business : 'Set up the business'}
         description="The time zone and currency cannot change after the first appointment."
       >
         <BusinessForm business={business} />
@@ -76,14 +91,14 @@ export default async function StaffSettingsPage() {
         <>
           <StaffSection
             id="services"
-            title="Services"
+            title={sm.settings.sections.services}
             description="Prices and durations are kept on existing appointments when you edit a service."
           >
             {services.map((service) => (
               <details key={service.id} className="rounded-md border p-3">
                 <summary className="cursor-pointer font-medium">
                   {service.name} ·{' '}
-                  {formatPrice(service.priceMinor, business.currency)} ·{' '}
+                  {formatPrice(service.priceMinor, business.currency, locale)} ·{' '}
                   {service.durationMinutes} min
                   {!service.offered && ' · Not offered'}
                 </summary>
@@ -100,7 +115,7 @@ export default async function StaffSettingsPage() {
 
           <StaffSection
             id="team"
-            title="Staff and working hours"
+            title={sm.settings.sections.team}
             description={`Set assignments and working hours in ${business.timeZone}. Signing in and being bookable are separate.`}
           >
             {staff.map((member) => (
@@ -136,7 +151,7 @@ export default async function StaffSettingsPage() {
 
           <StaffSection
             id="availability"
-            title="Time off and closures"
+            title={sm.settings.sections.availability}
             description={`Enter start and end times in ${business.timeZone}. Use a closure when the whole business is unavailable.`}
           >
             {blocks.length > 0 && (
@@ -301,7 +316,7 @@ function ServiceForm({
         </Field>
       </div>
       <p className="text-sm text-muted-foreground">
-        For example, enter 100 for {formatPrice(100, currency)}.
+        For example, enter 100 for {formatPrice(100, currency, 'en')}.
       </p>
       <label className="flex items-center gap-2 text-sm">
         <input
