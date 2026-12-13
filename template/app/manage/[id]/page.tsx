@@ -34,7 +34,7 @@ export default async function ManageAppointmentPage({
       />
       <div className="mx-auto w-full max-w-3xl">
         <Panel>
-          <ManageAppointment id={id} locale={locale} m={m.manage} />
+          <ManageAppointment id={id} locale={locale} />
         </Panel>
       </div>
     </CustomerShell>

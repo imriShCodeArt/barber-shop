@@ -10,7 +10,7 @@ import {
   type SubmitEvent,
 } from 'react';
 
-import type { Messages } from '@/app/_lib/i18n';
+import { getMessages, type Messages } from '@/app/_lib/i18n';
 import { AppointmentDetails } from '@/app/_components/appointment-details';
 import { Button } from '@/app/_components/ui/button';
 import { Input } from '@/app/_components/ui/input';
@@ -51,12 +51,11 @@ function loadingFragment() {
 export function ManageAppointment({
   id,
   locale,
-  m,
 }: {
   id: string;
   locale: Locale;
-  m: Messages['manage'];
 }) {
+  const m = getMessages(locale).manage;
   const fragment = useSyncExternalStore<string | undefined>(
     subscribeToFragment,
     readFragment,
@@ -181,6 +180,7 @@ function AppointmentManager({
         appointment={data.appointment}
         timeZone={data.timeZone}
         showStatus
+        locale={locale}
       />
       {notice && (
         <Notice

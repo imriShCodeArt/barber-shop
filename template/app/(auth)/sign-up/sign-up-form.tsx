@@ -3,13 +3,15 @@
 import { Notice } from '@clearweb/rails-ui';
 import { useActionState } from 'react';
 
-import type { Messages } from '@/app/_lib/i18n';
+import { getMessages } from '@/app/_lib/i18n';
 import { signUp } from '@/app/(auth)/actions';
 import { Button } from '@/app/_components/ui/button';
 import { Input } from '@/app/_components/ui/input';
 import { Label } from '@/app/_components/ui/label';
+import type { Locale } from '@/config';
 
-export function SignUpForm({ f }: { f: Messages['auth']['fields'] }) {
+export function SignUpForm({ locale }: { locale: Locale }) {
+  const f = getMessages(locale).auth.fields;
   const [state, formAction, isPending] = useActionState(signUp, undefined);
 
   return (

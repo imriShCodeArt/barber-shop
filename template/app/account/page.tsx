@@ -11,7 +11,7 @@ import { getLocale } from '@/app/_lib/locale';
 import { CustomerShell } from '@/app/_components/app-shell';
 import { AppointmentDetails } from '@/app/_components/appointment-details';
 import { Button } from '@/app/_components/ui/button';
-import { SESSION_COOKIE } from '@/config';
+import { SESSION_COOKIE, type Locale } from '@/config';
 import { getInjection } from '@/di/container';
 import { UnauthenticatedError } from '@/src/entities/errors/auth';
 import type { CustomerAppointmentView } from '@/src/interface-adapters/controllers/booking/customer-appointments.controller';
@@ -52,10 +52,12 @@ function AppointmentList({
   appointments,
   timeZone,
   manageLabel,
+  locale,
 }: {
   appointments: CustomerAppointmentView[];
   timeZone: string;
   manageLabel: string;
+  locale: Locale;
 }) {
   return (
     <ul className="flex flex-col gap-3">
@@ -68,6 +70,7 @@ function AppointmentList({
             appointment={appointment}
             timeZone={timeZone}
             showStatus
+            locale={locale}
           />
           <Button asChild variant="outline" className="self-start">
             <Link href={`/manage/${appointment.id}`} prefetch={false}>
@@ -116,6 +119,7 @@ export default async function AccountPage() {
               appointments={appointments}
               timeZone={timeZone}
               manageLabel={a.upcoming.manage}
+              locale={locale}
             />
           ) : (
             <EmptyState

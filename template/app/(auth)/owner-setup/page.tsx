@@ -30,7 +30,7 @@ export default async function OwnerSetupPage() {
           <Notice tone="warning">
             <p>{f.ownerSetupPrivateWarning}</p>
           </Notice>
-          <OwnerSetupForm f={f} />
+          <OwnerSetupForm locale={locale} />
           <p className="text-center text-sm text-muted-foreground">
             {f.ownerSetupAlreadySet}{' '}
             <Link

@@ -17,7 +17,6 @@ export default async function SignInPage() {
   const locale = await getLocale();
   const m = getMessages(locale);
   const si = m.auth.signIn;
-  const f = m.auth.fields;
 
   return (
     <AuthShell title={si.title} description={si.description} m={m}>
@@ -27,7 +26,7 @@ export default async function SignInPage() {
         tone="accent"
       >
         <div className="grid gap-5">
-          <SignInForm f={f} />
+          <SignInForm locale={locale} />
           <p className="text-center text-sm text-muted-foreground">
             {si.noAccount}{' '}
             <Link

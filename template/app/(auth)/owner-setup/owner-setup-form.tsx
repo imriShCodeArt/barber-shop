@@ -8,7 +8,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 
-import type { Messages } from '@/app/_lib/i18n';
+import { getMessages, type Messages } from '@/app/_lib/i18n';
 import { Button } from '@/app/_components/ui/button';
 import { Input } from '@/app/_components/ui/input';
 import { Label } from '@/app/_components/ui/label';
@@ -17,13 +17,16 @@ import {
   PASSWORD_MIN_LENGTH,
 } from '@/src/interface-adapters/controllers/auth/password-policy';
 
+import type { Locale } from '@/config';
+
 import { setOwnerPassword } from './actions';
 
 const subscribeToHydration = () => () => {};
 const browserSnapshot = () => true;
 const serverSnapshot = () => false;
 
-export function OwnerSetupForm({ f }: { f: Messages['auth']['fields'] }) {
+export function OwnerSetupForm({ locale }: { locale: Locale }) {
+  const f = getMessages(locale).auth.fields;
   const hydrated = useSyncExternalStore(
     subscribeToHydration,
     browserSnapshot,

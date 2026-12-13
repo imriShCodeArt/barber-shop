@@ -17,7 +17,6 @@ export default async function SignUpPage() {
   const locale = await getLocale();
   const m = getMessages(locale);
   const su = m.auth.signUp;
-  const f = m.auth.fields;
 
   return (
     <AuthShell title={su.title} description={su.description} m={m}>
@@ -27,7 +26,7 @@ export default async function SignUpPage() {
         tone="accent"
       >
         <div className="grid gap-5">
-          <SignUpForm f={f} />
+          <SignUpForm locale={locale} />
           <p className="text-center text-sm text-muted-foreground">
             {su.haveAccount}{' '}
             <Link

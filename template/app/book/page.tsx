@@ -104,11 +104,6 @@ export default async function BookingPage({
               accountEmail={accountEmail}
               initialServiceId={initialServiceId}
               locale={locale}
-              m={{
-                bookingForm: m.bookingForm,
-                errors: m.errors,
-                format: m.format,
-              }}
             />
           </Panel>
 

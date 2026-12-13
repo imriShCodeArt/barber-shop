@@ -12,7 +12,7 @@ import {
 import Link from 'next/link';
 import { useRef, useState, useTransition, type SubmitEvent } from 'react';
 
-import type { Messages } from '@/app/_lib/i18n';
+import { getMessages } from '@/app/_lib/i18n';
 import { AppointmentDetails } from '@/app/_components/appointment-details';
 import { Button } from '@/app/_components/ui/button';
 import {
@@ -46,15 +46,16 @@ export function BookingForm({
   accountEmail,
   initialServiceId,
   locale,
-  m,
 }: {
   options: BookingOptionsView;
   accountEmail?: string;
   initialServiceId?: string;
   locale: Locale;
-  m: Pick<Messages, 'bookingForm' | 'errors' | 'format'>;
 }) {
   const { services, timeZone, currency, firstDate, lastDate } = options;
+  // Load the catalog here. Message helpers are functions, so they cannot
+  // cross the server-to-client boundary as props.
+  const m = getMessages(locale);
   const bf = m.bookingForm;
   const initialService = services.find(
     (candidate) => candidate.id === initialServiceId,
@@ -242,7 +243,11 @@ export function BookingForm({
           </h2>
           <p>{bf.confirmed.description}</p>
         </Notice>
-        <AppointmentDetails appointment={appointment} timeZone={timeZone} />
+        <AppointmentDetails
+          appointment={appointment}
+          timeZone={timeZone}
+          locale={locale}
+        />
         {guestToken ? (
           <div className="flex flex-col gap-2">
             <p className="text-sm text-muted-foreground">
