@@ -130,6 +130,7 @@ try {
     'The packed Rails packages built as an app outside the workspace.',
   );
   if (process.argv.includes('--browser')) {
+    run(['exec', '--no', '--', 'playwright', 'install', 'chromium'], app);
     run(['run', 'test:e2e'], app);
   }
 } finally {

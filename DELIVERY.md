@@ -46,7 +46,7 @@ With hosting and database accounts already created, start the timer before scaff
 
 The founder registers the `clearweb` organization on npm and grants publishing access. From a checked-out release of this repository, run `npm ci` and the [documented checks](CONTRIBUTING.md#development-commands). With the local PostgreSQL test server running, `npm run test:delivery` packs the packages, installs them into a temporary copy of the app outside the workspace, and checks that it builds against an empty database. It does not publish to npm.
 
-With Playwright Chromium installed, add `-- --browser` to also activate the owner and run a test booking in the temporary app.
+Add `-- --browser` to install Playwright Chromium, activate the owner, and run a test booking in the temporary app.
 
 Publish the initial versions in dependency order:
 

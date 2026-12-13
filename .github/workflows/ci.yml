@@ -67,7 +67,7 @@ jobs:
       - name: Owner setup database tests
         env:
           OWNER_SETUP_TEST_DATABASE_URL: ${{ env.DATABASE_URL }}
-        run: npm test -w @barber-shop/template -- tests/integration/owner-password-setup.test.ts
+        run: npm test -w template -- tests/integration/owner-password-setup.test.ts
 
       - name: Install Chromium for browser tests
         run: npx playwright install --with-deps chromium
@@ -76,7 +76,7 @@ jobs:
         run: npm run test:e2e
 
       - name: Migrate the database and build the template
-        run: npm run build -w @barber-shop/template
+        run: npm run build -w template
 
       - name: Build a standalone app from the packed Rails packages
         run: npm run test:delivery
