@@ -39,6 +39,12 @@ The setup file needs the business name, IANA time zone, ISO currency code, and o
 
 Setup writes only to an empty database. A failure rolls back the account and booking setup together. After a successful run the app never reads the setup file again. Do not commit the database connection string, local setup file, or password link.
 
+## Planned UI template choice
+
+The scaffold command above currently creates the default website. In the [proposed rollout](ROADMAP.md#ui-template-rollout), use the same command, database setup and owner activation steps. On first owner sign-in, preview Solo Practice, Team Studio and Front Desk, choose the closest match and open the website. The owner can revisit the choice in settings. This keeps the scaffold usable in unattended installs. The Next.js CLI uses the supplied example and accepts defaults with `--yes`. [Next.js CLI reference](https://nextjs.org/docs/app/api-reference/cli/create-next-app)
+
+Use the real business configuration for delivery. Preview content is illustrative. Include the selection step when timing a fresh deployment to the first confirmed booking.
+
 ## Time a fresh deployment
 
 With hosting and database accounts already created, start the timer before scaffolding. Follow the steps above on a fresh database and complete a test booking using made-up data at the production URL. Record the repository, URL, elapsed time and booking outcome in the relevant delivery issue. The target is under 10 minutes. See the [Phase 5 result](https://github.com/imriShCodeArt/barber-shop/issues/92#issuecomment-7671355443).

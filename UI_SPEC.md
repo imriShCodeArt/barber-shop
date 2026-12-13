@@ -47,6 +47,26 @@ The [template](https://github.com/imriShCodeArt/barber-shop/issues/78) supplies 
 3. **Configure the business.** Guide the owner from activation into setup. Give business and policy, services, team and assignments, weekly hours and breaks, time off and closures clear entry points. Show current values, changes and save results together. Explain locked settings. If a change conflicts with confirmed visits, identify the affected visits and provide a path to resolve them and retry.
 4. **Manage access.** Distinguish bookability from sign-in access. Only owners see access controls. Identify the staff member, account and role when granting or removing access. Confirm consequences and explain a rejected last-owner change. A denied page provides an appropriate way back.
 
+## UI template previews
+
+**Proposed for the [UI template rollout](ROADMAP.md#ui-template-rollout).** On first sign-in after owner activation, show the choices with a customer homepage preview, a staff day preview and a sentence about whom each suits. Use “Do customers come for a particular person or the next opening?” and “Who runs the daily schedule?” to explain the choices. The owner can select any template regardless of headcount. Show which specialized experiences are still in preview and which booking and staff flows they can use today.
+
+| UI template | Customer website and booking | Staff workspace | Example preview content |
+| --- | --- | --- | --- |
+| Solo Practice | Introduce the practitioner and their services. When only one person is eligible for a service, show their name in the summary and skip the redundant choice. If several qualify, offer the choice. | Open on the practitioner's day, with upcoming appointments and access to working hours. | “Example Practice”, “Practitioner A”, “Consultation” |
+| Team Studio | Offer service and provider entry points. Choosing a provider shows their services. Choosing a service shows eligible providers. Both paths lead to times and the same booking review. | Open on the shared day and let staff filter to one provider. A confirmed visit appears under the booked provider. | “Example Studio”, “Provider A”, “Service A” for the first preview. Use a fictional three-barber shop with haircuts and beard trims to develop the complete experience. |
+| Front Desk | Lead with the requested service and its earliest openings. Identify the provider for each time and allow filtering by a preferred provider. | Give reception a day view that can handle a roster of 25, with filters and phone or walk-in booking in context. | “Example Centre”, “Provider A”, “Service A”, and a fictional busy day |
+
+Preview examples are labeled and confined to the chooser or demo. Applying a choice uses the business's configured name, services, assignments, hours and actual appointments. Missing data produces the existing setup or empty state. Each choice supplies its own homepage and staff landing view from the first rollout. For example, Solo Practice highlights the practitioner, Team Studio shows the team, and Front Desk leads with services. Each links to the working baseline for unfinished journeys. Changing the choice later in owner settings updates presentation and preserves business data and bookings.
+
+### Template acceptance checks
+
+1. Start from the documented scaffold on an empty database. Activate the owner, compare all three previews, select each in turn, and reopen the app in a fresh session. Check that the customer homepage and staff workspace reflect the saved choice. A customer or ordinary staff member cannot set it.
+2. With only business details configured, verify a useful homepage and setup guidance. With bookable data, complete a guest booking and find it on the staff schedule. Check that preview people, prices, hours and appointments never enter the live business through selection.
+3. For Team Studio, book via each entry point with a service offered by only some of the team. Confirm the provider, recover when a slot is taken, and manage the visit from both the customer and staff sides. Exercise the equivalent distinctive paths for Solo Practice and Front Desk as each is completed.
+4. Apply the [baseline acceptance checks](#acceptance-checks) to each completed template. Include Hebrew RTL and English LTR on phone and desktop. Switch templates with a confirmed appointment, and verify its provider, agreed terms and management link. Check a pre-choice setup file and existing app on a compatible package upgrade.
+5. In a generated app, customize copy and theme, substitute a picker, pair a customer layout with another staff layout, and use an app-owned page for one journey. Complete the affected booking or staff task through the same controllers.
+
 ## Acceptance checks
 
 Record results in the [standalone review](https://github.com/imriShCodeArt/barber-shop/issues/102). Use made-up data. Keep private links, credentials and personal information out of screenshots and reports.
