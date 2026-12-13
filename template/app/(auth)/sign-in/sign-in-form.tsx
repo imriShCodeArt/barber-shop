@@ -1,5 +1,6 @@
 'use client';
 
+import { Notice } from '@clearweb/rails-ui';
 import { useActionState } from 'react';
 
 import { signIn } from '@/app/(auth)/actions';
@@ -11,7 +12,11 @@ export function SignInForm() {
   const [state, formAction, isPending] = useActionState(signIn, undefined);
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form
+      action={formAction}
+      className="flex flex-col gap-4"
+      aria-busy={isPending}
+    >
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="email">Email</Label>
         <Input
@@ -33,10 +38,12 @@ export function SignInForm() {
           required
         />
       </div>
-      <p role="alert" className="text-sm text-destructive empty:hidden">
-        {state?.error}
-      </p>
-      <Button type="submit" disabled={isPending}>
+      {state?.error && (
+        <Notice tone="error" live="assertive">
+          <p>{state.error}</p>
+        </Notice>
+      )}
+      <Button type="submit" disabled={isPending} aria-busy={isPending}>
         {isPending ? 'Signing in…' : 'Sign in'}
       </Button>
     </form>

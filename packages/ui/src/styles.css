@@ -8,11 +8,19 @@
   --color-foreground: var(--foreground, oklch(0.17 0.01 260));
   --color-primary: var(--primary, oklch(0.25 0.02 260));
   --color-primary-foreground: var(--primary-foreground, oklch(0.98 0 0));
+  --color-card: var(--card, oklch(1 0 0));
+  --color-card-foreground: var(--card-foreground, oklch(0.17 0.01 260));
   --color-muted: var(--muted, oklch(0.96 0.005 260));
   --color-muted-foreground: var(--muted-foreground, oklch(0.48 0.02 260));
   --color-accent: var(--accent, oklch(0.95 0.008 260));
   --color-accent-foreground: var(--accent-foreground, oklch(0.2 0.02 260));
   --color-destructive: var(--destructive, oklch(0.5 0.2 27));
+  --color-destructive-foreground: var(
+    --destructive-foreground,
+    oklch(0.98 0 0)
+  );
+  --color-success: var(--success, oklch(0.45 0.12 150));
+  --color-warning: var(--warning, oklch(0.55 0.13 75));
   --color-border: var(--border, oklch(0.9 0.006 260));
   --color-input: var(--input, oklch(0.66 0.02 260));
   --color-ring: var(--ring, oklch(0.45 0.1 260));
@@ -23,14 +31,322 @@
     .bui-booking-form,
     .bui-group,
     .bui-schedule,
-    .bui-appointment-details
+    .bui-appointment-details,
+    .bui-app-shell,
+    .bui-page-header,
+    .bui-panel,
+    .bui-notice,
+    .bui-empty-state,
+    .bui-progress
   ) {
     font-family: var(--font-body, system-ui, sans-serif);
     color: var(--foreground, oklch(0.17 0.01 260));
   }
 
   .bui-booking-form {
-    @apply flex flex-col gap-6;
+    @apply flex min-w-0 max-w-full flex-col gap-6;
+  }
+
+  .bui-app-shell {
+    @apply min-h-screen w-full min-w-0 max-w-full bg-background text-foreground;
+    overflow-x: clip;
+  }
+
+  .bui-skip-link {
+    @apply fixed top-3 left-3 z-50 -translate-y-24 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-lg;
+  }
+
+  .bui-skip-link:focus {
+    @apply translate-y-0;
+  }
+
+  .bui-app-header {
+    @apply sticky top-0 z-30 border-b border-border bg-background;
+    background-color: color-mix(
+      in oklab,
+      var(--background, oklch(1 0 0)) 92%,
+      transparent
+    );
+    backdrop-filter: blur(14px);
+  }
+
+  .bui-app-header-inner {
+    @apply mx-auto flex min-h-16 w-full max-w-7xl flex-wrap items-center gap-3 px-4 py-3;
+  }
+
+  .bui-app-brand {
+    @apply min-w-0 text-base font-semibold tracking-tight;
+  }
+
+  .bui-app-brand a {
+    @apply text-foreground no-underline;
+  }
+
+  .bui-app-navigation {
+    @apply order-3 flex w-full items-center gap-1 overflow-x-auto;
+    scrollbar-width: thin;
+  }
+
+  .bui-app-navigation a,
+  .bui-app-utilities a {
+    @apply inline-flex min-h-10 shrink-0 items-center rounded-md px-3 text-sm font-medium text-muted-foreground no-underline;
+  }
+
+  .bui-app-navigation a:hover,
+  .bui-app-utilities a:hover {
+    @apply bg-accent text-accent-foreground;
+  }
+
+  .bui-app-navigation a[aria-current='page'] {
+    @apply bg-primary text-primary-foreground;
+  }
+
+  .bui-app-utilities {
+    @apply ml-auto flex items-center gap-1;
+  }
+
+  .bui-app-main {
+    @apply mx-auto flex w-full min-w-0 max-w-7xl flex-col gap-6 px-4 py-6;
+  }
+
+  .bui-app-shell-customer .bui-app-main {
+    @apply max-w-6xl;
+  }
+
+  @media (min-width: 48rem) {
+    .bui-app-header-inner {
+      @apply flex-nowrap px-6;
+    }
+
+    .bui-app-navigation {
+      @apply order-none w-auto;
+    }
+
+    .bui-app-main {
+      @apply px-6 py-10;
+    }
+  }
+
+  .bui-page-header {
+    @apply flex flex-col gap-4;
+  }
+
+  .bui-page-heading {
+    @apply max-w-3xl space-y-2;
+  }
+
+  .bui-page-heading h1,
+  .bui-panel-heading h2,
+  .bui-empty-state h2,
+  .bui-eyebrow,
+  .bui-page-description,
+  .bui-panel-description,
+  .bui-empty-state p,
+  .bui-notice-title,
+  .bui-notice-content {
+    @apply m-0;
+  }
+
+  .bui-page-heading h1 {
+    @apply text-3xl leading-tight font-semibold tracking-tight;
+  }
+
+  .bui-eyebrow {
+    @apply text-xs font-semibold tracking-widest text-primary uppercase;
+  }
+
+  .bui-page-description,
+  .bui-panel-description {
+    @apply text-sm leading-6 text-muted-foreground;
+  }
+
+  .bui-page-actions,
+  .bui-panel-actions {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  @media (min-width: 48rem) {
+    .bui-page-header {
+      @apply flex-row items-end justify-between;
+    }
+
+    .bui-page-heading h1 {
+      @apply text-4xl;
+    }
+  }
+
+  .bui-panel {
+    @apply w-full min-w-0 max-w-full overflow-hidden rounded-md border border-border bg-card text-card-foreground shadow-sm;
+  }
+
+  .bui-panel-muted {
+    @apply bg-muted;
+  }
+
+  .bui-panel-accent {
+    @apply border-primary;
+    background-color: color-mix(
+      in oklab,
+      var(--primary, oklch(0.25 0.02 260)) 5%,
+      var(--card, oklch(1 0 0))
+    );
+  }
+
+  .bui-panel-header {
+    @apply flex flex-col gap-3 border-b border-border px-4 py-4;
+  }
+
+  .bui-panel-heading {
+    @apply min-w-0 space-y-1;
+  }
+
+  .bui-panel-heading h2 {
+    @apply text-lg leading-tight font-semibold;
+  }
+
+  .bui-panel-content {
+    @apply min-w-0 p-4;
+  }
+
+  @media (min-width: 40rem) {
+    .bui-panel-header {
+      @apply flex-row items-start justify-between px-6 py-5;
+    }
+
+    .bui-panel-content {
+      @apply p-6;
+    }
+  }
+
+  .bui-notice {
+    @apply grid gap-1 rounded-md border border-border px-4 py-3 text-sm;
+  }
+
+  .bui-notice-title {
+    @apply font-semibold;
+  }
+
+  .bui-notice-content {
+    @apply leading-6;
+  }
+
+  .bui-notice-info {
+    @apply bg-muted;
+  }
+
+  .bui-notice-success {
+    @apply text-success;
+    border-color: color-mix(
+      in oklab,
+      var(--success, oklch(0.45 0.12 150)) 40%,
+      var(--border, oklch(0.9 0.006 260))
+    );
+  }
+
+  .bui-notice-warning {
+    @apply text-warning;
+    border-color: color-mix(
+      in oklab,
+      var(--warning, oklch(0.55 0.13 75)) 45%,
+      var(--border, oklch(0.9 0.006 260))
+    );
+  }
+
+  .bui-notice-error {
+    @apply text-destructive;
+    border-color: color-mix(
+      in oklab,
+      var(--destructive, oklch(0.5 0.2 27)) 40%,
+      var(--border, oklch(0.9 0.006 260))
+    );
+  }
+
+  .bui-empty-state {
+    @apply grid justify-items-start gap-4 rounded-md border border-dashed border-border bg-muted p-5;
+  }
+
+  .bui-empty-state h2 {
+    @apply text-base font-semibold;
+  }
+
+  .bui-empty-state p {
+    @apply mt-1 text-sm leading-6 text-muted-foreground;
+  }
+
+  .bui-empty-action {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .bui-action-bar {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  .bui-action-between {
+    @apply justify-between;
+  }
+
+  .bui-action-end {
+    @apply justify-end;
+  }
+
+  .bui-progress {
+    @apply w-full min-w-0 max-w-full overflow-x-auto;
+  }
+
+  .bui-progress ol {
+    @apply m-0 flex min-w-max list-none gap-1 p-0;
+  }
+
+  .bui-progress-step {
+    @apply relative flex min-w-36 items-start gap-2 rounded-md px-2 py-2 text-muted-foreground;
+  }
+
+  .bui-progress-current {
+    @apply bg-accent text-accent-foreground;
+  }
+
+  .bui-progress-complete {
+    @apply text-foreground;
+  }
+
+  .bui-progress-marker {
+    @apply flex size-7 shrink-0 items-center justify-center rounded-full border border-input text-xs font-semibold;
+  }
+
+  .bui-progress-current .bui-progress-marker {
+    @apply border-primary bg-primary text-primary-foreground;
+  }
+
+  .bui-progress-complete .bui-progress-marker {
+    @apply border-success text-success;
+  }
+
+  .bui-progress-copy {
+    @apply grid gap-0.5;
+  }
+
+  .bui-progress-meta {
+    @apply sr-only;
+  }
+
+  .bui-progress-label {
+    @apply text-sm font-semibold;
+  }
+
+  .bui-progress-description {
+    @apply max-w-44 text-xs leading-5 text-muted-foreground;
+  }
+
+  @media (min-width: 40rem) {
+    .bui-progress ol {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .bui-progress-step {
+      flex: 1 1 0;
+      min-width: 0;
+    }
   }
 
   .bui-group {
@@ -115,7 +431,7 @@
   }
 
   .bui-input {
-    @apply min-w-0 border-input bg-background text-foreground;
+    @apply w-full min-w-0 border-input bg-background text-foreground;
     font-weight: 400;
   }
 
@@ -141,6 +457,31 @@
     @apply border-input bg-background text-foreground;
   }
 
+  .bui-button-secondary {
+    @apply border-input bg-background text-foreground;
+  }
+
+  .bui-button-ghost {
+    @apply border-transparent bg-transparent text-foreground;
+  }
+
+  .bui-button-danger {
+    @apply border-destructive bg-destructive text-destructive-foreground;
+  }
+
+  .bui-button-danger:hover:not(:disabled) {
+    @apply border-destructive bg-destructive text-destructive-foreground;
+    filter: brightness(0.94);
+  }
+
+  .bui-field-note {
+    @apply text-xs leading-5 font-normal text-muted-foreground;
+  }
+
+  .bui-field-error {
+    @apply text-xs leading-5 font-normal text-destructive;
+  }
+
   .bui-input:focus-visible,
   .bui-button:focus-visible,
   .bui-choice:has(:focus-visible),
@@ -158,7 +499,7 @@
   .bui-note,
   .bui-secondary,
   .bui-error,
-  .bui-summary > p,
+  .bui-summary-content,
   .bui-schedule-entry h3,
   .bui-schedule-contact,
   .bui-status-badge {
@@ -189,7 +530,11 @@
   }
 
   .bui-summary {
-    @apply flex flex-col gap-2;
+    @apply flex flex-col gap-3 border-t border-border pt-5;
+  }
+
+  .bui-summary-content {
+    @apply m-0;
   }
 
   .bui-schedule,
@@ -197,8 +542,26 @@
     @apply grid gap-3;
   }
 
+  .bui-schedule-toolbar {
+    @apply flex flex-col gap-3 border-b border-border pb-4;
+  }
+
+  .bui-schedule-summary {
+    @apply m-0 text-sm text-muted-foreground;
+  }
+
+  @media (min-width: 40rem) {
+    .bui-schedule-toolbar {
+      @apply flex-row items-center justify-between;
+    }
+  }
+
   .bui-schedule-filters {
     @apply flex flex-wrap items-end gap-3;
+  }
+
+  .bui-schedule-empty {
+    @apply grid justify-items-start gap-3 rounded-md border border-dashed border-border bg-muted p-5;
   }
 
   .bui-schedule-list {
@@ -232,6 +595,37 @@
     @apply rounded-md bg-muted px-2 py-1;
   }
 
+  .bui-status-neutral {
+    @apply bg-muted text-muted-foreground;
+  }
+
+  .bui-status-success {
+    @apply text-success;
+    background-color: color-mix(
+      in oklab,
+      var(--success, oklch(0.45 0.12 150)) 12%,
+      transparent
+    );
+  }
+
+  .bui-status-warning {
+    @apply text-warning;
+    background-color: color-mix(
+      in oklab,
+      var(--warning, oklch(0.55 0.13 75)) 12%,
+      transparent
+    );
+  }
+
+  .bui-status-danger {
+    @apply text-destructive;
+    background-color: color-mix(
+      in oklab,
+      var(--destructive, oklch(0.5 0.2 27)) 10%,
+      transparent
+    );
+  }
+
   .bui-appointment-details {
     @apply m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2;
     overflow-wrap: anywhere;
@@ -243,5 +637,11 @@
 
   .bui-sr-only {
     @apply sr-only;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bui-skip-link {
+      transition: none;
+    }
   }
 }

@@ -14,7 +14,7 @@ The reference has no licence, so its code is not copied. The template is written
 packages/
   core/       Appointment rules: models, errors, use cases, interfaces
   postgres/   Appointment repositories and migrations for PostgreSQL
-  ui/         Themed React booking components
+  ui/         Themed React components for customers and staff
 template/     The project that each delivered app is created from
 ```
 
@@ -54,7 +54,7 @@ The packages supply the appointment code, which must be the same in every delive
 | Infrastructure | `src/infrastructure`: accounts repository, authentication service, monitoring services | `postgres`: appointment repositories, transaction manager, migrations |
 | Interface adapters | `src/interface-adapters`: a controller for every operation the pages use | None |
 | Dependency injection | `di`: one module per area, binding each interface to an implementation from the app or from `postgres` | None |
-| Frameworks and drivers | `app` and `drizzle` | `ui`: booking components |
+| Frameworks and drivers | `app` and `drizzle` | `ui`: shared presentation and interactions |
 
 A feature that only one client needs goes in the same folders of that client's repository, next to sign-in.
 
@@ -110,6 +110,18 @@ A feature that only one client needs goes in the same folders of that client's r
 - Each component takes its visible text from a messages object, with English defaults.
 - To replace a component, a page imports the app's own component instead. Each component's props are documented so that a replacement can accept the same data.
 
+### Phase 6 UI composition
+
+The [UI specification](UI_SPEC.md) expands what can be built from `ui` without changing the [dependency rules](#dependency-rules). Keep three responsibilities separate:
+
+- **`ui`** provides reusable layout and navigation elements, accessible controls and feedback, and composite booking and management views. A component can own focus, disclosure and other local interactions. It receives display-ready data, current selections, messages and app-supplied actions or content. It knows no Next.js routes, sessions, staff roles, repositories or scheduling rules.
+- **`template/app`** composes those parts into customer pages and a staff workspace. It supplies the default theme, links, current location, formatting, request state and recovery flow. Pages and server actions call controllers. The template demonstrates the public API and must not depend on private classes or package internals.
+- **Controllers and logic packages** keep their existing responsibilities. Controllers shape results for the page. The logic packages decide availability, access and valid changes. Hiding a control is never an access check.
+
+For example, a schedule filter can render supplied choices and a selected day. The app maps them to navigation, keeps the filter after an edit and requests the updated schedule. `core` decides whether the edit is allowed. A developer can replace the filter without rewriting the page's controller or the rule.
+
+Review further public API proposals before implementation. Preserve existing props, messages, theme variables, stylesheet imports and defaults for compatible upgrades. New patterns work with an existing theme. Phase 6 introduces no new layer, package, dependency or required provider. Changes that require app edits follow the [major upgrade policy](#upgrades).
+
 ## Creating and deploying a delivered app
 
 A delivered app is one Next.js application and one PostgreSQL database. It reads the database address from the `DATABASE_URL` environment variable. Sessions need no secret, because each session token is random and stored as a hash. Guest links are shown in the browser on the same origin; the app does not send notifications or need a public-address variable for them.
@@ -124,7 +136,7 @@ After setup, staff change everything in the app. The setup file is not read agai
 
 The [delivery guide](DELIVERY.md) covers Vercel and Neon. Any host that runs Next.js on Node.js with a PostgreSQL database will work. `scripts/seed.ts` and `scripts/bootstrap-owner.ts` still support the earlier sample and owner workflows.
 
-Step 1 works outside this repository only after the packages are published. Until then, the template is deployed from this repository.
+The standalone template installs published packages. Use a fresh scaffold for the [experience checks](UI_SPEC.md#acceptance-checks); the workspace and component fixture alone cannot demonstrate what a developer receives.
 
 ## Upgrades
 

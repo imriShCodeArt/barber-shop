@@ -13,13 +13,23 @@ import { UnauthenticatedError } from '@/src/entities/errors/auth';
 import { redirect } from 'next/navigation';
 
 import { scheduleEntries, StaffBookingForm } from './schedule-forms';
-import { localDateTime } from './staff-display';
+import {
+  displayLocalDate,
+  localDateTime,
+  shiftLocalDate,
+} from './staff-display';
 import { loadStaffSettings, staffSessionToken } from './staff-session';
 import { StaffAccessDenied, StaffPageFrame, StaffSection } from './staff-ui';
 
 export const metadata: Metadata = { title: 'Staff schedule' };
 
 type Filters = { date?: string | string[]; staff?: string | string[] };
+
+function scheduleHref(date: string, staffMemberId?: string) {
+  const query = new URLSearchParams({ date });
+  if (staffMemberId) query.set('staff', staffMemberId);
+  return `/staff?${query}`;
+}
 
 export default async function StaffPage({
   searchParams,
@@ -86,11 +96,31 @@ export default async function StaffPage({
       title="Staff schedule"
       active="/staff"
       owner={role === 'owner'}
+      businessName={business.name}
     >
       <StaffSection
-        title={business.name}
+        title={displayLocalDate(date)}
         description={`All times are shown in ${schedule.timeZone}.`}
       >
+        <div className="staff-summary-grid" aria-label="Schedule summary">
+          <div className="staff-summary-card">
+            <span>Appointments</span>
+            <strong>{schedule.appointments.length}</strong>
+          </div>
+          <div className="staff-summary-card">
+            <span>Showing</span>
+            <strong className="text-base">
+              {filter
+                ? (staff.find((member) => member.id === filter)?.name ??
+                  'Selected staff')
+                : 'All staff'}
+            </strong>
+          </div>
+          <div className="staff-summary-card">
+            <span>Business time zone</span>
+            <strong className="text-base">{schedule.timeZone}</strong>
+          </div>
+        </div>
         <StaffSchedule
           appointments={scheduleEntries(
             schedule.appointments,
@@ -107,6 +137,33 @@ export default async function StaffPage({
             })),
             error: filterError,
           }}
+          toolbar={
+            <div className="staff-day-navigation">
+              <Button asChild size="sm" variant="outline">
+                <Link href={scheduleHref(shiftLocalDate(date, -1), filter)}>
+                  Previous day
+                </Link>
+              </Button>
+              <Button asChild size="sm" variant="outline">
+                <Link href={scheduleHref(today, filter)}>Today</Link>
+              </Button>
+              <Button asChild size="sm" variant="outline">
+                <Link href={scheduleHref(shiftLocalDate(date, 1), filter)}>
+                  Next day
+                </Link>
+              </Button>
+            </div>
+          }
+          summary={`${schedule.appointments.length} ${
+            schedule.appointments.length === 1 ? 'appointment' : 'appointments'
+          }`}
+          emptyAction={
+            date !== today || filter ? (
+              <Button asChild size="sm" variant="outline">
+                <Link href={scheduleHref(today)}>Show today for all staff</Link>
+              </Button>
+            ) : undefined
+          }
         />
       </StaffSection>
       <StaffSection

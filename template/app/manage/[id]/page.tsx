@@ -1,12 +1,7 @@
+import { PageHeader, Panel } from '@clearweb/rails-ui';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/app/_components/ui/card';
+import { CustomerShell } from '@/app/_components/app-shell';
 
 import { ManageAppointment } from './manage-appointment';
 
@@ -23,27 +18,17 @@ export default async function ManageAppointmentPage({
 }) {
   const { id } = await params;
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 py-8">
-      <Card>
-        <CardHeader>
-          <CardTitle>Manage appointment</CardTitle>
-        </CardHeader>
-        <CardContent>
+    <CustomerShell>
+      <PageHeader
+        eyebrow="Appointment self-service"
+        title="Manage appointment"
+        description="Review the confirmed details, choose another available time or cancel the appointment."
+      />
+      <div className="mx-auto w-full max-w-3xl">
+        <Panel>
           <ManageAppointment id={id} />
-        </CardContent>
-      </Card>
-      <div className="flex flex-wrap justify-center gap-4 text-sm">
-        <Link href="/" className="underline underline-offset-4">
-          Book an appointment
-        </Link>
-        <Link
-          href="/account"
-          prefetch={false}
-          className="underline underline-offset-4"
-        >
-          Your account
-        </Link>
+        </Panel>
       </div>
-    </main>
+    </CustomerShell>
   );
 }

@@ -4,7 +4,7 @@ Thank you for contributing to the template and packages for appointment-based we
 
 ## Before starting
 
-- Read the [product specification](PRODUCT_SPEC.md), [domain model](DOMAIN_MODEL.md), [architecture](ARCHITECTURE.md) and [roadmap](ROADMAP.md).
+- Read the [product specification](PRODUCT_SPEC.md), [domain model](DOMAIN_MODEL.md), [architecture](ARCHITECTURE.md) and [roadmap](ROADMAP.md). For UI work, also read the [UI specification](UI_SPEC.md) and the [current package API](packages/ui/README.md).
 - Read the [governance](GOVERNANCE.md) policy and the [code of conduct](CODE_OF_CONDUCT.md).
 - Search existing issues and pull requests so that you do not duplicate work.
 - Open an issue before you start on a new feature, a change to a package's public API, or a change to the architecture.
@@ -23,9 +23,9 @@ Thank you for contributing to the template and packages for appointment-based we
 
 | The change | Goes in |
 | --- | --- |
-| A booking rule, or anything that must be identical in every delivered app | A logic package |
-| A reusable booking component | The UI package |
-| Pages, controllers, sign-in, wiring and the default look of a new project | The template |
+| Booking rules, access decisions and shared appointment data operations | A logic package |
+| Reusable presentation and interactions for customers and staff | The optional UI package |
+| Page layouts, navigation destinations, controllers, sign-in, wiring and the default theme | The template |
 | Something only one client needs | That client's delivered app, not this repository |
 
 ## Quality expectations
@@ -36,6 +36,13 @@ Thank you for contributing to the template and packages for appointment-based we
 - UI package components work with a keyboard and a screen reader, take their colours, fonts and spacing from the theme, and let the app replace their text.
 - Use made-up data in tests and examples. Never commit credentials, `.env` files or real customer data. See [SECURITY.md](SECURITY.md).
 - Add a dependency only when the change needs it.
+
+### Reviewing Phase 6 UI work
+
+- Start with the task a customer, staff member or owner needs to finish. Show how the shared pattern works in the template. Keep one-off page composition in the app and propose any new public API before implementing it.
+- For a shared component, document its data, actions, states, keyboard behaviour, messages, theme and replacement example. Extend the component fixture and browser tests. Preserve existing consumers and themes.
+- For a page change, test the whole task through controllers, including a relevant failure or empty state. Check focus, retained input and the next action after recovery.
+- Include phone and desktop examples in the pull request. Note light/dark, keyboard and screen-reader checks performed and any gaps. The [standalone review](UI_SPEC.md#acceptance-checks) covers the whole app at the end of the phase.
 
 ## Development commands
 

@@ -6,22 +6,24 @@
  * variables. See packages/ui/README.md for the shared theme tokens.
  */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.17 0.01 260);
+  --background: oklch(0.985 0.006 250);
+  --foreground: oklch(0.2 0.02 255);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.17 0.01 260);
-  --primary: oklch(0.25 0.02 260);
+  --card-foreground: oklch(0.2 0.02 255);
+  --primary: oklch(0.52 0.19 258);
   --primary-foreground: oklch(0.98 0 0);
-  --muted: oklch(0.96 0.005 260);
-  --muted-foreground: oklch(0.48 0.02 260);
-  --accent: oklch(0.95 0.008 260);
-  --accent-foreground: oklch(0.2 0.02 260);
-  --destructive: oklch(0.5 0.2 27);
-  --success: oklch(0.45 0.12 150);
-  --border: oklch(0.9 0.006 260);
-  --input: oklch(0.66 0.02 260);
-  --ring: oklch(0.45 0.1 260);
-  --radius: 0.5rem;
+  --muted: oklch(0.955 0.012 250);
+  --muted-foreground: oklch(0.47 0.03 255);
+  --accent: oklch(0.94 0.035 255);
+  --accent-foreground: oklch(0.28 0.08 258);
+  --destructive: oklch(0.52 0.2 27);
+  --destructive-foreground: oklch(0.98 0 0);
+  --success: oklch(0.46 0.13 154);
+  --warning: oklch(0.56 0.13 75);
+  --border: oklch(0.89 0.018 250);
+  --input: oklch(0.68 0.035 250);
+  --ring: oklch(0.58 0.17 258);
+  --radius: 0.75rem;
   --space-unit: 0.25rem;
   --font-body:
     ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
@@ -30,21 +32,23 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: oklch(0.16 0.01 260);
-    --foreground: oklch(0.96 0.005 260);
-    --card: oklch(0.2 0.012 260);
-    --card-foreground: oklch(0.96 0.005 260);
-    --primary: oklch(0.93 0.01 260);
-    --primary-foreground: oklch(0.2 0.02 260);
-    --muted: oklch(0.26 0.012 260);
-    --muted-foreground: oklch(0.72 0.015 260);
-    --accent: oklch(0.28 0.015 260);
-    --accent-foreground: oklch(0.96 0.005 260);
+    --background: oklch(0.16 0.018 255);
+    --foreground: oklch(0.95 0.01 250);
+    --card: oklch(0.2 0.022 255);
+    --card-foreground: oklch(0.95 0.01 250);
+    --primary: oklch(0.72 0.14 255);
+    --primary-foreground: oklch(0.16 0.03 255);
+    --muted: oklch(0.25 0.025 255);
+    --muted-foreground: oklch(0.72 0.025 250);
+    --accent: oklch(0.29 0.055 255);
+    --accent-foreground: oklch(0.95 0.01 250);
     --destructive: oklch(0.72 0.17 25);
+    --destructive-foreground: oklch(0.16 0.03 25);
     --success: oklch(0.75 0.14 150);
-    --border: oklch(0.3 0.012 260);
-    --input: oklch(0.55 0.03 260);
-    --ring: oklch(0.7 0.1 260);
+    --warning: oklch(0.78 0.13 75);
+    --border: oklch(0.32 0.03 255);
+    --input: oklch(0.55 0.04 255);
+    --ring: oklch(0.72 0.14 255);
   }
 }
 
@@ -61,7 +65,9 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
+  --color-warning: var(--warning);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -85,5 +91,148 @@
     background-color: var(--background);
     color: var(--foreground);
     font-family: var(--font-body);
+    background-image:
+      radial-gradient(
+        circle at 10% 0%,
+        color-mix(in oklab, var(--primary) 8%, transparent),
+        transparent 30rem
+      ),
+      radial-gradient(
+        circle at 95% 15%,
+        color-mix(in oklab, var(--success) 5%, transparent),
+        transparent 26rem
+      );
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 30%, transparent);
+  }
+}
+
+@layer components {
+  .app-brand-mark {
+    @apply mr-2 inline-flex size-8 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground;
+    box-shadow: 0 8px 20px color-mix(in oklab, var(--primary) 22%, transparent);
+  }
+
+  .app-brand-mark::after {
+    content: '';
+    @apply block size-3 rounded-sm border-2 border-primary-foreground;
+    box-shadow: 4px 4px 0 -2px var(--primary-foreground);
+  }
+
+  .app-eyebrow {
+    @apply text-xs font-semibold tracking-widest text-primary uppercase;
+  }
+
+  .booking-layout {
+    @apply grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start;
+  }
+
+  .booking-aside {
+    @apply grid min-w-0 gap-4 lg:sticky lg:top-24;
+  }
+
+  .booking-tips {
+    @apply grid gap-3 text-sm leading-6 text-muted-foreground;
+  }
+
+  .booking-tips li {
+    @apply flex gap-2;
+  }
+
+  .booking-tips li::before {
+    content: '✓';
+    @apply font-semibold text-success;
+  }
+
+  .booking-review {
+    @apply grid gap-1 rounded-md border border-border bg-muted p-4;
+  }
+
+  .booking-review strong {
+    @apply text-sm;
+  }
+
+  .booking-review span {
+    @apply text-sm leading-6 text-muted-foreground;
+  }
+
+  .auth-layout {
+    @apply grid gap-8 py-4 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center lg:py-12;
+  }
+
+  .auth-introduction {
+    @apply max-w-xl space-y-4;
+  }
+
+  .auth-introduction h1 {
+    @apply text-4xl leading-tight font-semibold tracking-tight sm:text-5xl;
+  }
+
+  .auth-introduction > p:not(.app-eyebrow) {
+    @apply text-base leading-7 text-muted-foreground;
+  }
+
+  .auth-introduction ul {
+    @apply grid gap-3 text-sm text-muted-foreground;
+  }
+
+  .auth-introduction li {
+    @apply flex gap-2;
+  }
+
+  .auth-introduction li::before {
+    content: '✓';
+    @apply font-semibold text-success;
+  }
+
+  .account-grid {
+    @apply grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start;
+  }
+
+  .settings-grid {
+    @apply grid gap-6 xl:grid-cols-2;
+  }
+
+  .settings-grid > :first-child,
+  .settings-grid > :last-child {
+    @apply xl:col-span-2;
+  }
+
+  .staff-day-navigation {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  .staff-summary-grid {
+    @apply grid gap-3 sm:grid-cols-3;
+  }
+
+  .staff-summary-card {
+    @apply rounded-md border border-border bg-muted p-4;
+  }
+
+  .staff-summary-card span {
+    @apply block text-xs font-semibold tracking-wide text-muted-foreground uppercase;
+  }
+
+  .staff-summary-card strong {
+    @apply mt-1 block text-2xl font-semibold;
+  }
+
+  .danger-zone {
+    @apply border-destructive/40;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
   }
 }

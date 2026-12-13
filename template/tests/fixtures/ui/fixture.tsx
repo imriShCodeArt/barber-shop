@@ -1,10 +1,16 @@
 import {
+  ActionButton,
+  AppShell,
   AppointmentDetails,
   BookingForm,
   DatePicker,
+  FormField,
+  PageHeader,
+  Panel,
   ServicePicker,
   StaffPicker,
   StaffSchedule,
+  TextInput,
   TimeSlotPicker,
   type ServicePickerProps,
   type TimeSlotState,
@@ -95,122 +101,175 @@ function Fixture() {
   };
 
   return (
-    <main>
-      <h1>Booking components</h1>
-      <BookingForm
-        contact={time ? { savedToAccount: true } : undefined}
-        summary={
-          time && selectedService && selectedStaff
-            ? `${selectedService.label} with ${selectedStaff.label}`
-            : undefined
-        }
-        error={error}
-        pending={pending}
-        onSubmit={(event) => {
-          event.preventDefault();
-          const form = new FormData(event.currentTarget);
-          if (!form.get('email') && !form.get('phone')) {
-            setError('Add a way to contact you.');
-            return;
-          }
-          setError('');
-          setPending(true);
-          window.setTimeout(() => {
-            setPending(false);
-            setBooked(true);
-          }, 1000);
-        }}
-        messages={{
-          contactLegend: 'Contact information',
-          nameLabel: 'Full name',
-          emailLabel: 'Email address',
-          phoneLabel: 'Telephone',
-          contactNote: 'Choose a contact method.',
-          accountNote: 'Saved to your profile.',
-          submit: 'Reserve',
-        }}
-      >
-        <ServiceControl
-          options={services}
-          value={service}
-          onChange={setService}
-          messages={{ legend: 'Treatment' }}
+    <AppShell
+      brand={<a href="#top">Example Studio</a>}
+      navigation={
+        <>
+          <a href="#booking" aria-current="page">
+            Book
+          </a>
+          <a href="#calendar">Calendar</a>
+        </>
+      }
+      utilities={<a href="#details">Account</a>}
+    >
+      <div id="top">
+        <PageHeader
+          eyebrow="Component fixture"
+          title="Booking components"
+          description="A complete customer and staff example using the public package API."
         />
-        <StaffPicker
-          options={staff}
-          value={member}
-          onChange={setMember}
-          messages={{ legend: 'Practitioner' }}
-        />
-        <DatePicker
-          value={date}
-          onChange={(value) => {
-            setDate(value);
-            setTime('');
-            setTimes({ status: value ? 'loading' : 'idle' });
-          }}
-          timeZone="Europe/London"
-          messages={{
-            legend: 'Calendar',
-            label: 'Visit date',
-            timeZoneNote: (zone) => `Studio clock: ${zone}.`,
-          }}
-        />
-        <TimeSlotPicker
-          state={times}
-          value={time}
-          onChange={setTime}
-          messages={{
-            legend: 'Start times',
-            loading: 'Checking the calendar…',
-            empty: 'Nothing open for that date.',
-            available: (count) => `${count} openings.`,
-          }}
-        />
-      </BookingForm>
-      <h2>Staff calendar</h2>
-      <StaffSchedule
-        appointments={query.has('empty') ? [] : [appointment]}
-        filters={{
-          action: '/',
-          date: query.get('date') ?? exampleDate,
-          staffMemberId: query.get('staff') ?? '',
-          staff,
-        }}
-        messages={{
-          empty: 'No reservations.',
-          dayLabel: 'Schedule date',
-          staffLabel: 'Filter by practitioner',
-          allStaff: 'Everyone',
-          showSchedule: 'Refresh calendar',
-          appointmentTitle: (service, customer) => `${customer}: ${service}`,
-          appointmentTime: (time, member) => `${member} at ${time}`,
-          phone: (phone) => `Telephone: ${phone}`,
-          email: (email) => `Email address: ${email}`,
-        }}
-      />
-      <h2 id="details">Reservation {booked ? 'saved' : 'example'}</h2>
-      <AppointmentDetails
-        service="Trim"
-        staff="Alex"
-        day={exampleDate}
-        startTime="09:00"
-        endTime="09:20"
-        duration="20 minutes"
-        price="£20"
-        status="Reserved"
-        messages={{
-          service: 'Treatment',
-          staff: 'Practitioner',
-          day: 'Date',
-          time: 'Hours',
-          duration: 'Length',
-          price: 'Cost',
-          status: 'State',
-          timeRange: (start, end) => `${start} until ${end}`,
-        }}
-      />
-    </main>
+      </div>
+      <div id="booking">
+        <Panel title="Choose an appointment">
+          <BookingForm
+            contact={time ? { savedToAccount: true } : undefined}
+            progress={{
+              current: !service ? 1 : !member ? 2 : !time ? 3 : 4,
+              steps: [
+                { label: 'Treatment' },
+                { label: 'Practitioner' },
+                { label: 'Time' },
+                { label: 'Review' },
+              ],
+            }}
+            summary={
+              time && selectedService && selectedStaff
+                ? `${selectedService.label} with ${selectedStaff.label}`
+                : undefined
+            }
+            error={error}
+            pending={pending}
+            onSubmit={(event) => {
+              event.preventDefault();
+              const form = new FormData(event.currentTarget);
+              if (!form.get('email') && !form.get('phone')) {
+                setError('Add a way to contact you.');
+                return;
+              }
+              setError('');
+              setPending(true);
+              window.setTimeout(() => {
+                setPending(false);
+                setBooked(true);
+              }, 1000);
+            }}
+            messages={{
+              contactLegend: 'Contact information',
+              nameLabel: 'Full name',
+              emailLabel: 'Email address',
+              phoneLabel: 'Telephone',
+              contactNote: 'Choose a contact method.',
+              accountNote: 'Saved to your profile.',
+              submit: 'Reserve',
+            }}
+          >
+            <ServiceControl
+              options={services}
+              value={service}
+              onChange={setService}
+              messages={{ legend: 'Treatment' }}
+            />
+            <StaffPicker
+              options={staff}
+              value={member}
+              onChange={setMember}
+              messages={{ legend: 'Practitioner' }}
+            />
+            <DatePicker
+              value={date}
+              onChange={(value) => {
+                setDate(value);
+                setTime('');
+                setTimes({ status: value ? 'loading' : 'idle' });
+              }}
+              timeZone="Europe/London"
+              messages={{
+                legend: 'Calendar',
+                label: 'Visit date',
+                timeZoneNote: (zone) => `Studio clock: ${zone}.`,
+              }}
+            />
+            <TimeSlotPicker
+              state={times}
+              value={time}
+              onChange={setTime}
+              messages={{
+                legend: 'Start times',
+                loading: 'Checking the calendar…',
+                empty: 'Nothing open for that date.',
+                available: (count) => `${count} openings.`,
+              }}
+            />
+          </BookingForm>
+        </Panel>
+      </div>
+      <div id="calendar">
+        <Panel title="Staff calendar">
+          <StaffSchedule
+            appointments={query.has('empty') ? [] : [appointment]}
+            filters={{
+              action: '/',
+              date: query.get('date') ?? exampleDate,
+              staffMemberId: query.get('staff') ?? '',
+              staff,
+            }}
+            messages={{
+              empty: 'No reservations.',
+              dayLabel: 'Schedule date',
+              staffLabel: 'Filter by practitioner',
+              allStaff: 'Everyone',
+              showSchedule: 'Refresh calendar',
+              appointmentTitle: (service, customer) =>
+                `${customer}: ${service}`,
+              appointmentTime: (time, member) => `${member} at ${time}`,
+              phone: (phone) => `Telephone: ${phone}`,
+              email: (email) => `Email address: ${email}`,
+            }}
+          />
+        </Panel>
+      </div>
+      <div id="details">
+        <Panel title={`Reservation ${booked ? 'saved' : 'example'}`}>
+          <AppointmentDetails
+            service="Trim"
+            staff="Alex"
+            day={exampleDate}
+            startTime="09:00"
+            endTime="09:20"
+            duration="20 minutes"
+            price="£20"
+            status="Reserved"
+            messages={{
+              service: 'Treatment',
+              staff: 'Practitioner',
+              day: 'Date',
+              time: 'Hours',
+              duration: 'Length',
+              price: 'Cost',
+              status: 'State',
+              timeRange: (start, end) => `${start} until ${end}`,
+            }}
+          />
+        </Panel>
+      </div>
+      <Panel title="Foundation controls">
+        <form
+          onSubmit={(event) => event.preventDefault()}
+          className="bui-booking-form"
+        >
+          <FormField
+            label="Internal note"
+            description="This demonstrates the reusable field wrapper."
+          >
+            <TextInput name="note" />
+          </FormField>
+          <ActionButton type="submit" variant="secondary">
+            Save note
+          </ActionButton>
+        </form>
+      </Panel>
+    </AppShell>
   );
 }
 

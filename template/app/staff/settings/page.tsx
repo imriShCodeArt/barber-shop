@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
+import { Button } from '@/app/_components/ui/button';
 import { Input } from '@/app/_components/ui/input';
 import { formatPrice } from '@/app/format';
 import type { StaffSettingsView } from '@/src/interface-adapters/controllers/staff/staff.controller';
@@ -39,8 +41,31 @@ export default async function StaffSettingsPage() {
       title="Business settings"
       active="/staff/settings"
       owner={role === 'owner'}
+      businessName={business?.name}
     >
+      <nav
+        aria-label="Settings sections"
+        className="flex flex-wrap gap-2 rounded-md border bg-card p-2"
+      >
+        <Button asChild size="sm" variant="ghost">
+          <Link href="#business">Business</Link>
+        </Button>
+        {business && (
+          <>
+            <Button asChild size="sm" variant="ghost">
+              <Link href="#services">Services</Link>
+            </Button>
+            <Button asChild size="sm" variant="ghost">
+              <Link href="#team">Team and hours</Link>
+            </Button>
+            <Button asChild size="sm" variant="ghost">
+              <Link href="#availability">Time off and closures</Link>
+            </Button>
+          </>
+        )}
+      </nav>
       <StaffSection
+        id="business"
         title={business ? 'Business and booking policy' : 'Set up the business'}
         description="The time zone and currency cannot change after the first appointment."
       >
@@ -50,6 +75,7 @@ export default async function StaffSettingsPage() {
       {business && (
         <>
           <StaffSection
+            id="services"
             title="Services"
             description="Prices and durations are kept on existing appointments when you edit a service."
           >
@@ -73,6 +99,7 @@ export default async function StaffSettingsPage() {
           </StaffSection>
 
           <StaffSection
+            id="team"
             title="Staff and working hours"
             description={`Set assignments and working hours in ${business.timeZone}. Signing in and being bookable are separate.`}
           >
@@ -108,6 +135,7 @@ export default async function StaffSettingsPage() {
           </StaffSection>
 
           <StaffSection
+            id="availability"
             title="Time off and closures"
             description={`Enter start and end times in ${business.timeZone}. Use a closure when the whole business is unavailable.`}
           >

@@ -100,6 +100,13 @@ const STATUS_LABELS: Record<StaffAppointmentView['status'], string> = {
   no_show: 'No-show',
 };
 
+const STATUS_TONES = {
+  confirmed: 'neutral',
+  cancelled: 'danger',
+  completed: 'success',
+  no_show: 'warning',
+} as const;
+
 export function scheduleEntries(
   appointments: StaffAppointmentView[],
   staff: StaffSettingsView['staff'],
@@ -118,6 +125,7 @@ export function scheduleEntries(
     ),
     termsLabel: `${formatDuration(appointment.durationMinutes)} · ${formatPrice(appointment.priceMinor, appointment.currency)}`,
     statusLabel: STATUS_LABELS[appointment.status],
+    statusTone: STATUS_TONES[appointment.status],
     phone: appointment.customer.phone,
     email: appointment.customer.email,
     actions: appointment.status === 'confirmed' && (

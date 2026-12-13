@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionBar, Notice } from '@clearweb/rails-ui';
 import {
   useEffect,
   useRef,
@@ -127,14 +128,22 @@ function AppointmentManager({ id, guestToken }: AppointmentManagementInput) {
   }
 
   if (!details) {
-    return <p role="status">Loading appointment…</p>;
+    return (
+      <div role="status" className="grid gap-3">
+        <p className="font-medium">Loading appointment…</p>
+        <div
+          className="h-28 animate-pulse rounded-md bg-muted"
+          aria-hidden="true"
+        />
+      </div>
+    );
   }
   if (!details.ok) {
     return (
       <div className="flex flex-col gap-3">
-        <p role="alert" className="text-sm text-destructive">
-          {details.error}
-        </p>
+        <Notice tone="error" live="assertive" title="Appointment unavailable">
+          <p>{details.error}</p>
+        </Notice>
         {details.reason !== 'denied' && (
           <Button
             type="button"
@@ -161,14 +170,12 @@ function AppointmentManager({ id, guestToken }: AppointmentManagementInput) {
         showStatus
       />
       {notice && (
-        <p
-          role={notice.error ? 'alert' : 'status'}
-          className={
-            notice.error ? 'text-sm text-destructive' : 'text-sm text-success'
-          }
+        <Notice
+          tone={notice.error ? 'error' : 'success'}
+          live={notice.error ? 'assertive' : 'polite'}
         >
-          {notice.text}
-        </p>
+          <p>{notice.text}</p>
+        </Notice>
       )}
       {data.upcoming && (
         <>
@@ -215,11 +222,11 @@ function AppointmentManager({ id, guestToken }: AppointmentManagementInput) {
             </Button>
             <div id="cancel-confirmation">
               {confirmCancel && (
-                <div className="flex flex-col gap-3">
+                <Notice tone="warning" title="Confirm cancellation">
                   <p className="text-sm" id="cancel-warning">
                     Cancel this appointment? This cannot be undone.
                   </p>
-                  <div className="flex flex-wrap gap-2">
+                  <ActionBar>
                     <Button
                       type="button"
                       variant="outline"
@@ -246,8 +253,8 @@ function AppointmentManager({ id, guestToken }: AppointmentManagementInput) {
                     >
                       Confirm cancellation
                     </Button>
-                  </div>
-                </div>
+                  </ActionBar>
+                </Notice>
               )}
             </div>
           </div>

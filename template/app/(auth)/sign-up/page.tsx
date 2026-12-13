@@ -1,30 +1,26 @@
+import { Panel } from '@clearweb/rails-ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { SignUpForm } from '@/app/(auth)/sign-up/sign-up-form';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/app/_components/ui/card';
+import { AuthShell } from '@/app/_components/app-shell';
 
 export const metadata: Metadata = { title: 'Create an account' };
 
 export default function SignUpPage() {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center px-4 py-8">
-      <Card>
-        <CardHeader>
-          <CardTitle>Create an account</CardTitle>
-          <CardDescription>
-            You will sign in with your email and a password.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+    <AuthShell
+      title="Keep future appointments together"
+      description="An account gives you one place to view and manage appointments you make while signed in."
+    >
+      <Panel
+        title="Create an account"
+        description="Use your email and choose a password with at least eight characters."
+        tone="accent"
+      >
+        <div className="grid gap-5">
           <SignUpForm />
-          <p className="mt-4 text-center text-sm text-muted-foreground">
+          <p className="text-center text-sm text-muted-foreground">
             Already have an account?{' '}
             <Link
               href="/sign-in"
@@ -33,8 +29,14 @@ export default function SignUpPage() {
               Sign in
             </Link>
           </p>
-        </CardContent>
-      </Card>
-    </main>
+          <Link
+            href="/"
+            className="text-center text-sm underline underline-offset-4 hover:text-foreground"
+          >
+            Continue as a guest
+          </Link>
+        </div>
+      </Panel>
+    </AuthShell>
   );
 }

@@ -1,3 +1,4 @@
+import { Notice, StatusBadge } from '@clearweb/rails-ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -21,13 +22,18 @@ export default async function StaffAccessPage() {
   if (!config) return <StaffAccessDenied />;
   if (config.role !== 'owner') return <StaffAccessDenied ownerOnly />;
 
-  const { staff, access } = config;
+  const { business, staff, access } = config;
   const staffNames = Object.fromEntries(
     staff.map((member) => [member.id, member.name]),
   );
 
   return (
-    <StaffPageFrame title="Staff access" active="/staff/access" owner>
+    <StaffPageFrame
+      title="Staff access"
+      active="/staff/access"
+      owner
+      businessName={business?.name}
+    >
       <StaffSection
         title="Accounts with access"
         description="Owners can manage staff access as well as bookings and settings. The business must always have at least one owner."
@@ -45,21 +51,41 @@ export default async function StaffAccessPage() {
             >
               <div>
                 <p className="font-medium">
-                  {staffNames[entry.staffMemberId] ?? 'Staff member'} ·{' '}
-                  {entry.role === 'owner' ? 'Owner' : 'Staff'}
+                  {staffNames[entry.staffMemberId] ?? 'Staff member'}{' '}
+                  <StatusBadge
+                    tone={entry.role === 'owner' ? 'success' : 'neutral'}
+                  >
+                    {entry.role === 'owner' ? 'Owner' : 'Staff'}
+                  </StatusBadge>
                   {entry.isCurrentAccount && ' (you)'}
                 </p>
                 <p className="text-xs break-all text-muted-foreground">
                   Account ID: {entry.accountId}
                 </p>
               </div>
-              <StaffForm
-                action={revokeAccess}
-                submitLabel="Revoke access"
-                announceSuccess
-              >
-                <input type="hidden" name="accountId" value={entry.accountId} />
-              </StaffForm>
+              <details className="rounded-md border p-3">
+                <summary className="cursor-pointer text-sm font-medium">
+                  Review removal
+                </summary>
+                <div className="mt-3 grid max-w-sm gap-3">
+                  <p className="text-sm text-muted-foreground">
+                    Remove management access for{' '}
+                    {staffNames[entry.staffMemberId] ?? 'this staff member'}.
+                    Their account remains available for customer appointments.
+                  </p>
+                  <StaffForm
+                    action={revokeAccess}
+                    submitLabel="Revoke access"
+                    announceSuccess
+                  >
+                    <input
+                      type="hidden"
+                      name="accountId"
+                      value={entry.accountId}
+                    />
+                  </StaffForm>
+                </div>
+              </details>
             </li>
           ))}
         </ul>
@@ -68,6 +94,12 @@ export default async function StaffAccessPage() {
         title="Grant access to an existing account"
         description="Ask the person to sign up and share the account ID shown on their account page."
       >
+        <Notice tone="warning">
+          <p>
+            Granting access lets this account manage all appointments and
+            business settings. Owners can also manage staff access.
+          </p>
+        </Notice>
         {staff.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             Add a staff member in{' '}

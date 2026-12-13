@@ -1,8 +1,10 @@
 'use client';
 
 import {
+  ActionBar,
   BookingForm as BookingFormView,
   DatePicker,
+  Notice,
   ServicePicker,
   StaffPicker,
   TimeSlotPicker,
@@ -223,14 +225,20 @@ export function BookingForm({
         aria-labelledby="booking-confirmed"
         className="flex flex-col gap-4"
       >
-        <h2
-          id="booking-confirmed"
-          tabIndex={-1}
-          ref={(heading) => heading?.focus()}
-          className="text-lg font-semibold text-success focus:outline-none"
-        >
-          Your appointment is booked
-        </h2>
+        <Notice tone="success" live="polite">
+          <h2
+            id="booking-confirmed"
+            tabIndex={-1}
+            ref={(heading) => heading?.focus()}
+            className="text-lg font-semibold focus:outline-none"
+          >
+            Your appointment is booked
+          </h2>
+          <p>
+            Review the confirmed details below. You can manage the appointment
+            without contacting the business.
+          </p>
+        </Notice>
         <AppointmentDetails appointment={appointment} timeZone={timeZone} />
         {guestToken ? (
           <div className="flex flex-col gap-2">
@@ -238,7 +246,7 @@ export function BookingForm({
               Save this private link. Anyone with the link can change or cancel
               this appointment.
             </p>
-            <Button asChild className="self-start">
+            <Button asChild>
               {/* Use a browser navigation so the fragment never enters the app router. */}
               <a
                 href={`${managePath}#${guestToken}`}
@@ -250,20 +258,22 @@ export function BookingForm({
             </Button>
           </div>
         ) : (
-          <Button asChild className="self-start">
+          <Button asChild>
             <Link href={managePath} prefetch={false}>
               Manage appointment
             </Link>
           </Button>
         )}
-        <Button
-          type="button"
-          variant="outline"
-          onClick={startAgain}
-          className="self-start"
-        >
-          Book another appointment
-        </Button>
+        <ActionBar>
+          <Button type="button" variant="outline" onClick={startAgain}>
+            Book another appointment
+          </Button>
+          {accountEmail && (
+            <Button asChild variant="ghost">
+              <Link href="/account">View all appointments</Link>
+            </Button>
+          )}
+        </ActionBar>
       </section>
     );
   }
@@ -273,6 +283,16 @@ export function BookingForm({
       onSubmit={handleSubmit}
       pending={isBooking}
       error={error}
+      progress={{
+        current: !service ? 1 : !staffMember ? 2 : !startsAt ? 3 : 4,
+        label: 'Booking progress',
+        steps: [
+          { label: 'Service', description: 'What would you like to book?' },
+          { label: 'Staff', description: 'Who would you like to see?' },
+          { label: 'Time', description: 'Choose a day and start time.' },
+          { label: 'Review', description: 'Add your details and confirm.' },
+        ],
+      }}
       contact={
         detailsOpen && times.status !== 'idle'
           ? {
@@ -286,10 +306,26 @@ export function BookingForm({
           : undefined
       }
       summary={
-        startsAt && service && staffMember
-          ? `${service.name} with ${staffMember.name} on ${formatDay(startsAt, timeZone)} at ${formatTime(startsAt, timeZone)}, ${formatPrice(service.priceMinor, currency)}.`
-          : undefined
+        startsAt && service && staffMember ? (
+          <div className="booking-review">
+            <strong>Review your appointment</strong>
+            <span>
+              {service.name} with {staffMember.name}
+            </span>
+            <span>
+              {formatDay(startsAt, timeZone)} at{' '}
+              {formatTime(startsAt, timeZone)} ·{' '}
+              {formatDuration(service.durationMinutes)}
+            </span>
+            <span>{formatPrice(service.priceMinor, currency)}</span>
+          </div>
+        ) : undefined
       }
+      messages={{
+        contactLegend: 'Your details',
+        submit: 'Confirm appointment',
+        submitting: 'Confirming…',
+      }}
     >
       <ServicePicker
         name="service"
@@ -301,6 +337,7 @@ export function BookingForm({
           label: candidate.name,
           details: `${formatDuration(candidate.durationMinutes)} · ${formatPrice(candidate.priceMinor, currency)}`,
         }))}
+        messages={{ legend: 'Service' }}
       />
       {service && (
         <StaffPicker
@@ -312,6 +349,7 @@ export function BookingForm({
             value: candidate.id,
             label: candidate.name,
           }))}
+          messages={{ legend: 'Staff member' }}
         />
       )}
       {service && staffMember && (
@@ -324,6 +362,7 @@ export function BookingForm({
             onChange={chooseDate}
             timeZone={timeZone}
             disabled={isBooking}
+            messages={{ legend: 'Day', label: 'Day' }}
           />
           <TimeSlotPicker
             name="time"
@@ -341,6 +380,7 @@ export function BookingForm({
                   }
                 : times
             }
+            messages={{ legend: 'Time' }}
           />
         </>
       )}

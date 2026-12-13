@@ -36,3 +36,19 @@ export function clockTime(minutes: number) {
   const minute = String(minutes % 60).padStart(2, '0');
   return `${hour}:${minute}`;
 }
+
+export function shiftLocalDate(localDate: string, days: number) {
+  const date = new Date(`${localDate}T12:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+export function displayLocalDate(localDate: string) {
+  return new Intl.DateTimeFormat('en', {
+    timeZone: 'UTC',
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(new Date(`${localDate}T12:00:00.000Z`));
+}

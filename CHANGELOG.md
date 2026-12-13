@@ -19,6 +19,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `ui` package: styled booking pickers and form, appointment details, and a staff schedule. The template supplies one theme for its pages and packaged components; apps can override component copy or replace components individually.
 - A first-time setup command that initializes an empty database and issues a single-use owner password link, plus a [standalone delivery and upgrade guide](DELIVERY.md).
 - Release artifacts for `@clearweb/rails`, `@clearweb/rails-postgres`, and `@clearweb/rails-ui`, with a check that installs and builds them outside the workspace.
+- Rails UI 0.2 application foundations: customer and staff shells, page headers, panels, notices, empty states, status badges, action bars, task progress, native form controls and richer schedule composition. The additions preserve the 0.1 component props and theme tokens, so existing apps need no source changes.
+- A responsive default customer experience across booking, accounts, authentication and appointment management, plus a schedule-first staff workspace with day navigation, settings navigation, conflict recovery and reviewed access removal.
+- The [UI specification](UI_SPEC.md) and browser checks for the untouched customer and management experience on phone and desktop.
 
 ### Changed
 

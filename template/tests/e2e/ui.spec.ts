@@ -11,12 +11,26 @@ test('all UI components use app copy and expose their keyboard and screen-reader
   const trim = service.getByRole('radio', { name: /^Trim 20 minutes/ });
   const cut = service.getByRole('radio', { name: /^Cut 30 minutes/ });
   await page.keyboard.press('Tab');
+  await expect(
+    page.getByRole('link', { name: 'Skip to main content' }),
+  ).toBeFocused();
+  for (
+    let stop = 0;
+    stop < 8 &&
+    !(await trim.evaluate((element) => element === document.activeElement));
+    stop++
+  ) {
+    await page.keyboard.press('Tab');
+  }
   await expect(trim).toBeFocused();
   await expect(trim.locator('..')).toHaveCSS('outline-style', 'solid');
   await page.keyboard.press('Space');
   await page.keyboard.press('ArrowRight');
   await expect(cut).toBeChecked();
   await expect(cut).toBeFocused();
+  await expect(
+    page.getByRole('navigation', { name: 'Progress' }),
+  ).toContainText('Practitioner');
 
   await page.keyboard.press('Tab');
   await expect(page.getByRole('radio', { name: 'Alex' })).toBeFocused();
@@ -117,6 +131,26 @@ test('all UI components use app copy and expose their keyboard and screen-reader
   await expect(filter).toHaveValue('alex');
   await page.goto(`${fixture}/?empty`);
   await expect(page.getByText('No reservations.')).toBeVisible();
+  await expect(page.getByLabel('Internal note')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save note' })).toBeVisible();
+});
+
+test('the application foundation adapts without horizontal overflow', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto(fixture);
+  await expect(
+    page.getByRole('heading', { name: 'Booking components' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('navigation', { name: 'Primary navigation' }),
+  ).toBeVisible();
+  const widths = await page.evaluate(() => ({
+    document: document.documentElement.scrollWidth,
+    viewport: document.documentElement.clientWidth,
+  }));
+  expect(widths.document).toBeLessThanOrEqual(widths.viewport);
 });
 
 test('a custom service component leaves the other packaged components working', async ({
@@ -167,6 +201,6 @@ test('changing only template theme tokens styles both its page and the package',
   await expect(tile).toHaveCSS('padding-inline-start', '18px');
   await expect(tile).toHaveCSS('font-family', 'Georgia, serif');
   await expect(main).toHaveCSS('color', 'rgb(24, 13, 30)');
-  await expect(main).toHaveCSS('padding-inline-start', '24px');
+  await expect(main).toHaveCSS('padding-inline-start', '36px');
   await expect(main).toHaveCSS('font-family', 'Georgia, serif');
 });

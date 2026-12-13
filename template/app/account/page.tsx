@@ -1,18 +1,14 @@
+import { BusinessNotSetUpError } from '@clearweb/rails';
+import { ActionBar, EmptyState, PageHeader, Panel } from '@clearweb/rails-ui';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { signOut } from '@/app/(auth)/actions';
+import { CustomerShell } from '@/app/_components/app-shell';
 import { AppointmentDetails } from '@/app/_components/appointment-details';
 import { Button } from '@/app/_components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/app/_components/ui/card';
 import { SESSION_COOKIE } from '@/config';
 import { getInjection } from '@/di/container';
 import { UnauthenticatedError } from '@/src/entities/errors/auth';
@@ -33,6 +29,15 @@ async function loadAccount() {
     if (error instanceof UnauthenticatedError) {
       return undefined;
     }
+    throw error;
+  }
+}
+
+async function loadBusiness() {
+  try {
+    return await getInjection('IGetBookingOptionsController')();
+  } catch (error) {
+    if (error instanceof BusinessNotSetUpError) return undefined;
     throw error;
   }
 }
@@ -74,52 +79,81 @@ export default async function AccountPage() {
   }
 
   const { appointments } = account;
-  const timeZone = appointments.length
-    ? (await getInjection('IGetBookingOptionsController')()).timeZone
-    : '';
+  const business = await loadBusiness();
+  const timeZone = business?.timeZone ?? '';
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-col px-4 py-8">
-      <Card>
-        <CardHeader>
-          <CardTitle>Your account</CardTitle>
-          <CardDescription>Signed in as {account.email}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <p className="text-sm break-all text-muted-foreground">
-            Account ID:{' '}
-            <code data-testid="account-id">{account.accountId}</code>
-          </p>
-          <section aria-labelledby="upcoming" className="flex flex-col gap-3">
-            <h2 id="upcoming" className="text-lg font-semibold">
-              Upcoming appointments
-            </h2>
-            {appointments.length ? (
-              <AppointmentList
-                appointments={appointments}
-                timeZone={timeZone}
-              />
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                You have no upcoming appointments.
-              </p>
-            )}
-          </section>
-          <div className="flex flex-wrap items-center gap-2">
+    <CustomerShell
+      businessName={business?.businessName}
+      current="account"
+      signedIn
+    >
+      <PageHeader
+        eyebrow="Customer account"
+        title="Your appointments"
+        description={`Signed in as ${account.email}. Manage confirmed visits or start a new booking.`}
+        actions={
+          <Button asChild>
+            <Link href="/">Book an appointment</Link>
+          </Button>
+        }
+      />
+      <div className="account-grid">
+        <Panel
+          title="Upcoming appointments"
+          description="Confirmed appointments appear here until their start time."
+        >
+          {appointments.length && timeZone ? (
+            <AppointmentList appointments={appointments} timeZone={timeZone} />
+          ) : (
+            <EmptyState
+              title="You have no upcoming appointments"
+              description="When you book while signed in, the appointment will appear here automatically."
+              action={
+                <Button asChild>
+                  <Link href="/">Find an appointment</Link>
+                </Button>
+              }
+            />
+          )}
+        </Panel>
+
+        <aside className="booking-aside" aria-label="Account options">
+          <Panel title="Account details" tone="muted">
+            <div className="grid gap-3 text-sm">
+              <div>
+                <p className="font-medium">Email</p>
+                <p className="break-all text-muted-foreground">
+                  {account.email}
+                </p>
+              </div>
+              <div>
+                <p className="font-medium">Account ID</p>
+                <code
+                  className="block break-all text-xs text-muted-foreground"
+                  data-testid="account-id"
+                >
+                  {account.accountId}
+                </code>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Share this only with a business owner who is granting staff
+                  access.
+                </p>
+              </div>
+            </div>
+          </Panel>
+          <ActionBar>
             <form action={signOut}>
               <Button type="submit" variant="outline">
                 Sign out
               </Button>
             </form>
             <Button asChild variant="ghost">
-              <Link href="/">Book an appointment</Link>
-            </Button>
-            <Button asChild variant="ghost">
               <Link href="/staff">Staff area</Link>
             </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </main>
+          </ActionBar>
+        </aside>
+      </div>
+    </CustomerShell>
   );
 }

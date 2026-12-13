@@ -1,12 +1,22 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
 import './globals.css';
 import '@clearweb/rails-ui/styles.css';
 
 export const metadata: Metadata = {
-  title: 'Book an appointment',
-  description: 'Choose a service, a staff member and a time.',
+  title: {
+    default: 'Book an appointment',
+    template: '%s · Appointment booking',
+  },
+  description:
+    'Book and manage appointments, or sign in to the staff workspace.',
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  colorScheme: 'light dark',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
