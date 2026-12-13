@@ -3,9 +3,12 @@
 import { Label } from '@radix-ui/react-label';
 import { useId, type ComponentProps, type ReactNode } from 'react';
 
+import { ProgressSteps, type ProgressStepsProps } from './foundation.js';
+
 export type BookingFormProps = {
   /** Place the pickers here, in the order they should be used. */
   children: ReactNode;
+  progress?: ProgressStepsProps;
   contact?: {
     defaultEmail?: string;
     savedToAccount?: boolean;
@@ -33,6 +36,7 @@ export type BookingFormProps = {
 
 export function BookingForm({
   children,
+  progress,
   contact,
   summary,
   onSubmit,
@@ -44,6 +48,7 @@ export function BookingForm({
   const note = `${id}-contact`;
   return (
     <form className="bui-booking-form" onSubmit={onSubmit}>
+      {progress && <ProgressSteps {...progress} />}
       {children}
       {contact && (
         <fieldset className="bui-group" disabled={pending}>
@@ -108,7 +113,7 @@ export function BookingForm({
       </p>
       {summary !== undefined && (
         <div className="bui-summary">
-          <p>{summary}</p>
+          <div className="bui-summary-content">{summary}</div>
           <button
             type="submit"
             className="bui-button"

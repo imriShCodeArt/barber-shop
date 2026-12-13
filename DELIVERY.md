@@ -43,7 +43,7 @@ Setup writes only to an empty database. A failure rolls back the account and boo
 
 With hosting and database accounts already created, start the timer before scaffolding. Follow the steps above on a fresh database and complete a test booking using made-up data at the production URL. Record the repository, URL, elapsed time and booking outcome in the relevant delivery issue. The target is under 10 minutes. See the [Phase 5 result](https://github.com/imriShCodeArt/barber-shop/issues/92#issuecomment-7671355443).
 
-## Review the default app before branding (proposed)
+## Review the default app before branding
 
 For the [Phase 6 review](https://github.com/imriShCodeArt/barber-shop/issues/102), keep the generated app unchanged after setup. The timer stops at the first booking. Use the [experience checks](UI_SPEC.md#acceptance-checks) to walk through customer self-service, a staff shift and owner settings on phone and desktop. Record the package versions, any places where guidance was needed and the result of each task. Use only made-up data and omit private links from evidence.
 

@@ -1,3 +1,4 @@
+import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 async function selectChoice(page: Page, name: string | RegExp) {
@@ -28,7 +29,7 @@ async function book(page: Page, name: string, email: string, time: string) {
   await page.getByLabel('Name', { exact: true }).fill(name);
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page
-    .getByRole('button', { name: 'Book appointment', exact: true })
+    .getByRole('button', { name: 'Confirm appointment', exact: true })
     .click();
   await expect(
     page.getByRole('heading', { name: 'Your appointment is booked' }),
@@ -54,6 +55,29 @@ async function setOwnerPassword(page: Page, hash: string, password: string) {
   await page.getByLabel('Repeat the password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Set password', exact: true }).click();
 }
+
+test('the default customer experience is responsive and accessible', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(
+    page.getByRole('heading', { name: 'Book with Example Studio' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('navigation', { name: 'Primary navigation' }),
+  ).toBeVisible();
+  const widths = await page.evaluate(() => ({
+    document: document.documentElement.scrollWidth,
+    viewport: document.documentElement.clientWidth,
+  }));
+  expect(widths.document).toBeLessThanOrEqual(widths.viewport);
+  const scan = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(scan.violations).toEqual([]);
+});
 
 test('books as a guest and opens the private link without signing in', async ({
   page,
@@ -101,7 +125,7 @@ test('a guest booking is not claimed by signing up with the same contact email',
   await book(page, 'Unlinked Guest', 'unlinked@example.test', '11:00');
   await signUp(page, 'unlinked@example.test');
   await expect(
-    page.getByText('You have no upcoming appointments.'),
+    page.getByRole('heading', { name: 'You have no upcoming appointments' }),
   ).toBeVisible();
 });
 
@@ -128,12 +152,13 @@ test('an owner grants staff access, and staff can book off-grid and see schedule
   browser,
   baseURL,
 }) => {
-  const staff = await browser.newPage({ baseURL });
+  const staffContext = await browser.newContext({ baseURL });
+  const staff = await staffContext.newPage();
   await signUp(staff, 'staff@example.test');
   const staffId = await staff.getByTestId('account-id').innerText();
   await staff.goto('/staff');
   await expect(
-    staff.getByText(/This account does not have staff access/),
+    staff.getByRole('heading', { name: 'No staff access' }),
   ).toBeVisible();
 
   const hash = process.env.BROWSER_TEST_OWNER_HASH;
@@ -168,6 +193,10 @@ test('an owner grants staff access, and staff can book off-grid and see schedule
   await expect(
     staff.getByRole('heading', { name: 'Staff schedule' }),
   ).toBeVisible();
+  const staffScan = await new AxeBuilder({ page: staff })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(staffScan.violations).toEqual([]);
   const day = staff.getByLabel('Day', { exact: true });
   const baseDate = await day.inputValue();
   const date = new Date(`${baseDate}T00:00:00.000Z`);
@@ -227,14 +256,13 @@ test('an owner grants staff access, and staff can book off-grid and see schedule
   ).toBeVisible();
 
   await owner.reload();
-  const staffRow = owner
-    .getByRole('listitem')
-    .filter({ hasText: 'Alex · Staff' });
+  const staffRow = owner.getByRole('listitem').filter({ hasText: 'Alex' });
+  await staffRow.getByText('Review removal', { exact: true }).click();
   await staffRow.getByRole('button', { name: 'Revoke access' }).click();
   await expect(owner.getByText('Staff access revoked.')).toBeVisible();
   await staff.goto('/staff');
   await expect(
-    staff.getByText(/This account does not have staff access/),
+    staff.getByRole('heading', { name: 'No staff access' }),
   ).toBeVisible();
-  await staff.close();
+  await staffContext.close();
 });

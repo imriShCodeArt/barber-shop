@@ -1,5 +1,6 @@
 'use client';
 
+import { Notice } from '@clearweb/rails-ui';
 import {
   useActionState,
   useEffect,
@@ -64,9 +65,9 @@ function OwnerSetupLink() {
 
   if (!token) {
     return (
-      <p role="alert" className="text-sm text-destructive">
-        Open the complete owner setup link from the operator.
-      </p>
+      <Notice tone="error" live="assertive">
+        <p>Open the complete owner setup link from the operator.</p>
+      </Notice>
     );
   }
   return <PasswordForm key={token} token={token} />;
@@ -82,7 +83,11 @@ function PasswordForm({ token }: { token: string }) {
   );
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form
+      action={formAction}
+      className="flex flex-col gap-4"
+      aria-busy={isPending}
+    >
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="password">Password</Label>
         <Input
@@ -110,10 +115,12 @@ function PasswordForm({ token }: { token: string }) {
           required
         />
       </div>
-      <p role="alert" className="text-sm text-destructive empty:hidden">
-        {error}
-      </p>
-      <Button type="submit" disabled={isPending}>
+      {error && (
+        <Notice tone="error" live="assertive">
+          <p>{error}</p>
+        </Notice>
+      )}
+      <Button type="submit" disabled={isPending} aria-busy={isPending}>
         {isPending ? 'Setting your password…' : 'Set password'}
       </Button>
     </form>

@@ -4,6 +4,35 @@ export {
 } from './appointment-details.js';
 export { BookingForm, type BookingFormProps } from './booking-form.js';
 export {
+  ActionButton,
+  FormField,
+  SelectInput,
+  TextInput,
+  type ActionButtonProps,
+  type FormFieldProps,
+  type SelectInputProps,
+  type TextInputProps,
+} from './controls.js';
+export {
+  ActionBar,
+  AppShell,
+  EmptyState,
+  Notice,
+  PageHeader,
+  Panel,
+  ProgressSteps,
+  StatusBadge,
+  type ActionBarProps,
+  type AppShellProps,
+  type EmptyStateProps,
+  type NoticeProps,
+  type PageHeaderProps,
+  type PanelProps,
+  type ProgressStep,
+  type ProgressStepsProps,
+  type StatusBadgeProps,
+} from './foundation.js';
+export {
   DatePicker,
   ServicePicker,
   StaffPicker,

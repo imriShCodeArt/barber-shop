@@ -25,16 +25,16 @@ To run it, see [Development commands](CONTRIBUTING.md#development-commands).
 
 An earlier implementation with a different structure is kept in the Git history. See [Earlier work](ROADMAP.md#earlier-work) in the roadmap.
 
-## Proposed next step
+## Current work
 
-[Phase 6](ROADMAP.md#phase-6-ui-foundation-and-template-experience) aims to make a fresh app ready to use after business setup alone. The optional UI package would cover shared navigation, forms, feedback and richer appointment views. The template would show how they fit together in a guided customer journey and a schedule-first staff workspace. The [UI specification](UI_SPEC.md) explains how to verify the defaults before any client branding.
+[Phase 6](ROADMAP.md#phase-6-ui-foundation-and-template-experience) makes a fresh app ready to use after business setup alone. Rails UI 0.2 adds shared application structure, form controls, feedback and richer appointment views. The template composes them into a guided customer journey and a schedule-first staff workspace. The [UI specification](UI_SPEC.md) explains how to verify the defaults before any client branding.
 
 ## Documentation
 
 | Document | Answers |
 | --- | --- |
 | [Product specification](PRODUCT_SPEC.md) | What the template and packages must do, and how success is measured |
-| [UI specification](UI_SPEC.md) | Proposed customer, staff and owner journeys, visual design and acceptance checks |
+| [UI specification](UI_SPEC.md) | Customer, staff and owner journeys, visual design and acceptance checks |
 | [Domain model](DOMAIN_MODEL.md) | The concepts in a booking app and the rules between them |
 | [Architecture](ARCHITECTURE.md) | How the repository, packages and template are structured, and which decisions were made |
 | [Roadmap](ROADMAP.md) | The order of work up to version 1.0 |

@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react';
 
+import { StatusBadge, type StatusBadgeProps } from './foundation.js';
 import type { ChoiceOption } from './pickers.js';
 
 export type ScheduleEntry = {
@@ -11,6 +12,7 @@ export type ScheduleEntry = {
   timeLabel: string;
   termsLabel: string;
   statusLabel: string;
+  statusTone?: StatusBadgeProps['tone'];
   phone?: string | null;
   email?: string | null;
   actions?: ReactNode;
@@ -18,6 +20,9 @@ export type ScheduleEntry = {
 
 export type StaffScheduleProps = {
   appointments: readonly ScheduleEntry[];
+  toolbar?: ReactNode;
+  summary?: ReactNode;
+  emptyAction?: ReactNode;
   filters?: {
     action: string;
     date: string;
@@ -40,12 +45,21 @@ export type StaffScheduleProps = {
 
 export function StaffSchedule({
   appointments,
+  toolbar,
+  summary,
+  emptyAction,
   filters,
   messages,
 }: StaffScheduleProps) {
   const id = useId();
   return (
     <div className="bui-schedule">
+      {(toolbar || summary) && (
+        <div className="bui-schedule-toolbar">
+          {toolbar}
+          {summary && <p className="bui-schedule-summary">{summary}</p>}
+        </div>
+      )}
       {filters && (
         <form
           action={filters.action}
@@ -94,10 +108,13 @@ export function StaffSchedule({
         </p>
       )}
       {appointments.length === 0 ? (
-        <p className="bui-secondary">
-          {messages?.empty ??
-            'No appointments match this day and staff filter.'}
-        </p>
+        <div className="bui-schedule-empty">
+          <p className="bui-secondary">
+            {messages?.empty ??
+              'No appointments match this day and staff filter.'}
+          </p>
+          {emptyAction}
+        </div>
       ) : (
         <ol role="list" className="bui-schedule-list">
           {appointments.map((entry) => (
@@ -123,7 +140,9 @@ export function StaffSchedule({
                   </p>
                   <p className="bui-secondary">{entry.termsLabel}</p>
                 </div>
-                <p className="bui-status-badge">{entry.statusLabel}</p>
+                <StatusBadge tone={entry.statusTone}>
+                  {entry.statusLabel}
+                </StatusBadge>
               </div>
               {(entry.phone || entry.email) && (
                 <p className="bui-schedule-contact">

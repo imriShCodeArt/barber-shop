@@ -1,8 +1,15 @@
+import {
+  AppShell,
+  EmptyState,
+  FormField,
+  PageHeader,
+  Panel,
+  SelectInput,
+} from '@clearweb/rails-ui';
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { Button } from '@/app/_components/ui/button';
-import { Card } from '@/app/_components/ui/card';
 
 import { StaffNotices } from './staff-form';
 
@@ -12,43 +19,64 @@ export function StaffPageFrame({
   title,
   active,
   owner,
+  businessName,
   children,
 }: {
   title: string;
   active?: StaffRoute;
   owner?: boolean;
+  businessName?: string;
   children: ReactNode;
 }) {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8">
-      <header className="flex flex-col gap-3">
-        <h1 className="text-3xl font-semibold">{title}</h1>
-        <nav aria-label="Staff workspace" className="flex flex-wrap gap-2">
-          {active && (
-            <>
-              <StaffNavLink href="/staff" current={active}>
-                Schedule
+    <AppShell
+      variant="staff"
+      navigationLabel="Staff workspace"
+      brand={
+        <Link href="/staff">
+          <span className="app-brand-mark" aria-hidden="true" />
+          <span>{businessName ?? 'Staff workspace'}</span>
+        </Link>
+      }
+      navigation={
+        active ? (
+          <>
+            <StaffNavLink href="/staff" current={active}>
+              Schedule
+            </StaffNavLink>
+            <StaffNavLink href="/staff/settings" current={active}>
+              Settings
+            </StaffNavLink>
+            {owner && (
+              <StaffNavLink href="/staff/access" current={active}>
+                Access
               </StaffNavLink>
-              <StaffNavLink href="/staff/settings" current={active}>
-                Settings
-              </StaffNavLink>
-              {owner && (
-                <StaffNavLink href="/staff/access" current={active}>
-                  Staff access
-                </StaffNavLink>
-              )}
-            </>
-          )}
-          <Button asChild size="sm" variant="ghost">
-            <Link href="/account">My account</Link>
-          </Button>
-          <Button asChild size="sm" variant="ghost">
-            <Link href="/">Customer booking</Link>
-          </Button>
-        </nav>
-      </header>
+            )}
+          </>
+        ) : undefined
+      }
+      utilities={
+        <>
+          <Link href="/account">Account</Link>
+          <Link href="/">Booking page</Link>
+        </>
+      }
+    >
+      <PageHeader
+        eyebrow="Management workspace"
+        title={title}
+        description={
+          active === '/staff'
+            ? 'Run the day, create appointments and act on schedule changes.'
+            : active === '/staff/settings'
+              ? 'Keep services, the team and availability up to date.'
+              : active === '/staff/access'
+                ? 'Control who can sign in to the management workspace.'
+                : undefined
+        }
+      />
       <StaffNotices>{children}</StaffNotices>
-    </main>
+    </AppShell>
   );
 }
 
@@ -62,15 +90,9 @@ function StaffNavLink({
   children: ReactNode;
 }) {
   return (
-    <Button
-      asChild
-      size="sm"
-      variant={href === current ? 'default' : 'outline'}
-    >
-      <Link aria-current={href === current ? 'page' : undefined} href={href}>
-        {children}
-      </Link>
-    </Button>
+    <Link aria-current={href === current ? 'page' : undefined} href={href}>
+      {children}
+    </Link>
   );
 }
 
@@ -84,38 +106,40 @@ export function StaffAccessDenied({
       title="Staff area"
       active={ownerOnly ? '/staff/access' : undefined}
     >
-      <Card className="p-5">
-        <p>
-          {ownerOnly
+      <EmptyState
+        title={ownerOnly ? 'Owner access required' : 'No staff access'}
+        description={
+          ownerOnly
             ? 'Only an owner can grant or revoke staff access.'
-            : 'This account does not have staff access. Ask the owner to grant access to your existing account.'}
-        </p>
-      </Card>
+            : 'Ask the owner to grant access to this existing account. Signing up does not create staff access.'
+        }
+        action={
+          <Button asChild variant="outline">
+            <Link href="/account">Return to your account</Link>
+          </Button>
+        }
+      />
     </StaffPageFrame>
   );
 }
 
 export function StaffSection({
+  id,
   title,
   description,
   children,
 }: {
+  id?: string;
   title: string;
   description?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <Card>
-      <section className="flex flex-col gap-4 p-5">
-        <div className="space-y-1">
-          <h2 className="text-xl font-semibold">{title}</h2>
-          {description && (
-            <p className="text-sm text-muted-foreground">{description}</p>
-          )}
-        </div>
-        {children}
-      </section>
-    </Card>
+    <div id={id} className="scroll-mt-24">
+      <Panel title={title} description={description}>
+        <div className="grid gap-4">{children}</div>
+      </Panel>
+    </div>
   );
 }
 
@@ -126,19 +150,9 @@ export function Field({
   label: string;
   children: ReactNode;
 }) {
-  return (
-    <label className="flex min-w-0 flex-col gap-1.5 text-sm font-medium">
-      {label}
-      {children}
-    </label>
-  );
+  return <FormField label={label}>{children}</FormField>;
 }
 
 export function StaffSelect(props: ComponentProps<'select'>) {
-  return (
-    <select
-      className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
-      {...props}
-    />
-  );
+  return <SelectInput {...props} />;
 }

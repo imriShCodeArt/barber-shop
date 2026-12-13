@@ -14,14 +14,15 @@ Open the one-time link privately to set the owner password. Keep the setup file,
 
 ## Explore the default app
 
+- Shared customer navigation is in `app/_components/app-shell.tsx`; the staff frame is in `app/staff/staff-ui.tsx`. Both compose `AppShell`, `PageHeader`, `Panel`, feedback and empty states from Rails UI while keeping routes and access decisions in this app.
 - Customer booking starts at `/` (`app/page.tsx` and `app/booking-form.tsx`). The page supplies the business name and booking options. The form composes the service, staff, date and time pickers and shows the confirmed visit.
 - Signed-in customers find upcoming visits at `/account`. `app/manage/[id]` handles appointment changes for accounts and guests with their private link. Sign-in, sign-up and owner setup are in `app/(auth)`.
-- Staff start at `/staff` (`app/staff/page.tsx`). The schedule uses app-supplied filters and actions. Business, services, staff and hours are under `/staff/settings`; owners manage access at `/staff/access`.
+- Staff start at `/staff` (`app/staff/page.tsx`). The schedule opens on the business-local day with previous, today and next navigation, filters and app-supplied actions. Business, services, staff and hours are under `/staff/settings`; owners manage access at `/staff/access`.
 
 ## Customize the experience
 
 1. Configure the business through setup and staff settings. You do not need to hard-code services, staff, prices or schedules.
-2. Start with `app/globals.css` for branding. Set the light and dark colours, font, spacing and radius. Check both booking and staff pages. `app/layout.tsx` already loads the packaged stylesheet.
+2. Start with `app/globals.css` for branding. Set the light and dark colours, font, spacing and radius. The same tokens style customer, authentication and staff pages. `app/layout.tsx` already loads the packaged stylesheet.
 3. Change headings, navigation and flow in `app`. For component copy, pass `messages` to the relevant component. The [Rails UI guide](https://github.com/imriShCodeArt/barber-shop/blob/main/packages/ui/README.md) documents the theme and shows how to replace `ServicePicker` independently.
 4. Keep controller calls in the app and booking rules in the logic packages. Upgrading a package does not replace your pages, theme or sign-in code.
 

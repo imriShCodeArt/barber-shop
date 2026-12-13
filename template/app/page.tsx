@@ -1,15 +1,11 @@
 import { BusinessNotSetUpError } from '@clearweb/rails';
+import { EmptyState, Notice, PageHeader, Panel } from '@clearweb/rails-ui';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { connection } from 'next/server';
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/app/_components/ui/card';
+import { CustomerShell } from '@/app/_components/app-shell';
+import { Button } from '@/app/_components/ui/button';
 import { BookingForm } from '@/app/booking-form';
 import { SESSION_COOKIE } from '@/config';
 import { getInjection } from '@/di/container';
@@ -54,38 +50,99 @@ export default async function BookingPage() {
   ]);
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 py-8">
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            {options ? options.businessName : 'Not set up yet'}
-          </CardTitle>
-          <CardDescription>
-            {options
-              ? 'Book an appointment in a few steps.'
-              : 'This business is not taking online bookings yet.'}
-          </CardDescription>
-        </CardHeader>
-        {options && (
-          <CardContent>
-            {options.services.length > 0 ? (
-              <BookingForm options={options} accountEmail={accountEmail} />
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                There is nothing to book online at the moment.
-              </p>
-            )}
-          </CardContent>
-        )}
-      </Card>
-      <p className="text-center text-sm text-muted-foreground">
-        <Link
-          href={accountEmail ? '/account' : '/sign-in'}
-          className="underline underline-offset-4 hover:text-foreground"
-        >
-          {accountEmail ? 'Your account' : 'Sign in'}
-        </Link>
-      </p>
-    </main>
+    <CustomerShell
+      businessName={options?.businessName}
+      current="booking"
+      signedIn={Boolean(accountEmail)}
+    >
+      <PageHeader
+        eyebrow="Online booking"
+        title={options ? `Book with ${options.businessName}` : 'Online booking'}
+        description={
+          options
+            ? 'Choose a service, a team member and a time that works for you. You can review everything before booking.'
+            : 'This business has not finished setting up online appointments.'
+        }
+        actions={
+          accountEmail ? (
+            <Button asChild variant="outline">
+              <Link href="/account">View your appointments</Link>
+            </Button>
+          ) : undefined
+        }
+      />
+
+      {!options ? (
+        <EmptyState
+          title="Online booking is not ready yet"
+          description="The business needs to finish setup before customers can choose an appointment."
+          action={
+            <Button asChild>
+              <Link href="/sign-in">Staff sign in</Link>
+            </Button>
+          }
+        />
+      ) : options.services.length === 0 ? (
+        <EmptyState
+          title="Nothing is available to book online"
+          description="Please check again later or contact the business directly."
+          action={
+            accountEmail ? (
+              <Button asChild variant="outline">
+                <Link href="/account">View your appointments</Link>
+              </Button>
+            ) : undefined
+          }
+        />
+      ) : (
+        <div className="booking-layout">
+          <Panel
+            title="Choose your appointment"
+            description={`Times are shown in ${options.timeZone}. Your choices stay visible until you confirm.`}
+          >
+            <BookingForm options={options} accountEmail={accountEmail} />
+          </Panel>
+
+          <aside className="booking-aside" aria-label="Booking information">
+            <Panel title="Before you book" tone="muted">
+              <ul className="booking-tips">
+                <li>Prices and durations are confirmed when you book.</li>
+                <li>You can change your choices before submitting.</li>
+                <li>
+                  {accountEmail
+                    ? 'This appointment will appear in your account.'
+                    : 'Guests receive a private management link after booking.'}
+                </li>
+              </ul>
+            </Panel>
+            <Notice title="Need to come back later?">
+              {accountEmail ? (
+                <p>
+                  Your confirmed appointments are always available from{' '}
+                  <Link
+                    className="underline underline-offset-4"
+                    href="/account"
+                  >
+                    your account
+                  </Link>
+                  .
+                </p>
+              ) : (
+                <p>
+                  You can book without an account, or{' '}
+                  <Link
+                    className="underline underline-offset-4"
+                    href="/sign-up"
+                  >
+                    create one
+                  </Link>{' '}
+                  to keep future appointments together.
+                </p>
+              )}
+            </Notice>
+          </aside>
+        </div>
+      )}
+    </CustomerShell>
   );
 }

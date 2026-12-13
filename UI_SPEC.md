@@ -1,10 +1,10 @@
 # Default app experience and UI foundation
 
-**Proposed for founder review** · [Phase 6](ROADMAP.md#phase-6-ui-foundation-and-template-experience) · [Tracking issue](https://github.com/imriShCodeArt/barber-shop/issues/99)
+**Status:** Accepted for Phase 6 implementation by the founder on 13 December 2026. · [Phase 6](ROADMAP.md#phase-6-ui-foundation-and-template-experience) · [Tracking issue](https://github.com/imriShCodeArt/barber-shop/issues/99)
 
 Start with a fresh app, configure a business and leave the theme and source untouched. Could a customer book on a phone, a staff member run a busy day and an owner finish setup without someone explaining the interface? That is the first test. Rebranding comes second.
 
-This proposal details the [product specification](PRODUCT_SPEC.md#default-experience-proposed). The [domain model](DOMAIN_MODEL.md) governs which actions are allowed. The [package guide](packages/ui/README.md) lists today's exports. No new API, dependency or booking policy is decided here.
+This document details the [product specification](PRODUCT_SPEC.md#default-experience). The [domain model](DOMAIN_MODEL.md) governs which actions are allowed. The [package guide](packages/ui/README.md) lists the implemented exports. No booking policy is decided here.
 
 ## Visual design and navigation
 

@@ -110,7 +110,7 @@ A feature that only one client needs goes in the same folders of that client's r
 - Each component takes its visible text from a messages object, with English defaults.
 - To replace a component, a page imports the app's own component instead. Each component's props are documented so that a replacement can accept the same data.
 
-### Proposed Phase 6 composition
+### Phase 6 UI composition
 
 The [UI specification](UI_SPEC.md) expands what can be built from `ui` without changing the [dependency rules](#dependency-rules). Keep three responsibilities separate:
 
@@ -120,7 +120,7 @@ The [UI specification](UI_SPEC.md) expands what can be built from `ui` without c
 
 For example, a schedule filter can render supplied choices and a selected day. The app maps them to navigation, keeps the filter after an edit and requests the updated schedule. `core` decides whether the edit is allowed. A developer can replace the filter without rewriting the page's controller or the rule.
 
-Review public API proposals before implementation. Preserve existing props, messages, theme variables, stylesheet imports and defaults for compatible upgrades. New patterns should work with an existing theme. Changes that require app edits follow the [major upgrade policy](#upgrades). This proposal introduces no new layer, package, dependency or required provider.
+Review further public API proposals before implementation. Preserve existing props, messages, theme variables, stylesheet imports and defaults for compatible upgrades. New patterns work with an existing theme. Phase 6 introduces no new layer, package, dependency or required provider. Changes that require app edits follow the [major upgrade policy](#upgrades).
 
 ## Creating and deploying a delivered app
 
@@ -136,7 +136,7 @@ After setup, staff change everything in the app. The setup file is not read agai
 
 The [delivery guide](DELIVERY.md) covers Vercel and Neon. Any host that runs Next.js on Node.js with a PostgreSQL database will work. `scripts/seed.ts` and `scripts/bootstrap-owner.ts` still support the earlier sample and owner workflows.
 
-The standalone template installs published packages. Use a fresh scaffold for the [proposed experience checks](UI_SPEC.md#acceptance-checks); the workspace and component fixture alone cannot demonstrate what a developer receives.
+The standalone template installs published packages. Use a fresh scaffold for the [experience checks](UI_SPEC.md#acceptance-checks); the workspace and component fixture alone cannot demonstrate what a developer receives.
 
 ## Upgrades
 

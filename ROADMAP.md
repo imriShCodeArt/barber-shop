@@ -2,7 +2,7 @@
 
 **Status:** Draft for founder review. The phases set an order of work, not dates.
 
-The goal is version 1.0: the template and packages meet the [product success criteria](PRODUCT_SPEC.md#success-criteria). The proposed next phase adds a check on the quality of the default app **before** a developer customizes it.
+The goal is version 1.0: the template and packages meet the [product success criteria](PRODUCT_SPEC.md#success-criteria). The current phase adds a check on the quality of the default app **before** a developer customizes it.
 
 ## Phase 1: Definition (complete)
 
@@ -68,16 +68,16 @@ The same app received the booking button accessibility fix in [`@clearweb/rails-
 
 ## Phase 6: UI foundation and template experience
 
-**Proposed for founder review** · [Phase tracker](https://github.com/imriShCodeArt/barber-shop/issues/99) · [UI specification](UI_SPEC.md)
+**Status: Implementation complete; release and manual experience review pending.** The founder approved implementation on 13 December 2026. · [Phase tracker](https://github.com/imriShCodeArt/barber-shop/issues/99) · [UI specification](UI_SPEC.md)
 
 Phase 4 proved individual components can be themed and replaced. Phase 5 proved a developer can deliver and upgrade an app. Now make a freshly configured app ready for customers and staff without first redesigning it.
 
 Start by designing the booking screen and a busy staff day together at phone and desktop sizes. Use those examples to identify what belongs in the package before proposing new public APIs.
 
-- [ ] [Expand the UI package](https://github.com/imriShCodeArt/barber-shop/issues/79). Establish the visual system and reusable patterns for navigation, forms, feedback, booking and management. Document composition, accessible behaviour, theming, copy and replacement.
-- [ ] [Build the default layouts](https://github.com/imriShCodeArt/barber-shop/issues/78). Use those patterns throughout the template, including sign-in and setup. Give customers and staff distinct navigation and one consistent visual identity.
-- [ ] [Complete the customer journey](https://github.com/imriShCodeArt/barber-shop/issues/101). Cover service discovery, guided selection, editable review, confirmation, account and guest self-service, including recovery when a time is taken.
-- [ ] [Complete the management workspace](https://github.com/imriShCodeArt/barber-shop/issues/100). Make the day schedule the starting point for routine actions. Organize business settings, hours, exceptions and owner access around staff tasks.
+- [x] [Expand the UI package](https://github.com/imriShCodeArt/barber-shop/issues/79). Establish the visual system and reusable patterns for navigation, forms, feedback, booking and management. Document composition, accessible behaviour, theming, copy and replacement.
+- [x] [Build the default layouts](https://github.com/imriShCodeArt/barber-shop/issues/78). Use those patterns throughout the template, including sign-in and setup. Give customers and staff distinct navigation and one consistent visual identity.
+- [x] [Complete the customer journey](https://github.com/imriShCodeArt/barber-shop/issues/101). Cover service discovery, guided selection, editable review, confirmation, account and guest self-service, including recovery when a time is taken.
+- [x] [Complete the management workspace](https://github.com/imriShCodeArt/barber-shop/issues/100). Make the day schedule the starting point for routine actions. Organize business settings, hours, exceptions and owner access around staff tasks.
 - [ ] [Verify a fresh standalone app](https://github.com/imriShCodeArt/barber-shop/issues/102). Run the [experience checks](UI_SPEC.md#acceptance-checks) on the defaults, then verify rebranding, copy overrides and replacing a component. Recheck deployment and upgrade compatibility.
 
 **Done when:** the unmodified scaffold passes the customer, staff and owner walkthroughs on phone and desktop after business setup alone. Record visual, accessibility and workflow results, fix blocking problems and demonstrate customization through documented public interfaces.
@@ -86,7 +86,7 @@ Start by designing the booking screen and a busy staff day together at phone and
 
 ## Phase 7: First delivered apps
 
-**Proposed sequence:** use the template verified in Phase 6 for [both live deliveries](https://github.com/imriShCodeArt/barber-shop/issues/37).
+**Planned sequence:** use the template verified in Phase 6 for [both live deliveries](https://github.com/imriShCodeArt/barber-shop/issues/37).
 
 - [ ] Deliver a first app for a barber shop. [Observe customers and staff](https://github.com/imriShCodeArt/barber-shop/issues/36) completing routine tasks without coaching.
 - [ ] Deliver a [second app](https://github.com/imriShCodeArt/barber-shop/issues/38) for a different kind of business. Rebrand one through its theme alone and replace at least one `ui` component in the other.
