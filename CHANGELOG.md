@@ -24,9 +24,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Restarted the project as a Next.js template with pre-installed npm packages for delivering booking apps. The product specification, domain model, architecture, roadmap and contribution documents were rewritten for that purpose.
 - The package migrations preserve existing bookings. Old guest appointments remain on the staff schedule and are not linked to accounts or given new guest links automatically.
+- The template selects Node.js 24.x and installs with `legacy-peer-deps`, so Vercel can install a scaffolded app.
+
+## Rails UI 0.1.1 - 2026-12-13
+
+### Fixed
+
+- `@clearweb/rails-ui` sets `aria-busy` on the booking button while a submission is in progress. An existing app receives it by installing version 0.1.1. No application source change is required.
 
 ## Earlier versions
 
-Versions 0.1.1 and 0.1.0-dev.1 belong to the earlier implementation. Their entries are in [the changelog as it was before the restart](https://github.com/imriShCodeArt/barber-shop/blob/9bae72b8c5b6939cb276d301db60a47f60062b56/CHANGELOG.md).
+The pre-restart repository versions 0.1.1 and 0.1.0-dev.1 are not Rails package releases. Their entries remain in [the changelog as it was before the restart](https://github.com/imriShCodeArt/barber-shop/blob/9bae72b8c5b6939cb276d301db60a47f60062b56/CHANGELOG.md).
 
 [Unreleased]: https://github.com/imriShCodeArt/barber-shop/compare/v0.1.1...HEAD

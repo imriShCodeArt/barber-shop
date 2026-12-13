@@ -11,9 +11,10 @@ npm create next-app@latest rails-demo -- --example https://github.com/imriShCode
 cd rails-demo
 ```
 
-Push the generated Git repository to a new GitHub repository, including `package-lock.json`. For example, with the authenticated GitHub CLI:
+Push the generated Git repository to a new GitHub repository, including `package-lock.json`. `create-next-app` uses the branch `master`. Rename it to `main` before the first push: Vercel deploys production from `main`, and a `master` push becomes a preview without the production database. For example, with the authenticated GitHub CLI:
 
 ```sh
+git branch -m master main
 gh repo create rails-demo --private --source=. --remote=origin --push
 ```
 
