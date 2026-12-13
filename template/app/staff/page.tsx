@@ -140,7 +140,17 @@ export default async function StaffPage({
             schedule.appointments,
             staff,
             schedule.timeZone,
+            locale,
           )}
+          messages={{
+            dayLabel: sm.schedule.dayLabel,
+            staffLabel: sm.schedule.staffLabel,
+            allStaff: sm.schedule.allStaff,
+            showSchedule: sm.schedule.showSchedule,
+            empty: sm.schedule.empty,
+            phone: sm.schedule.phone,
+            email: sm.schedule.email,
+          }}
           filters={{
             action: '/staff',
             date,

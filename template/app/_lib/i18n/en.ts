@@ -208,6 +208,9 @@ export const en: Messages = {
   bookingForm: {
     progress: {
       label: 'Booking progress',
+      step: (position: number, total: number) => `Step ${position} of ${total}`,
+      complete: 'Complete',
+      current: 'Current',
       steps: [
         { label: 'Service', description: 'What would you like to book?' },
         { label: 'Staff', description: 'Who would you like to see?' },
@@ -220,9 +223,20 @@ export const en: Messages = {
       staff: 'Staff member',
       day: 'Day',
       time: 'Time',
+      timeZoneNote: (tz: string) =>
+        `Days and times are in the business's time zone (${tz}).`,
+      loading: 'Loading the free times…',
+      empty: 'No times are free on this day. Try another day.',
+      available: (n: number) =>
+        n === 1 ? '1 time available.' : `${n} times available.`,
     },
     contact: {
       legend: 'Your details',
+      name: 'Name',
+      email: 'Email',
+      phone: 'Phone',
+      note: 'Give an email address, a phone number, or both.',
+      accountNote: 'This appointment will be saved to your account.',
     },
     summary: {
       title: 'Review your appointment',
@@ -336,6 +350,12 @@ export const en: Messages = {
       today: 'Today',
       nextDay: 'Next day',
       count: (n: number) => `${n} ${n === 1 ? 'appointment' : 'appointments'}`,
+      dayLabel: 'Day',
+      staffLabel: 'Staff member',
+      showSchedule: 'Show schedule',
+      empty: 'No appointments match this day and staff filter.',
+      phone: (phone: string) => `Phone: ${phone}`,
+      email: (email: string) => `Email: ${email}`,
       showTodayAll: 'Show today for all staff',
       setup: {
         title: 'Set up the business to start taking appointments',
@@ -457,6 +477,16 @@ export const en: Messages = {
       hours: (n: number) => `${n} h`,
       hoursMinutes: (h: number, m: number) => `${h} h ${m} min`,
     },
+  },
+  appointmentDetails: {
+    service: 'Service',
+    staff: 'With',
+    day: 'Day',
+    time: 'Time',
+    duration: 'Duration',
+    price: 'Price',
+    status: 'Status',
+    timeRange: (start: string, end: string) => `${start} to ${end}`,
   },
   appointmentStatus: {
     confirmed: 'Confirmed',

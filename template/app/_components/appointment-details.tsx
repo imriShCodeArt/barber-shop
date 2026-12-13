@@ -36,6 +36,7 @@ export function AppointmentDetails({
         messages.format.duration,
       )}
       price={formatPrice(appointment.priceMinor, appointment.currency, locale)}
+      messages={messages.appointmentDetails}
       status={
         showStatus
           ? (messages.appointmentStatus[

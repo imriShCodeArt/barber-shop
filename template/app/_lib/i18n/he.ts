@@ -192,6 +192,10 @@ export const he = {
   bookingForm: {
     progress: {
       label: 'התקדמות ההזמנה',
+      step: (position: number, total: number) =>
+        `שלב ${position} מתוך ${total}`,
+      complete: 'הושלם',
+      current: 'נוכחי',
       steps: [
         { label: 'שירות', description: 'מה תרצה להזמין?' },
         { label: 'צוות', description: 'עם מי תרצה?' },
@@ -204,9 +208,20 @@ export const he = {
       staff: 'איש צוות',
       day: 'יום',
       time: 'שעה',
+      timeZoneNote: (tz: string) =>
+        `הימים והשעות מוצגים לפי אזור הזמן של העסק (${tz}).`,
+      loading: 'טוען את השעות הפנויות…',
+      empty: 'אין שעות פנויות ביום זה. נסה יום אחר.',
+      available: (n: number) =>
+        n === 1 ? 'שעה אחת פנויה.' : `${n} שעות פנויות.`,
     },
     contact: {
       legend: 'הפרטים שלך',
+      name: 'שם',
+      email: 'אימייל',
+      phone: 'טלפון',
+      note: 'הזן כתובת אימייל, מספר טלפון, או את שניהם.',
+      accountNote: 'התור יישמר בחשבון שלך.',
     },
     summary: {
       title: 'סקירת התור שלך',
@@ -316,6 +331,12 @@ export const he = {
       today: 'היום',
       nextDay: 'יום הבא',
       count: (n: number) => `${n} ${n === 1 ? 'תור' : 'תורים'}`,
+      dayLabel: 'יום',
+      staffLabel: 'איש צוות',
+      showSchedule: 'הצג לוח זמנים',
+      empty: 'אין תורים התואמים ליום ולסינון הצוות.',
+      phone: (phone: string) => `טלפון: ${phone}`,
+      email: (email: string) => `אימייל: ${email}`,
       showTodayAll: 'הצג היום לכל הצוות',
       setup: {
         title: 'הגדר עסק להתחיל לקבל תורים',
@@ -429,6 +450,16 @@ export const he = {
       hours: (n: number) => `${n} ש׳`,
       hoursMinutes: (h: number, m: number) => `${h} ש׳ ${m} דק׳`,
     },
+  },
+  appointmentDetails: {
+    service: 'שירות',
+    staff: 'עם',
+    day: 'יום',
+    time: 'שעה',
+    duration: 'משך',
+    price: 'מחיר',
+    status: 'סטטוס',
+    timeRange: (start: string, end: string) => `${start} עד ${end}`,
   },
   appointmentStatus: {
     confirmed: 'מאושר',
