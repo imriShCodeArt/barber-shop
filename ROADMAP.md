@@ -68,7 +68,7 @@ The same app received the booking button accessibility fix in [`@clearweb/rails-
 
 ## Phase 6: UI foundation and template experience
 
-**Status: Implementation complete; release and manual experience review pending.** The founder approved implementation on 13 December 2026 and clarified that the customer experience must begin as a complete business website. · [Phase tracker](https://github.com/imriShCodeArt/barber-shop/issues/99) · [UI specification](UI_SPEC.md)
+**Status: Complete.** The founder approved implementation on 13 December 2026 and clarified that the customer experience must begin as a complete business website. · [Phase tracker](https://github.com/imriShCodeArt/barber-shop/issues/99) · [UI specification](UI_SPEC.md)
 
 Phase 4 proved individual components can be themed and replaced. Phase 5 proved a developer can deliver and upgrade an app. Now make a freshly configured app ready for customers and staff without first redesigning it.
 
@@ -80,7 +80,9 @@ Start by designing the booking screen and a busy staff day together at phone and
 - [x] [Complete the management workspace](https://github.com/imriShCodeArt/barber-shop/issues/100). Make the day schedule the starting point for routine actions. Organize business settings, hours, exceptions and owner access around staff tasks.
 - [x] [Make the default customer area a complete business website](https://github.com/imriShCodeArt/barber-shop/issues/104). Land on a useful homepage with service discovery and free navigation; keep booking as a distinct customer choice rather than the whole website.
 - [x] Add Hebrew-first RTL internationalisation. Hebrew (`he-IL`) is the default locale with right-to-left layout. English (`en-GB`) is available via a cookie-only locale switcher. All customer, authentication, appointment, staff and server-action surfaces are translated. The root `<html>` element carries `lang` and `dir` from the cookie on every render. Unit tests cover the message catalogs and format helpers; end-to-end tests cover the Hebrew default, the locale switcher and the full English booking flow.
-- [ ] [Verify a fresh standalone app](https://github.com/imriShCodeArt/barber-shop/issues/102). Run the [experience checks](UI_SPEC.md#acceptance-checks) on the defaults, then verify rebranding, copy overrides and replacing a component. Recheck deployment and upgrade compatibility.
+- [x] [Verify a fresh standalone app](https://github.com/imriShCodeArt/barber-shop/issues/102). Run the [experience checks](UI_SPEC.md#acceptance-checks) on the defaults, then verify rebranding, copy overrides and replacing a component. Recheck deployment and upgrade compatibility.
+
+On 13 December 2026 a fresh scaffold installed `@clearweb/rails-ui` 0.2.0 from the registry. In Chrome, keyboard-only input completed a Hebrew guest booking and reached the staff actions. NVDA 2026.3.2 announced those actions, including reschedule, cancel, completed and no-show. A fresh deployment confirmed a guest booking at <https://rails-phase6-timed.vercel.app> in under 5 minutes. Its database is an unclaimed Neon project that expires after 72 hours unless claimed. The already deployed app at <https://rails-timed.vercel.app> received 0.2.0 in [a commit that changed only `package.json` and `package-lock.json`](https://github.com/imriShCodeArt/rails-timed/commit/088fdfb).
 
 **Done when:** the unmodified scaffold passes the customer, staff and owner walkthroughs on phone and desktop after business setup alone. Record visual, accessibility and workflow results, fix blocking problems and demonstrate customization through documented public interfaces.
 
