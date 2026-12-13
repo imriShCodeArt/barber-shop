@@ -52,7 +52,8 @@ Browser tests verify that theme tokens change both template and package styles, 
 ## Phase 5: Delivery
 
 - [x] Publish Rails 0.1.0 to npm: [`@clearweb/rails`](https://www.npmjs.com/package/@clearweb/rails/v/0.1.0), [`@clearweb/rails-postgres`](https://www.npmjs.com/package/@clearweb/rails-postgres/v/0.1.0), and [`@clearweb/rails-ui`](https://www.npmjs.com/package/@clearweb/rails-ui/v/0.1.0).
-- [ ] Create a project from the template with `create-next-app --example`, outside this repository, and push it to a repository of its own.
+- [x] Create a project from the template with `create-next-app --example`, outside this repository. Typecheck, lint, and the unit tests passed against the published packages.
+- [ ] Push that project to a repository of its own.
 - [x] Build the setup command and write the [deployment guide for Vercel and Neon](DELIVERY.md).
 - [ ] Time a deployment from an empty folder to a live URL.
 - [ ] Release a package fix and upgrade an already deployed app to it.
