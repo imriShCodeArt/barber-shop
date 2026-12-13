@@ -55,8 +55,10 @@ Browser tests verify that theme tokens change both template and package styles, 
 - [x] Create a project from the template with `create-next-app --example`, outside this repository. Typecheck, lint, and the unit tests passed against the published packages.
 - [x] Push that project to its own private repository: <https://github.com/imriShCodeArt/rails-demo>.
 - [x] Build the setup command and write the [deployment guide for Vercel and Neon](DELIVERY.md).
-- [ ] Time a deployment from an empty folder to a live URL.
+- [x] Time a deployment from an empty folder to a live URL.
 - [ ] Release a package fix and upgrade an already deployed app to it.
+
+On 13 December 2026, a deployment from an empty folder reached <https://rails-timed.vercel.app> in 6 minutes 42 seconds. The repository is <https://github.com/imriShCodeArt/rails-timed>. A guest booked Haircut with Alex for Monday 14 December 2026 at 09:00.
 
 **Done when:** a new project reaches a live URL within the deployment target, and an existing app receives a package fix through a version upgrade alone.
 
