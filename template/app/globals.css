@@ -389,8 +389,8 @@
    * Technical strings that must always read left-to-right, even when the page
    * is in RTL mode: account IDs, email addresses, phone numbers, UUIDs.
    */
-  [dir="rtl"] code,
-  [dir="rtl"] [data-bdi] {
+  [dir='rtl'] code,
+  [dir='rtl'] [data-bdi] {
     direction: ltr;
     unicode-bidi: isolate;
     display: inline-block;
@@ -400,7 +400,7 @@
    * Bidirectional isolation for inline data values (email, phone) so the
    * browser's bidi algorithm does not reorder surrounding punctuation.
    */
-  [dir="rtl"] .break-all {
+  [dir='rtl'] .break-all {
     unicode-bidi: plaintext;
   }
 
