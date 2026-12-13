@@ -9,6 +9,7 @@ import {
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
 
+import type { Messages } from '@/app/_lib/i18n';
 import { Button } from '@/app/_components/ui/button';
 
 import { StaffNotices } from './staff-form';
@@ -20,36 +21,38 @@ export function StaffPageFrame({
   active,
   owner,
   businessName,
+  m,
   children,
 }: {
   title: string;
   active?: StaffRoute;
   owner?: boolean;
   businessName?: string;
+  m: Messages['staff'];
   children: ReactNode;
 }) {
   return (
     <AppShell
       variant="staff"
-      navigationLabel="Staff workspace"
+      navigationLabel={m.navigationLabel}
       brand={
         <Link href="/staff">
           <span className="app-brand-mark" aria-hidden="true" />
-          <span>{businessName ?? 'Staff workspace'}</span>
+          <span>{businessName ?? m.navigationLabel}</span>
         </Link>
       }
       navigation={
         active ? (
           <>
             <StaffNavLink href="/staff" current={active}>
-              Schedule
+              {m.nav.schedule}
             </StaffNavLink>
             <StaffNavLink href="/staff/settings" current={active}>
-              Settings
+              {m.nav.settings}
             </StaffNavLink>
             {owner && (
               <StaffNavLink href="/staff/access" current={active}>
-                Access
+                {m.nav.access}
               </StaffNavLink>
             )}
           </>
@@ -57,22 +60,22 @@ export function StaffPageFrame({
       }
       utilities={
         <>
-          <Link href="/account">Account</Link>
-          <Link href="/">Website</Link>
-          <Link href="/book">Booking page</Link>
+          <Link href="/account">{m.utilities.account}</Link>
+          <Link href="/">{m.utilities.website}</Link>
+          <Link href="/book">{m.utilities.bookingPage}</Link>
         </>
       }
     >
       <PageHeader
-        eyebrow="Management workspace"
+        eyebrow={m.management}
         title={title}
         description={
           active === '/staff'
-            ? 'Run the day, create appointments and act on schedule changes.'
+            ? m.pageDescriptions.schedule
             : active === '/staff/settings'
-              ? 'Keep services, the team and availability up to date.'
+              ? m.pageDescriptions.settings
               : active === '/staff/access'
-                ? 'Control who can sign in to the management workspace.'
+                ? m.pageDescriptions.access
                 : undefined
         }
       />
@@ -99,24 +102,27 @@ function StaffNavLink({
 
 export function StaffAccessDenied({
   ownerOnly = false,
+  m,
 }: {
   ownerOnly?: boolean;
+  m: Messages['staff'];
 }) {
   return (
     <StaffPageFrame
-      title="Staff area"
+      title={m.denied.title}
       active={ownerOnly ? '/staff/access' : undefined}
+      m={m}
     >
       <EmptyState
-        title={ownerOnly ? 'Owner access required' : 'No staff access'}
+        title={ownerOnly ? m.denied.ownerOnly.title : m.denied.noAccess.title}
         description={
           ownerOnly
-            ? 'Only an owner can grant or revoke staff access.'
-            : 'Ask the owner to grant access to this existing account. Signing up does not create staff access.'
+            ? m.denied.ownerOnly.description
+            : m.denied.noAccess.description
         }
         action={
           <Button asChild variant="outline">
-            <Link href="/account">Return to your account</Link>
+            <Link href="/account">{m.denied.return}</Link>
           </Button>
         }
       />

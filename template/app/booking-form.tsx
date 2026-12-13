@@ -12,6 +12,7 @@ import {
 import Link from 'next/link';
 import { useRef, useState, useTransition, type SubmitEvent } from 'react';
 
+import { getMessages } from '@/app/_lib/i18n';
 import { AppointmentDetails } from '@/app/_components/appointment-details';
 import { Button } from '@/app/_components/ui/button';
 import {
@@ -27,9 +28,7 @@ import {
 } from '@/app/format';
 import type { CustomerAppointmentView } from '@/src/interface-adapters/controllers/booking/customer-appointments.controller';
 import type { BookingOptionsView } from '@/src/interface-adapters/controllers/booking/get-booking-options.controller';
-
-const NO_CONNECTION =
-  'Could not reach the server. Check your connection and try again.';
+import type { Locale } from '@/config';
 
 type Times =
   | { status: 'idle' }
@@ -46,12 +45,18 @@ export function BookingForm({
   options,
   accountEmail,
   initialServiceId,
+  locale,
 }: {
   options: BookingOptionsView;
   accountEmail?: string;
   initialServiceId?: string;
+  locale: Locale;
 }) {
   const { services, timeZone, currency, firstDate, lastDate } = options;
+  // Load the catalog here. Message helpers are functions, so they cannot
+  // cross the server-to-client boundary as props.
+  const m = getMessages(locale);
+  const bf = m.bookingForm;
   const initialService = services.find(
     (candidate) => candidate.id === initialServiceId,
   );
@@ -67,14 +72,10 @@ export function BookingForm({
   const [date, setDate] = useState('');
   const [times, setTimes] = useState<Times>({ status: 'idle' });
   const [startsAt, setStartsAt] = useState('');
-  // Keep the key and private link secret together so a retry after a lost
-  // response can recover the same appointment and the same working link.
   const bookingAttempt = useRef<{
     requestKey: string;
     guestToken?: Promise<string>;
   }>(undefined);
-  // Stays open once a time has been chosen, so that the customer's details
-  // survive when the times are loaded again.
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [error, setError] = useState('');
   const [booked, setBooked] = useState<Booked>();
@@ -105,7 +106,6 @@ export function BookingForm({
       date: nextDate,
     }).then(
       (result) => {
-        // An answer to an earlier choice is out of date.
         if (request === latestTimesRequest.current) {
           setTimes(
             result.ok
@@ -116,7 +116,7 @@ export function BookingForm({
       },
       () => {
         if (request === latestTimesRequest.current) {
-          setTimes({ status: 'error', message: NO_CONNECTION });
+          setTimes({ status: 'error', message: bf.noConnection });
         }
       },
     );
@@ -124,8 +124,6 @@ export function BookingForm({
 
   function chooseService(nextServiceId: string) {
     const next = services.find((candidate) => candidate.id === nextServiceId);
-    // Keep the staff member if they also perform the new service. Choose
-    // for the customer when only one staff member performs it.
     const nextStaffMemberId =
       next?.staffMembers.length === 1
         ? (next.staffMembers[0]?.id ?? '')
@@ -167,9 +165,7 @@ export function BookingForm({
     const email = String(form.get('email') ?? '').trim();
     const phone = String(form.get('phone') ?? '').trim();
     if (!email && !phone) {
-      setError(
-        'Enter an email address or a phone number, so that we can reach you.',
-      );
+      setError(bf.contactRequired);
       return;
     }
     setError('');
@@ -211,7 +207,7 @@ export function BookingForm({
           }
         }
       } catch {
-        setError(NO_CONNECTION);
+        setError(bf.noConnection);
       }
     });
   }
@@ -243,45 +239,44 @@ export function BookingForm({
             ref={(heading) => heading?.focus()}
             className="text-lg font-semibold focus:outline-none"
           >
-            Your appointment is booked
+            {bf.confirmed.title}
           </h2>
-          <p>
-            Review the confirmed details below. You can manage the appointment
-            without contacting the business.
-          </p>
+          <p>{bf.confirmed.description}</p>
         </Notice>
-        <AppointmentDetails appointment={appointment} timeZone={timeZone} />
+        <AppointmentDetails
+          appointment={appointment}
+          timeZone={timeZone}
+          locale={locale}
+        />
         {guestToken ? (
           <div className="flex flex-col gap-2">
             <p className="text-sm text-muted-foreground">
-              Save this private link. Anyone with the link can change or cancel
-              this appointment.
+              {bf.confirmed.guestLinkNote}
             </p>
             <Button asChild>
-              {/* Use a browser navigation so the fragment never enters the app router. */}
               <a
                 href={`${managePath}#${guestToken}`}
                 referrerPolicy="no-referrer"
                 rel="noreferrer"
               >
-                Manage appointment
+                {bf.confirmed.manage}
               </a>
             </Button>
           </div>
         ) : (
           <Button asChild>
             <Link href={managePath} prefetch={false}>
-              Manage appointment
+              {bf.confirmed.manage}
             </Link>
           </Button>
         )}
         <ActionBar>
           <Button type="button" variant="outline" onClick={startAgain}>
-            Book another appointment
+            {bf.confirmed.bookAnother}
           </Button>
           {accountEmail && (
             <Button asChild variant="ghost">
-              <Link href="/account">View all appointments</Link>
+              <Link href="/account">{bf.confirmed.viewAll}</Link>
             </Button>
           )}
         </ActionBar>
@@ -296,13 +291,8 @@ export function BookingForm({
       error={error}
       progress={{
         current: !service ? 1 : !staffMember ? 2 : !startsAt ? 3 : 4,
-        label: 'Booking progress',
-        steps: [
-          { label: 'Service', description: 'What would you like to book?' },
-          { label: 'Staff', description: 'Who would you like to see?' },
-          { label: 'Time', description: 'Choose a day and start time.' },
-          { label: 'Review', description: 'Add your details and confirm.' },
-        ],
+        label: bf.progress.label,
+        steps: bf.progress.steps,
       }}
       contact={
         detailsOpen && times.status !== 'idle'
@@ -319,23 +309,22 @@ export function BookingForm({
       summary={
         startsAt && service && staffMember ? (
           <div className="booking-review">
-            <strong>Review your appointment</strong>
+            <strong>{bf.summary.title}</strong>
+            <span>{bf.summary.with(service.name, staffMember.name)}</span>
             <span>
-              {service.name} with {staffMember.name}
+              {formatDay(startsAt, timeZone, locale)} {bf.summary.at}{' '}
+              {formatTime(startsAt, timeZone, locale)}
+              {bf.summary.separator}
+              {formatDuration(service.durationMinutes, m.format.duration)}
             </span>
-            <span>
-              {formatDay(startsAt, timeZone)} at{' '}
-              {formatTime(startsAt, timeZone)} ·{' '}
-              {formatDuration(service.durationMinutes)}
-            </span>
-            <span>{formatPrice(service.priceMinor, currency)}</span>
+            <span>{formatPrice(service.priceMinor, currency, locale)}</span>
           </div>
         ) : undefined
       }
       messages={{
-        contactLegend: 'Your details',
-        submit: 'Confirm appointment',
-        submitting: 'Confirming…',
+        contactLegend: bf.contact.legend,
+        submit: bf.submit,
+        submitting: bf.submitting,
       }}
     >
       <ServicePicker
@@ -346,9 +335,12 @@ export function BookingForm({
         options={services.map((candidate) => ({
           value: candidate.id,
           label: candidate.name,
-          details: `${formatDuration(candidate.durationMinutes)} · ${formatPrice(candidate.priceMinor, currency)}`,
+          details:
+            formatDuration(candidate.durationMinutes, m.format.duration) +
+            bf.summary.separator +
+            formatPrice(candidate.priceMinor, currency, locale),
         }))}
-        messages={{ legend: 'Service' }}
+        messages={{ legend: bf.pickers.service }}
       />
       {service && (
         <StaffPicker
@@ -360,7 +352,7 @@ export function BookingForm({
             value: candidate.id,
             label: candidate.name,
           }))}
-          messages={{ legend: 'Staff member' }}
+          messages={{ legend: bf.pickers.staff }}
         />
       )}
       {service && staffMember && (
@@ -373,7 +365,7 @@ export function BookingForm({
             onChange={chooseDate}
             timeZone={timeZone}
             disabled={isBooking}
-            messages={{ legend: 'Day', label: 'Day' }}
+            messages={{ legend: bf.pickers.day, label: bf.pickers.day }}
           />
           <TimeSlotPicker
             name="time"
@@ -386,12 +378,12 @@ export function BookingForm({
                     status: 'ready',
                     options: times.times.map((time) => ({
                       value: time,
-                      label: formatTime(time, timeZone),
+                      label: formatTime(time, timeZone, locale),
                     })),
                   }
                 : times
             }
-            messages={{ legend: 'Time' }}
+            messages={{ legend: bf.pickers.time }}
           />
         </>
       )}

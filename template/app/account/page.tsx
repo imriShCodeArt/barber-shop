@@ -6,18 +6,24 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { signOut } from '@/app/(auth)/actions';
+import { getMessages } from '@/app/_lib/i18n';
+import { getLocale } from '@/app/_lib/locale';
 import { CustomerShell } from '@/app/_components/app-shell';
 import { AppointmentDetails } from '@/app/_components/appointment-details';
 import { Button } from '@/app/_components/ui/button';
-import { SESSION_COOKIE } from '@/config';
+import { SESSION_COOKIE, type Locale } from '@/config';
 import { getInjection } from '@/di/container';
 import { UnauthenticatedError } from '@/src/entities/errors/auth';
 import type { CustomerAppointmentView } from '@/src/interface-adapters/controllers/booking/customer-appointments.controller';
 
-export const metadata: Metadata = {
-  title: 'Your account',
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const m = getMessages(locale);
+  return {
+    title: m.account.pageTitle,
+    robots: { index: false, follow: false },
+  };
+}
 
 async function loadAccount() {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
@@ -45,9 +51,13 @@ async function loadBusiness() {
 function AppointmentList({
   appointments,
   timeZone,
+  manageLabel,
+  locale,
 }: {
   appointments: CustomerAppointmentView[];
   timeZone: string;
+  manageLabel: string;
+  locale: Locale;
 }) {
   return (
     <ul className="flex flex-col gap-3">
@@ -60,10 +70,11 @@ function AppointmentList({
             appointment={appointment}
             timeZone={timeZone}
             showStatus
+            locale={locale}
           />
           <Button asChild variant="outline" className="self-start">
             <Link href={`/manage/${appointment.id}`} prefetch={false}>
-              Manage appointment
+              {manageLabel}
             </Link>
           </Button>
         </li>
@@ -79,7 +90,9 @@ export default async function AccountPage() {
   }
 
   const { appointments } = account;
-  const business = await loadBusiness();
+  const [locale, business] = await Promise.all([getLocale(), loadBusiness()]);
+  const m = getMessages(locale);
+  const a = m.account;
   const timeZone = business?.timeZone ?? '';
 
   return (
@@ -87,48 +100,51 @@ export default async function AccountPage() {
       businessName={business?.businessName}
       current="account"
       signedIn
+      m={m}
     >
       <PageHeader
-        eyebrow="Customer account"
-        title="Your appointments"
-        description={`Signed in as ${account.email}. Manage confirmed visits or start a new booking.`}
+        eyebrow={a.eyebrow}
+        title={a.title}
+        description={a.description(account.email)}
         actions={
           <Button asChild>
-            <Link href="/book">Book an appointment</Link>
+            <Link href="/book">{a.book}</Link>
           </Button>
         }
       />
       <div className="account-grid">
-        <Panel
-          title="Upcoming appointments"
-          description="Confirmed appointments appear here until their start time."
-        >
+        <Panel title={a.upcoming.title} description={a.upcoming.description}>
           {appointments.length && timeZone ? (
-            <AppointmentList appointments={appointments} timeZone={timeZone} />
+            <AppointmentList
+              appointments={appointments}
+              timeZone={timeZone}
+              manageLabel={a.upcoming.manage}
+              locale={locale}
+            />
           ) : (
             <EmptyState
-              title="You have no upcoming appointments"
-              description="When you book while signed in, the appointment will appear here automatically."
+              title={a.upcoming.empty.title}
+              description={a.upcoming.empty.description}
               action={
                 <Button asChild>
-                  <Link href="/book">Find an appointment</Link>
+                  <Link href="/book">{a.upcoming.empty.find}</Link>
                 </Button>
               }
             />
           )}
         </Panel>
 
-        <aside className="booking-aside" aria-label="Account options">
-          <Panel title="Account details" tone="muted">
+        <aside className="booking-aside" aria-label={a.asideLabel}>
+          <Panel title={a.details.title} tone="muted">
             <div className="grid gap-3 text-sm">
               <div>
-                <p className="font-medium">Email</p>
+                <p className="font-medium">{a.details.email}</p>
                 <p className="break-all text-muted-foreground">
                   {account.email}
                 </p>
               </div>
               <div>
-                <p className="font-medium">Account ID</p>
+                <p className="font-medium">{a.details.accountId}</p>
                 <code
                   className="block break-all text-xs text-muted-foreground"
                   data-testid="account-id"
@@ -136,8 +152,7 @@ export default async function AccountPage() {
                   {account.accountId}
                 </code>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Share this only with a business owner who is granting staff
-                  access.
+                  {a.details.accountIdNote}
                 </p>
               </div>
             </div>
@@ -145,11 +160,11 @@ export default async function AccountPage() {
           <ActionBar>
             <form action={signOut}>
               <Button type="submit" variant="outline">
-                Sign out
+                {a.signOut}
               </Button>
             </form>
             <Button asChild variant="ghost">
-              <Link href="/staff">Staff area</Link>
+              <Link href="/staff">{a.staffArea}</Link>
             </Button>
           </ActionBar>
         </aside>

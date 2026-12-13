@@ -8,6 +8,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 
+import { getMessages, type Messages } from '@/app/_lib/i18n';
 import { Button } from '@/app/_components/ui/button';
 import { Input } from '@/app/_components/ui/input';
 import { Label } from '@/app/_components/ui/label';
@@ -16,13 +17,16 @@ import {
   PASSWORD_MIN_LENGTH,
 } from '@/src/interface-adapters/controllers/auth/password-policy';
 
+import type { Locale } from '@/config';
+
 import { setOwnerPassword } from './actions';
 
 const subscribeToHydration = () => () => {};
 const browserSnapshot = () => true;
 const serverSnapshot = () => false;
 
-export function OwnerSetupForm() {
+export function OwnerSetupForm({ locale }: { locale: Locale }) {
+  const f = getMessages(locale).auth.fields;
   const hydrated = useSyncExternalStore(
     subscribeToHydration,
     browserSnapshot,
@@ -31,17 +35,15 @@ export function OwnerSetupForm() {
   if (!hydrated) {
     return (
       <>
-        <p role="status">Loading the owner setup form…</p>
-        <noscript>Enable JavaScript to open the owner setup link.</noscript>
+        <p role="status">{f.ownerSetupLoading}</p>
+        <noscript>{f.ownerSetupNoScript}</noscript>
       </>
     );
   }
-  return <OwnerSetupLink />;
+  return <OwnerSetupLink f={f} />;
 }
 
-function OwnerSetupLink() {
-  // The fragment never reaches the server. Keep it in memory only, and
-  // remove it from this history entry as soon as the form has it.
+function OwnerSetupLink({ f }: { f: Messages['auth']['fields'] }) {
   const [token, setToken] = useState(() => window.location.hash.slice(1));
   useEffect(() => {
     function removeFragment() {
@@ -66,14 +68,20 @@ function OwnerSetupLink() {
   if (!token) {
     return (
       <Notice tone="error" live="assertive">
-        <p>Open the complete owner setup link from the operator.</p>
+        <p>{f.ownerSetupMissingToken}</p>
       </Notice>
     );
   }
-  return <PasswordForm key={token} token={token} />;
+  return <PasswordForm key={token} token={token} f={f} />;
 }
 
-function PasswordForm({ token }: { token: string }) {
+function PasswordForm({
+  token,
+  f,
+}: {
+  token: string;
+  f: Messages['auth']['fields'];
+}) {
   const [error, formAction, isPending] = useActionState(
     async (_previousError: string | undefined, formData: FormData) => {
       formData.set('token', token);
@@ -89,7 +97,7 @@ function PasswordForm({ token }: { token: string }) {
       aria-busy={isPending}
     >
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="password">Password</Label>
+        <Label htmlFor="password">{f.password}</Label>
         <Input
           id="password"
           name="password"
@@ -101,11 +109,11 @@ function PasswordForm({ token }: { token: string }) {
           required
         />
         <p id="password-note" className="text-xs text-muted-foreground">
-          Use {PASSWORD_MIN_LENGTH} to {PASSWORD_MAX_LENGTH} characters.
+          {f.passwordNote(PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH)}
         </p>
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="confirm-password">Repeat the password</Label>
+        <Label htmlFor="confirm-password">{f.repeatPassword}</Label>
         <Input
           id="confirm-password"
           name="confirm-password"
@@ -121,7 +129,7 @@ function PasswordForm({ token }: { token: string }) {
         </Notice>
       )}
       <Button type="submit" disabled={isPending} aria-busy={isPending}>
-        {isPending ? 'Setting your password…' : 'Set password'}
+        {isPending ? f.settingPassword : f.setPassword}
       </Button>
     </form>
   );

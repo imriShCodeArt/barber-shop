@@ -112,7 +112,8 @@
 
 @layer components {
   .app-brand-mark {
-    @apply mr-2 inline-flex size-8 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground;
+    /* me-2: logical margin-inline-end, works correctly in both LTR and RTL */
+    @apply me-2 inline-flex size-8 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground;
     box-shadow: 0 8px 20px color-mix(in oklab, var(--primary) 22%, transparent);
   }
 
@@ -372,6 +373,43 @@
   .danger-zone {
     @apply border-destructive/40;
   }
+
+  /* ── Language / locale switcher ───────────────────────────────────── */
+
+  .locale-switcher {
+    @apply cursor-pointer rounded-sm px-2 py-1 text-sm font-medium text-muted-foreground underline-offset-4
+      hover:text-foreground hover:underline
+      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring
+      disabled:opacity-50;
+  }
+
+  /* ── RTL overrides ───────────────────────────────────────────────── */
+
+  /*
+   * Technical strings that must always read left-to-right, even when the page
+   * is in RTL mode: account IDs, email addresses, phone numbers, UUIDs.
+   */
+  [dir='rtl'] code,
+  [dir='rtl'] [data-bdi] {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
+  }
+
+  /*
+   * Bidirectional isolation for inline data values (email, phone) so the
+   * browser's bidi algorithm does not reorder surrounding punctuation.
+   */
+  [dir='rtl'] .break-all {
+    unicode-bidi: plaintext;
+  }
+
+  /*
+   * Booking layout: in RTL the sidebar (second column) appears on the left,
+   * which is natural secondary placement for Hebrew readers.
+   * No override needed — CSS Grid column order is reversed automatically
+   * when dir="rtl".
+   */
 
   @media (prefers-reduced-motion: reduce) {
     *,

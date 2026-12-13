@@ -6,6 +6,11 @@ test('owner setup requires a fragment and sends it only in the action body', asy
   page,
 }) => {
   const token = randomBytes(32).toString('base64url');
+  await page
+    .context()
+    .addCookies([
+      { name: 'locale', value: 'en', domain: '127.0.0.1', path: '/' },
+    ]);
   await page.goto('/owner-setup?token=not-a-setup-link');
   await expect(
     page.getByText('Open the complete owner setup link from the operator.'),

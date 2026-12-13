@@ -43,8 +43,12 @@ export function shiftLocalDate(localDate: string, days: number) {
   return date.toISOString().slice(0, 10);
 }
 
-export function displayLocalDate(localDate: string) {
-  return new Intl.DateTimeFormat('en', {
+import type { Locale } from '@/config';
+
+const INTL_LOCALE: Record<Locale, string> = { he: 'he-IL', en: 'en-GB' };
+
+export function displayLocalDate(localDate: string, locale: Locale = 'he') {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     timeZone: 'UTC',
     weekday: 'long',
     month: 'long',

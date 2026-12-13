@@ -1,32 +1,40 @@
 import { PageHeader, Panel } from '@clearweb/rails-ui';
 import type { Metadata } from 'next';
 
+import { getMessages } from '@/app/_lib/i18n';
+import { getLocale } from '@/app/_lib/locale';
 import { CustomerShell } from '@/app/_components/app-shell';
 
 import { ManageAppointment } from './manage-appointment';
 
-export const metadata: Metadata = {
-  title: 'Manage appointment',
-  referrer: 'no-referrer',
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const m = getMessages(locale);
+  return {
+    title: m.manage.reschedule.title,
+    referrer: 'no-referrer',
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function ManageAppointmentPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
+  const [locale, { id }] = await Promise.all([getLocale(), params]);
+  const m = getMessages(locale);
+
   return (
-    <CustomerShell>
+    <CustomerShell m={m}>
       <PageHeader
-        eyebrow="Appointment self-service"
-        title="Manage appointment"
-        description="Review the confirmed details, choose another available time or cancel the appointment."
+        eyebrow={m.booking.eyebrow}
+        title={m.manage.reschedule.title}
+        description={m.booking.description}
       />
       <div className="mx-auto w-full max-w-3xl">
         <Panel>
-          <ManageAppointment id={id} />
+          <ManageAppointment id={id} locale={locale} />
         </Panel>
       </div>
     </CustomerShell>

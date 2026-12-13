@@ -3,12 +3,15 @@
 import { Notice } from '@clearweb/rails-ui';
 import { useActionState } from 'react';
 
+import { getMessages } from '@/app/_lib/i18n';
 import { signUp } from '@/app/(auth)/actions';
 import { Button } from '@/app/_components/ui/button';
 import { Input } from '@/app/_components/ui/input';
 import { Label } from '@/app/_components/ui/label';
+import type { Locale } from '@/config';
 
-export function SignUpForm() {
+export function SignUpForm({ locale }: { locale: Locale }) {
+  const f = getMessages(locale).auth.fields;
   const [state, formAction, isPending] = useActionState(signUp, undefined);
 
   return (
@@ -18,7 +21,7 @@ export function SignUpForm() {
       aria-busy={isPending}
     >
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email">{f.email}</Label>
         <Input
           id="email"
           name="email"
@@ -29,7 +32,7 @@ export function SignUpForm() {
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="password">Password</Label>
+        <Label htmlFor="password">{f.password}</Label>
         <Input
           id="password"
           name="password"
@@ -41,11 +44,11 @@ export function SignUpForm() {
           required
         />
         <p id="password-note" className="text-xs text-muted-foreground">
-          At least 8 characters.
+          {f.passwordMinNote(8)}
         </p>
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="confirm-password">Repeat the password</Label>
+        <Label htmlFor="confirm-password">{f.repeatPassword}</Label>
         <Input
           id="confirm-password"
           name="confirm-password"
@@ -60,7 +63,7 @@ export function SignUpForm() {
         </Notice>
       )}
       <Button type="submit" disabled={isPending} aria-busy={isPending}>
-        {isPending ? 'Creating the account…' : 'Create account'}
+        {isPending ? f.creatingAccount : f.createAccount}
       </Button>
     </form>
   );

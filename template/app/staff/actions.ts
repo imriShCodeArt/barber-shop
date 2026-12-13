@@ -11,6 +11,8 @@ import {
   SlotUnavailableError,
 } from '@clearweb/rails';
 
+import { getMessages } from '@/app/_lib/i18n';
+import { getLocale } from '@/app/_lib/locale';
 import { getInjection } from '@/di/container';
 import { UnauthenticatedError } from '@/src/entities/errors/auth';
 import type { IStaffController } from '@/src/interface-adapters/controllers/staff/staff.controller';
@@ -19,20 +21,24 @@ import type { StaffActionResult } from './staff-action-result';
 import { staffSessionToken } from './staff-session';
 
 async function mutate(
-  message: string,
+  successKey: keyof ReturnType<typeof getMessages>['staff']['actionSuccess'],
   invoke: (
     controller: IStaffController,
     token: string | undefined,
   ) => Promise<void>,
 ): Promise<StaffActionResult> {
+  const locale = await getLocale();
+  const m = getMessages(locale);
+  const errors = m.errors;
+  const success = m.staff.actionSuccess[successKey];
   try {
     await invoke(getInjection('IStaffController'), await staffSessionToken());
-    return { ok: true, message };
+    return { ok: true, message: success };
   } catch (error) {
     if (error instanceof ScheduleConflictError) {
       return {
         ok: false,
-        error: error.message,
+        error: errors.hoursConflict,
         conflicts: error.appointments.map(
           ({ id, startsAt, staffMemberId }) => ({
             id,
@@ -43,10 +49,7 @@ async function mutate(
       };
     }
     if (error instanceof UnauthenticatedError) {
-      return {
-        ok: false,
-        error: 'Your session has ended. Sign in again to continue.',
-      };
+      return { ok: false, error: errors.sessionEnded };
     }
     if (
       error instanceof AccessDeniedError ||
@@ -63,17 +66,17 @@ async function mutate(
         ok: false,
         error:
           error.reason === 'taken'
-            ? 'This time overlaps another appointment, time off or a closure.'
+            ? errors.timeOverlap
             : error.reason === 'outside_hours'
-              ? 'The appointment would fall outside working hours or overlap a break, time off or closure.'
+              ? errors.outsideHours
               : error.reason === 'repeated_local_time'
-                ? 'This time is ambiguous because the clocks change. Choose a different time.'
+                ? errors.ambiguousTime
                 : error.reason === 'past'
-                  ? 'Choose a time that has not passed.'
-                  : 'This time is not available. Choose a different time.',
+                  ? errors.pastTime
+                  : errors.unavailableTime,
       };
     }
-    return { ok: false, error: 'Something went wrong. Please try again.' };
+    return { ok: false, error: errors.unexpected };
   }
 }
 
@@ -81,7 +84,7 @@ export async function saveBusiness(
   _previous: StaffActionResult | undefined,
   form: FormData,
 ) {
-  return mutate('Business settings saved.', (controller, token) =>
+  return mutate('saveBusiness', (controller, token) =>
     controller.saveBusiness(token, {
       name: form.get('name'),
       timeZone: form.get('timeZone'),
@@ -96,7 +99,7 @@ export async function saveService(
   _previous: StaffActionResult | undefined,
   form: FormData,
 ) {
-  return mutate('Service saved.', (controller, token) =>
+  return mutate('saveService', (controller, token) =>
     controller.saveService(token, {
       id: form.get('id') ?? undefined,
       name: form.get('name'),
@@ -111,16 +114,14 @@ export async function saveStaff(
   _previous: StaffActionResult | undefined,
   form: FormData,
 ) {
-  return mutate(
-    'Staff details and service assignments saved.',
-    (controller, token) =>
-      controller.saveStaff(token, {
-        id: form.get('id') ?? undefined,
-        name: form.get('name'),
-        active: form.get('active') === 'on',
-        bookable: form.get('bookable') === 'on',
-        serviceIds: form.getAll('serviceId'),
-      }),
+  return mutate('saveStaff', (controller, token) =>
+    controller.saveStaff(token, {
+      id: form.get('id') ?? undefined,
+      name: form.get('name'),
+      active: form.get('active') === 'on',
+      bookable: form.get('bookable') === 'on',
+      serviceIds: form.getAll('serviceId'),
+    }),
   );
 }
 
@@ -128,7 +129,7 @@ export async function replaceHours(
   _previous: StaffActionResult | undefined,
   form: FormData,
 ) {
-  return mutate('Weekly hours saved.', (controller, token) =>
+  return mutate('replaceHours', (controller, token) =>
     controller.replaceHours(token, {
       staffMemberId: form.get('staffMemberId'),
       hours: Array.from({ length: 7 }, (_, index) => {
@@ -152,7 +153,7 @@ export async function addBlock(
   _previous: StaffActionResult | undefined,
   form: FormData,
 ) {
-  return mutate('Time off or closure added.', (controller, token) =>
+  return mutate('addBlock', (controller, token) =>
     controller.addBlock(token, {
       staffMemberId:
         form.get('staffMemberId') === '' ? null : form.get('staffMemberId'),
@@ -166,7 +167,7 @@ export async function removeBlock(
   _previous: StaffActionResult | undefined,
   form: FormData,
 ) {
-  return mutate('Time off or closure removed.', (controller, token) =>
+  return mutate('removeBlock', (controller, token) =>
     controller.removeBlock(token, form.get('id')),
   );
 }
@@ -175,7 +176,7 @@ export async function grantAccess(
   _previous: StaffActionResult | undefined,
   form: FormData,
 ) {
-  return mutate('Staff access saved.', (controller, token) =>
+  return mutate('grantAccess', (controller, token) =>
     controller.grantAccess(token, {
       accountId: form.get('accountId'),
       staffMemberId: form.get('staffMemberId'),
@@ -188,7 +189,7 @@ export async function revokeAccess(
   _previous: StaffActionResult | undefined,
   form: FormData,
 ) {
-  return mutate('Staff access revoked.', (controller, token) =>
+  return mutate('revokeAccess', (controller, token) =>
     controller.revokeAccess(token, form.get('accountId')),
   );
 }
@@ -201,7 +202,7 @@ export async function book(
   const pair = form.get('serviceAndStaff');
   const [serviceId, staffMemberId] =
     typeof pair === 'string' ? pair.split(':') : [];
-  const result = await mutate('Appointment booked.', (controller, token) =>
+  const result = await mutate('book', (controller, token) =>
     controller.book(token, {
       serviceId,
       staffMemberId,
@@ -214,7 +215,6 @@ export async function book(
       },
     }),
   );
-  // Keep the key for retries, but give the next successful form submission a fresh key.
   return {
     ...result,
     requestKey:
@@ -228,7 +228,7 @@ export async function reschedule(
   _previous: StaffActionResult | undefined,
   form: FormData,
 ) {
-  return mutate('Appointment rescheduled.', (controller, token) =>
+  return mutate('reschedule', (controller, token) =>
     controller.reschedule(token, {
       id: form.get('id'),
       staffMemberId: form.get('staffMemberId'),
@@ -241,7 +241,7 @@ export async function updateStatus(
   _previous: StaffActionResult | undefined,
   form: FormData,
 ) {
-  return mutate('Appointment status updated.', (controller, token) =>
+  return mutate('updateStatus', (controller, token) =>
     controller.updateStatus(token, {
       id: form.get('id'),
       status: form.get('status'),

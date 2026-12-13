@@ -9,6 +9,8 @@ import {
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 
+import { getMessages } from '@/app/_lib/i18n';
+import { getLocale } from '@/app/_lib/locale';
 import { SESSION_COOKIE } from '@/config';
 import { getInjection } from '@/di/container';
 import { UnauthenticatedError } from '@/src/entities/errors/auth';
@@ -46,6 +48,7 @@ async function run<T>(
     sessionToken: string | undefined,
   ) => Promise<T>,
 ): Promise<Result<T>> {
+  const errors = getMessages(await getLocale()).errors;
   try {
     const sessionToken = (await cookies()).get(SESSION_COOKIE)?.value;
     const value = await operation(
@@ -60,8 +63,7 @@ async function run<T>(
     ) {
       return {
         ok: false,
-        error:
-          'This appointment is not available. Check your private link or sign in to the account that booked it.',
+        error: errors.appointmentDenied,
         reason: 'denied',
       };
     }
@@ -71,33 +73,30 @@ async function run<T>(
     ) {
       return {
         ok: false,
-        error:
-          'That choice is no longer available. Check the free times and choose again.',
+        error: errors.choiceUnavailable,
         reason: 'slot',
       };
     }
     if (error instanceof BaselineConflictError) {
       return {
         ok: false,
-        error:
-          'This appointment can no longer be changed. Reload the page for the latest details.',
+        error: errors.appointmentChanged,
         reason: 'changed',
       };
     }
     if (error instanceof InputParseError) {
       return {
         ok: false,
-        error: 'Choose a valid staff member, date and time.',
+        error: errors.chooseValidSlot,
         reason: 'other',
       };
     }
-    // The operation may carry a guest secret. Do not send the raw error or its input to logs.
     getInjection('ICrashReporterService').report(
       new Error('Customer appointment management action failed unexpectedly'),
     );
     return {
       ok: false,
-      error: 'Something went wrong on our side. Please try again.',
+      error: errors.unexpected,
       reason: 'other',
     };
   }

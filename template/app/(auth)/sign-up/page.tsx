@@ -2,38 +2,45 @@ import { Panel } from '@clearweb/rails-ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { getMessages } from '@/app/_lib/i18n';
+import { getLocale } from '@/app/_lib/locale';
 import { SignUpForm } from '@/app/(auth)/sign-up/sign-up-form';
 import { AuthShell } from '@/app/_components/app-shell';
 
-export const metadata: Metadata = { title: 'Create an account' };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const m = getMessages(locale);
+  return { title: m.auth.signUp.pageTitle };
+}
 
-export default function SignUpPage() {
+export default async function SignUpPage() {
+  const locale = await getLocale();
+  const m = getMessages(locale);
+  const su = m.auth.signUp;
+
   return (
-    <AuthShell
-      title="Keep future appointments together"
-      description="An account gives you one place to view and manage appointments you make while signed in."
-    >
+    <AuthShell title={su.title} description={su.description} m={m}>
       <Panel
-        title="Create an account"
-        description="Use your email and choose a password with at least eight characters."
+        title={su.panelTitle}
+        description={su.panelDescription}
         tone="accent"
       >
         <div className="grid gap-5">
-          <SignUpForm />
+          <SignUpForm locale={locale} />
           <p className="text-center text-sm text-muted-foreground">
-            Already have an account?{' '}
+            {su.haveAccount}{' '}
             <Link
               href="/sign-in"
               className="underline underline-offset-4 hover:text-foreground"
             >
-              Sign in
+              {su.signIn}
             </Link>
           </p>
           <Link
             href="/book"
             className="text-center text-sm underline underline-offset-4 hover:text-foreground"
           >
-            Book as a guest
+            {su.bookAsGuest}
           </Link>
         </div>
       </Panel>
