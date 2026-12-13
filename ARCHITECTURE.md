@@ -18,7 +18,7 @@ packages/
 template/     The project that each delivered app is created from
 ```
 
-`core` and `postgres` are the logic packages of the [product specification](PRODUCT_SPEC.md), and [`ui`](packages/ui/README.md) is the UI package. These are working names. Inside the workspace the packages are called `@barber-shop/core`, `@barber-shop/postgres` and `@barber-shop/ui`, and they are marked private so that they cannot be published by accident. The published names depend on the npm scope, which the founder chooses before the first publication.
+`core` and `postgres` are the logic packages of the [product specification](PRODUCT_SPEC.md), and [`ui`](packages/ui/README.md) is the UI package. Inside the workspace the packages are called `@barber-shop/core`, `@barber-shop/postgres` and `@barber-shop/ui`, and they are marked private so that they cannot be published by accident. See [the Phase 5 proposal](#proposed-package-names-for-phase-5) for their public names.
 
 The repository is an npm workspace. Inside it, the template uses the packages straight from the workspace, so a package change is tested together with the template. A delivered app installs the published versions.
 
@@ -193,4 +193,10 @@ These choices were made while building the first working slice. They are proposa
 - Limit sign-in attempts per normalized email with atomic PostgreSQL counters, without introducing an auth provider or cache service.
 - Use Playwright for browser tests and keep Vitest for unit and database tests.
 
-**Still open:** the npm scope for the published packages. It has to be registered on npm by the founder, and it is needed only when the packages are first published.
+### Proposed package names for Phase 5
+
+Keep the three packages separate under the [Rails release name](PRODUCT_SPEC.md#phase-5-release-naming):
+
+- `@clearweb/rails` for `core`, the appointment rules.
+- `@clearweb/rails-postgres` for `postgres`, the PostgreSQL repositories and migrations.
+- `@clearweb/rails-ui` for `ui`, the optional booking components.

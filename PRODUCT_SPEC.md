@@ -150,6 +150,6 @@ A hosted service where many businesses share one deployment is also out of scope
 4. The lint check rejects a change that breaks the layer rule.
 5. Automated tests cover the rules that always hold, including two simultaneous bookings for the same staff member and time.
 
-## Open question
+## Phase 5 release naming
 
-Under which npm scope are the packages published? The founder registers the scope on npm. It is needed when the packages are first published, in Phase 5 of the [roadmap](ROADMAP.md).
+The founder's naming direction for [Phase 5](ROADMAP.md#phase-5-delivery) is Rails from [Clear Web IL](https://github.com/Clear-Web-IL), with `@clearweb/rails` as the primary package name. The founder registers the `@clearweb` scope on npm before publication.
