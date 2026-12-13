@@ -5,7 +5,7 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test';
  * Set the locale cookie so a test can run against the English UI.
  * Most tests use English; a dedicated test checks the Hebrew default.
  */
-async function useEnglish(page: Page) {
+async function showEnglish(page: Page) {
   await page
     .context()
     .addCookies([
@@ -14,7 +14,7 @@ async function useEnglish(page: Page) {
 }
 
 /** Set English locale on a whole browser context (useful for multi-page tests). */
-async function useEnglishCtx(ctx: BrowserContext) {
+async function showEnglishInContext(ctx: BrowserContext) {
   await ctx.addCookies([
     { name: 'locale', value: 'en', domain: '127.0.0.1', path: '/' },
   ]);
@@ -36,7 +36,7 @@ async function nextWorkingDay(dateInput: ReturnType<Page['locator']>) {
 }
 
 async function book(page: Page, name: string, email: string, time: string) {
-  await useEnglish(page);
+  await showEnglish(page);
   await page.goto('/book');
   await expect(
     page.getByRole('heading', { name: 'Book with Example Studio' }),
@@ -57,7 +57,7 @@ async function book(page: Page, name: string, email: string, time: string) {
 }
 
 async function signUp(page: Page, email: string) {
-  await useEnglish(page);
+  await showEnglish(page);
   await page.goto('/sign-up');
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page
@@ -71,7 +71,7 @@ async function signUp(page: Page, email: string) {
 }
 
 async function setOwnerPassword(page: Page, hash: string, password: string) {
-  await useEnglish(page);
+  await showEnglish(page);
   await page.goto(`/owner-setup${hash}`);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByLabel('Repeat the password', { exact: true }).fill(password);
@@ -153,7 +153,7 @@ test('the locale switcher changes the UI from Hebrew to English and back', async
 test('the English booking experience is responsive and accessible', async ({
   page,
 }) => {
-  await useEnglish(page);
+  await showEnglish(page);
   await page.setViewportSize({ width: 375, height: 812 });
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   await page.goto('/');
@@ -209,7 +209,7 @@ test('the English booking experience is responsive and accessible', async ({
 test('the homepage supports wide-screen browsing and section navigation', async ({
   page,
 }) => {
-  await useEnglish(page);
+  await showEnglish(page);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
   await page
@@ -291,7 +291,7 @@ test('a guest booking is not claimed by signing up with the same contact email',
 test('the real sign-in flow limits repeated failures for unknown emails', async ({
   page,
 }) => {
-  await useEnglish(page);
+  await showEnglish(page);
   await page.goto('/sign-in');
   const email = page.getByLabel('Email', { exact: true });
   const password = page.getByLabel('Password', { exact: true });
@@ -313,8 +313,8 @@ test('an owner grants staff access, and staff can book off-grid and see schedule
   baseURL,
 }) => {
   const staffContext = await browser.newContext({ baseURL });
-  await useEnglishCtx(staffContext);
-  await useEnglish(owner);
+  await showEnglishInContext(staffContext);
+  await showEnglish(owner);
   const staff = await staffContext.newPage();
   await signUp(staff, 'staff@example.test');
   const staffId = await staff.getByTestId('account-id').innerText();
