@@ -2,7 +2,7 @@
 
 **Status:** Draft for founder review. The phases set an order of work, not dates.
 
-The goal is version 1.0: the template and packages meet all five [success criteria](PRODUCT_SPEC.md#success-criteria) in the product specification.
+The goal is version 1.0: the template and packages meet the [product success criteria](PRODUCT_SPEC.md#success-criteria). The proposed next phase adds a check on the quality of the default app **before** a developer customizes it.
 
 ## Phase 1: Definition (complete)
 
@@ -66,13 +66,33 @@ The same app received the booking button accessibility fix in [`@clearweb/rails-
 
 **Done when:** a new project reaches a live URL within the deployment target, and an existing app receives a package fix through a version upgrade alone.
 
-## Phase 6: First delivered apps
+## Phase 6: UI foundation and template experience
 
-- [ ] Deliver a first app for a barber shop.
-- [ ] Deliver a second app for a different kind of business. Rebrand one of the two through its theme alone, and replace at least one `ui` component in the other.
-- [ ] Fix what these deliveries expose in the packages, not in the delivered apps.
+**Proposed for founder review** · [Phase tracker](https://github.com/imriShCodeArt/barber-shop/issues/99) · [UI specification](UI_SPEC.md)
 
-**Done when:** both apps are live, neither required a change to package source code, and all five success criteria are met. This is version 1.0.
+Phase 4 proved individual components can be themed and replaced. Phase 5 proved a developer can deliver and upgrade an app. Now make a freshly configured app ready for customers and staff without first redesigning it.
+
+Start by designing the booking screen and a busy staff day together at phone and desktop sizes. Use those examples to identify what belongs in the package before proposing new public APIs.
+
+- [ ] [Expand the UI package](https://github.com/imriShCodeArt/barber-shop/issues/79). Establish the visual system and reusable patterns for navigation, forms, feedback, booking and management. Document composition, accessible behaviour, theming, copy and replacement.
+- [ ] [Build the default layouts](https://github.com/imriShCodeArt/barber-shop/issues/78). Use those patterns throughout the template, including sign-in and setup. Give customers and staff distinct navigation and one consistent visual identity.
+- [ ] [Complete the customer journey](https://github.com/imriShCodeArt/barber-shop/issues/101). Cover service discovery, guided selection, editable review, confirmation, account and guest self-service, including recovery when a time is taken.
+- [ ] [Complete the management workspace](https://github.com/imriShCodeArt/barber-shop/issues/100). Make the day schedule the starting point for routine actions. Organize business settings, hours, exceptions and owner access around staff tasks.
+- [ ] [Verify a fresh standalone app](https://github.com/imriShCodeArt/barber-shop/issues/102). Run the [experience checks](UI_SPEC.md#acceptance-checks) on the defaults, then verify rebranding, copy overrides and replacing a component. Recheck deployment and upgrade compatibility.
+
+**Done when:** the unmodified scaffold passes the customer, staff and owner walkthroughs on phone and desktop after business setup alone. Record visual, accessibility and workflow results, fix blocking problems and demonstrate customization through documented public interfaces.
+
+<a id="phase-6-first-delivered-apps"></a>
+
+## Phase 7: First delivered apps
+
+**Proposed sequence:** use the template verified in Phase 6 for [both live deliveries](https://github.com/imriShCodeArt/barber-shop/issues/37).
+
+- [ ] Deliver a first app for a barber shop. [Observe customers and staff](https://github.com/imriShCodeArt/barber-shop/issues/36) completing routine tasks without coaching.
+- [ ] Deliver a [second app](https://github.com/imriShCodeArt/barber-shop/issues/38) for a different kind of business. Rebrand one through its theme alone and replace at least one `ui` component in the other.
+- [ ] [Compare the two deliveries](https://github.com/imriShCodeArt/barber-shop/issues/39) with the default app. Record what changed, how much work it took and where people needed help. Fix shared defects in the appropriate package or template; keep client-specific changes in the delivered app.
+
+**Done when:** customers and staff can complete their tasks in both live apps, neither delivery required a change to package source code, and all [success criteria](PRODUCT_SPEC.md#success-criteria) are met. The founder decides when to release 1.0.
 
 ## After 1.0
 

@@ -4,6 +4,13 @@ Styled React components from Rails by Clear Web IL for booking and viewing appoi
 
 Import components from `@clearweb/rails-ui` and load `@clearweb/rails-ui/styles.css` once in the app's root layout. The stylesheet is built with Tailwind when the package is built. Apps do not need to configure Tailwind or scan package files to use it.
 
+## How the template uses the package
+
+- [Customer booking](https://github.com/imriShCodeArt/barber-shop/blob/main/template/app/booking-form.tsx) composes the four pickers inside `BookingForm`. The app loads options, preserves the booking attempt across retries and displays the confirmed appointment.
+- [The staff schedule](https://github.com/imriShCodeArt/barber-shop/blob/main/template/app/staff/page.tsx) passes formatted entries, an app-owned filter destination and per-appointment actions to `StaffSchedule`. The app decides where to navigate and how to submit an action.
+
+These examples share a theme and use only public exports. The [Phase 6 proposal](https://github.com/imriShCodeArt/barber-shop/issues/99) covers a broader foundation for navigation, controls, feedback and appointment workflows. The reference below describes the **shipped API**, not proposed components.
+
 ## Public components
 
 The package exports the matching `*Props` types. Option values and appointment IDs are opaque strings. Pass display strings already formatted for your locale (including prices, durations, dates, time zone and status labels). The components contain no booking rules, call no APIs, and do not read the app's session or database.

@@ -1,15 +1,15 @@
 # Product Specification
 
-**Status:** Draft for founder review. It replaces the earlier specification.
+**Status:** Draft for founder review. The broader UI foundation, default experience and sixth success criterion are [proposed for Phase 6](ROADMAP.md#phase-6-ui-foundation-and-template-experience).
 
 ## Purpose
 
-This project exists to deliver web apps for appointment-based businesses quickly. A developer starts a new client project from a template, gets a working booking app, deploys it in a few minutes, and then changes the UI as far as the client needs.
+This project exists to deliver professional web apps for appointment-based businesses quickly. A developer starts from the template, configures the business and deploys in a few minutes. Customers should be able to book and manage a visit, and staff should be able to run a working day, before the developer changes a single screen. Customization is for the client's identity and workflow.
 
 The project produces two things:
 
-- **A project template** for starting each new app.
-- **npm packages** that hold the reusable appointment logic and reusable booking UI components. They come pre-installed in the template.
+- **A Next.js template** that demonstrates a complete customer experience and management workspace.
+- **npm packages** for the shared appointment logic and a reusable React UI foundation. They come pre-installed in the template.
 
 Both are open source under the Apache License 2.0, and neither requires a paid service.
 
@@ -46,11 +46,22 @@ Requirements:
 6. The template keeps the reference's folder layout, file naming and tools. [ARCHITECTURE.md](ARCHITECTURE.md#decisions) lists each difference and the reason for it.
 7. Sign-in lives in the template, as in the reference, so a delivered app can change how people sign in. What a signed-in person may do is decided by the packages.
 
+### Default experience (proposed)
+
+The template is the working example of the UI package. A developer should not have to assemble a navigation system, design forms or supply marketing content to make a generated app usable and visually finished.
+
+1. Customers can compare services, see progress and edit choices before committing. Confirmation leads directly to managing the visit. Guest and account paths are both complete.
+2. Staff start from the day's schedule and can handle a booking without losing the selected day or staff filter. Settings and owner access have distinct, discoverable destinations.
+3. The app uses one visual language across booking, account, sign-in, setup and management. Layout and information density suit the task and screen size. The current location, primary action and way back are clear.
+4. Every workflow handles relevant loading, empty, validation, pending, success, conflict and failure states. People can recover without re-entering unrelated information.
+
+The [UI specification](UI_SPEC.md) defines the proposed interaction, visual and accessibility checks. It does not change [what a delivered app does](#what-a-delivered-app-does) or the [domain rules](DOMAIN_MODEL.md).
+
 ## The packages
 
 Template code is copied into each project, so it drifts and cannot be fixed centrally. Packages are versioned, so a fix reaches every delivered app through an upgrade. Everything that should stay identical across delivered apps therefore belongs in packages.
 
-There are two kinds of package: logic packages, which hold the appointment rules, and one UI package, which holds reusable booking components.
+There are two kinds of package: logic packages, which hold the appointment rules, and one optional UI package for customer and management interfaces.
 
 Requirements for all packages:
 
@@ -67,7 +78,7 @@ Requirements for all packages:
 
 ### UI package
 
-The UI package holds the components that are slow to build well and the same in every booking app. The pages that arrange them stay in the template.
+The UI package supplies styled, composable parts that are useful across appointment businesses. The template owns the pages that arrange them. The [package guide](packages/ui/README.md) describes what ships today.
 
 1. It provides at least: service selection, staff selection, a date and time-slot picker, the booking form, and the staff schedule view.
 2. The template's default UI is built from these components.
@@ -77,6 +88,8 @@ The UI package holds the components that are slow to build well and the same in 
 6. Using the package is optional. A developer can build their own UI instead: replace any single component, or remove the package entirely, and the logic packages keep working.
 7. Components contain no booking rules and do not reach the database or the logic packages. They receive data and actions from the page that uses them.
 8. Every component works with a keyboard and a screen reader.
+
+**Proposed expansion:** provide a consistent set of layout and navigation elements, form controls, feedback and confirmation patterns, and richer booking and schedule components. A developer can use them together or independently. Document each pattern's states, accessible behaviour, copy and theme options, and show how the template composes it. The [proposed coverage](UI_SPEC.md#reusable-ui-foundation) describes needs, not an approved list of exports.
 
 How the logic packages are split, and which layers each one covers, is decided in `ARCHITECTURE.md`.
 
@@ -149,6 +162,7 @@ A hosted service where many businesses share one deployment is also out of scope
 3. A fix released in a package reaches an existing delivered app through a version upgrade alone.
 4. The lint check rejects a change that breaks the layer rule.
 5. Automated tests cover the rules that always hold, including two simultaneous bookings for the same staff member and time.
+6. **Proposed:** a developer configures a fresh standalone app without source edits, extra UI setup or custom assets. Customers, staff and owners can complete the [default experience checks](UI_SPEC.md#acceptance-checks) on phone and desktop, including recovery from mistakes and conflicts. Record the results before branding or component replacement.
 
 ## Phase 5 release naming
 

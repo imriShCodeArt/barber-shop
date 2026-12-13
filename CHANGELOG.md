@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Documentation
+
+- Proposed a [UI foundation and template experience phase](ROADMAP.md#phase-6-ui-foundation-and-template-experience) before the first client deliveries. The [UI specification](UI_SPEC.md) defines customer, staff and owner walkthroughs for a fresh app. This proposal does not change the shipped template, package API or upgrade steps.
+
 ### Added
 
 - The npm workspace, with formatting, type, lint, unit-test and database-test checks that run in CI.
