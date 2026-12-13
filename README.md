@@ -9,7 +9,7 @@ It consists of:
 
 ## Status
 
-The project was restarted in December 2026. The template now implements the Phase 3 baseline in the [roadmap](ROADMAP.md), and the documents are drafts waiting for the founder's review.
+The project was restarted in December 2026. The Rails template implements the booking baseline and themed UI in the [roadmap](ROADMAP.md).
 
 What works today:
 
@@ -17,7 +17,7 @@ What works today:
 - Staff can configure the business, edit services and hours, and manage the schedule and appointments. Owners can grant and revoke staff access.
 - The database refuses overlapping bookings even when both arrive at the same moment, and setup changes do not silently displace confirmed appointments.
 
-The themed UI package, project setup command, and package publication are later phases.
+The [delivery guide](DELIVERY.md) covers first-time setup, standalone deployment, and package upgrades. The standalone steps require the first npm release.
 
 The Phase 2 guest-booking demo is deployed with a sample business at <https://barber-shop-template-eight.vercel.app>. It is a test deployment: its data is made up and may be reset at any time.
 
@@ -33,6 +33,7 @@ An earlier implementation with a different structure is kept in the Git history.
 | [Domain model](DOMAIN_MODEL.md) | The concepts in a booking app and the rules between them |
 | [Architecture](ARCHITECTURE.md) | How the repository, packages and template are structured, and which decisions were made |
 | [Roadmap](ROADMAP.md) | The order of work up to version 1.0 |
+| [Delivery guide](DELIVERY.md) | How to create, deploy, set up and upgrade a Rails app |
 | [Agent guidelines](AGENTS.md) | Rules for AI-assisted contributions |
 
 ## Contributing

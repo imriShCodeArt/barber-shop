@@ -13,7 +13,7 @@ import {
   type StaffMember,
   type TimeInterval,
   type WorkingHours,
-} from '@barber-shop/core';
+} from '@clearweb/rails';
 import { and, asc, eq, gt, lt, lte } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 

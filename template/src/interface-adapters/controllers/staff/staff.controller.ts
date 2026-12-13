@@ -8,7 +8,7 @@ import {
   type IManageAppointmentsUseCase,
   type IManageBusinessUseCase,
   type ManagedAppointment,
-} from '@barber-shop/core';
+} from '@clearweb/rails';
 import { z } from 'zod';
 
 import type { IAccountsRepository } from '@/src/application/repositories/accounts.repository.interface';

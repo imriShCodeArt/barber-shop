@@ -53,7 +53,7 @@ Browser tests verify that theme tokens change both template and package styles, 
 
 - [ ] Register the `@clearweb` npm scope and publish the [Rails packages](ARCHITECTURE.md#proposed-package-names-for-phase-5).
 - [ ] Create a project from the template with `create-next-app --example`, outside this repository, and push it to a repository of its own.
-- [ ] Build the setup command and write the deployment guide for Vercel and Neon.
+- [x] Build the setup command and write the [deployment guide for Vercel and Neon](DELIVERY.md).
 - [ ] Time a deployment from an empty folder to a live URL.
 - [ ] Release a package fix and upgrade an already deployed app to it.
 

@@ -2,7 +2,7 @@ import type {
   IServicesRepository,
   ITransaction,
   Service,
-} from '@barber-shop/core';
+} from '@clearweb/rails';
 import { asc, eq } from 'drizzle-orm';
 
 import { executor, type BookingDatabase } from '../database.js';

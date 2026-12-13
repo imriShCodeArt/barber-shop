@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { SlotUnavailableError, type Appointment } from '@barber-shop/core';
+import { SlotUnavailableError, type Appointment } from '@clearweb/rails';
 import { count } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 

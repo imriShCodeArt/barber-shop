@@ -9,7 +9,7 @@ import {
   NotBookableError,
   ScheduleConflictError,
   SlotUnavailableError,
-} from '@barber-shop/core';
+} from '@clearweb/rails';
 
 import { getInjection } from '@/di/container';
 import { UnauthenticatedError } from '@/src/entities/errors/auth';

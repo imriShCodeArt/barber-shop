@@ -1,4 +1,6 @@
+import { sql } from 'drizzle-orm';
 import {
+  check,
   index,
   integer,
   pgTable,
@@ -16,6 +18,21 @@ export const accounts = pgTable('accounts', {
   passwordHash: text('password_hash').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
 });
+
+// Only the initial owner can have a pending password setup. Claiming it
+// removes this row in the same transaction that sets the account's password.
+export const ownerPasswordSetup = pgTable(
+  'owner_password_setup',
+  {
+    id: integer('id').primaryKey().default(1),
+    accountId: uuid('account_id')
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    tokenHash: text('token_hash').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [check('owner_password_setup_singleton', sql`${table.id} = 1`)],
+);
 
 export const sessions = pgTable(
   'sessions',

@@ -6,7 +6,7 @@ import {
   ServicePicker,
   StaffPicker,
   TimeSlotPicker,
-} from '@barber-shop/ui';
+} from '@clearweb/rails-ui';
 import Link from 'next/link';
 import { useRef, useState, useTransition, type SubmitEvent } from 'react';
 

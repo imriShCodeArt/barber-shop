@@ -5,12 +5,16 @@ import type { ISignUpUseCase } from '@/src/application/use-cases/auth/sign-up.us
 import { InputParseError } from '@/src/entities/errors/common';
 import type { Cookie } from '@/src/entities/models/cookie';
 
-export const PASSWORD_MIN_LENGTH = 8;
+import {
+  PASSWORD_LENGTH_ERROR,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+} from './password-policy';
 
 const inputSchema = z
   .object({
     email: z.string().trim().toLowerCase().pipe(z.email().max(320)),
-    password: z.string().min(PASSWORD_MIN_LENGTH).max(128),
+    password: z.string().min(PASSWORD_MIN_LENGTH).max(PASSWORD_MAX_LENGTH),
     confirmPassword: z.string(),
   })
   .refine((input) => input.password === input.confirmPassword, {
@@ -44,7 +48,7 @@ export const signUpController =
             field === 'email'
               ? 'Enter a valid email address'
               : field === 'password'
-                ? `Use a password of ${PASSWORD_MIN_LENGTH} to 128 characters`
+                ? PASSWORD_LENGTH_ERROR
                 : 'The passwords do not match';
           throw new InputParseError(message, { cause: parsed.error });
         }

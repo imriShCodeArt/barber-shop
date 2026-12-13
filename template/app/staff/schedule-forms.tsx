@@ -1,4 +1,4 @@
-import type { ScheduleEntry } from '@barber-shop/ui';
+import type { ScheduleEntry } from '@clearweb/rails-ui';
 import Link from 'next/link';
 
 import { Button } from '@/app/_components/ui/button';

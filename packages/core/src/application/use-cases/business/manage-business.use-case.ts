@@ -106,6 +106,15 @@ const accessInputSchema = z.object({
 });
 const bootstrapInputSchema = z.object({ accountId: accountIdSchema, name });
 
+const setupInputSchema = z.object({
+  business: businessInputSchema,
+  owner: bootstrapInputSchema,
+  services: z.array(serviceInputSchema.extend({ id })),
+  staff: z.array(
+    staffInputSchema.extend({ id, hours: z.array(workingHoursSchema) }),
+  ),
+});
+
 type BusinessConfiguration = {
   role: StaffRole;
   business: Business | undefined;
@@ -191,6 +200,82 @@ function preventLastOwnerRemoval(access: StaffAccess[], accountId: string) {
       'The business must keep at least one owner.',
     );
   }
+}
+
+/** For database initialization by an operator, not a user-facing action. */
+export function initializeBusinessUseCase(
+  repo: IBaselineRepository,
+  businessRepository: IBusinessRepository,
+  transactionManagerService: ITransactionManagerService,
+) {
+  return (input: z.input<typeof setupInputSchema>): Promise<void> =>
+    transactionManagerService.startTransaction(
+      async (tx) => {
+        const { business, owner, services, staff } = parse(
+          setupInputSchema,
+          input,
+        );
+        const serviceIds = new Set(services.map((service) => service.id));
+        if (
+          serviceIds.size !== services.length ||
+          new Set(staff.map((member) => member.id)).size !== staff.length
+        ) {
+          throw new InputParseError(
+            'Initial service and staff IDs must be unique.',
+          );
+        }
+        const initialStaff = staff.map(
+          ({ hours, serviceIds: assigned, ...member }) => {
+            if (assigned.some((serviceId) => !serviceIds.has(serviceId))) {
+              throw new InputParseError(
+                'A staff member can only be assigned to existing services.',
+              );
+            }
+            return {
+              member,
+              serviceIds: [...new Set(assigned)],
+              hours: normalizeHours(member.id, hours),
+            };
+          },
+        );
+        if (
+          (await businessRepository.getBusiness(tx)) ||
+          (await repo.listStaffAccess(tx)).length ||
+          (await repo.listServices(tx)).length ||
+          (await repo.listStaffMembers(tx)).length ||
+          (await repo.listScheduleBlocks(tx)).length ||
+          (await repo.hasAppointments(tx))
+        ) {
+          throw new BaselineConflictError(
+            'Setup requires an empty database. Nothing was changed.',
+          );
+        }
+
+        await repo.saveBusiness(business, tx);
+        for (const service of services) await repo.saveService(service, tx);
+        for (const { member, serviceIds, hours } of initialStaff) {
+          await repo.saveStaffMember(member, serviceIds, tx);
+          await repo.replaceWorkingHours(member.id, hours, tx);
+        }
+        const staffMemberId = crypto.randomUUID();
+        await repo.saveStaffMember(
+          {
+            id: staffMemberId,
+            name: owner.name,
+            active: true,
+            bookable: false,
+          },
+          [],
+          tx,
+        );
+        await repo.saveStaffAccess(
+          { accountId: owner.accountId, staffMemberId, role: 'owner' },
+          tx,
+        );
+      },
+      undefined,
+      'configuration',
+    );
 }
 
 export type IManageBusinessUseCase = ReturnType<typeof manageBusinessUseCase>;

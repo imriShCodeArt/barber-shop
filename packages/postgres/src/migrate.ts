@@ -12,7 +12,7 @@ import type { BookingDatabase } from './database.js';
  * migrations, so the two never interfere.
  *
  * This function reads the SQL files that ship with the package, so it has its
- * own entry point, "@barber-shop/postgres/migrate". Call it from a script that
+ * own entry point, "@clearweb/rails-postgres/migrate". Call it from a script that
  * runs on Node.js, not from code that a bundler packs into the app.
  */
 export async function migrate(db: BookingDatabase): Promise<void> {

@@ -2,8 +2,8 @@ import {
   AccessDeniedError,
   BusinessNotSetUpError,
   InputParseError,
-} from '@barber-shop/core';
-import { StaffSchedule } from '@barber-shop/ui';
+} from '@clearweb/rails';
+import { StaffSchedule } from '@clearweb/rails-ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 

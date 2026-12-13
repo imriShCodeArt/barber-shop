@@ -75,6 +75,9 @@ export class AuthenticationService implements IAuthenticationService {
   ): Promise<boolean> {
     const [scheme, N, r, p, salt, key] = passwordHash.split('$');
     if (scheme !== 'scrypt' || !N || !r || !p || !salt || !key) {
+      // An unclaimed owner account has no usable password. Keep the work
+      // comparable to an ordinary failed sign-in for that email.
+      await this.hashPassword(password);
       return false;
     }
     const expected = Buffer.from(key, 'base64url');

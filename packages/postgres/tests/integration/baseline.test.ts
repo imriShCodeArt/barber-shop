@@ -18,7 +18,7 @@ import {
   type Appointment,
   type ITransaction,
   type TimeInterval,
-} from '@barber-shop/core';
+} from '@clearweb/rails';
 import { eq, sql } from 'drizzle-orm';
 import { migrate as runMigrations } from 'drizzle-orm/node-postgres/migrator';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';

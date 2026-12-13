@@ -5,7 +5,7 @@ import {
   type IManageAppointmentsUseCase,
   type IManageBusinessUseCase,
   type ManagedAppointment,
-} from '@barber-shop/core';
+} from '@clearweb/rails';
 import { describe, expect, it, vi } from 'vitest';
 
 import { UnauthenticatedError } from '@/src/entities/errors/auth';
