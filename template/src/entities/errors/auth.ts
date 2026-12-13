@@ -6,6 +6,13 @@ export class AuthenticationError extends Error {
   }
 }
 
+export class SignInLimitError extends AuthenticationError {
+  constructor() {
+    super('Too many sign-in attempts. Try again in 15 minutes.');
+    this.name = 'SignInLimitError';
+  }
+}
+
 /** The request has no session, or its session has ended. */
 export class UnauthenticatedError extends Error {
   constructor(message = 'Sign in to continue', options?: ErrorOptions) {

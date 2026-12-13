@@ -64,5 +64,11 @@ jobs:
       - name: Database tests, including simultaneous bookings
         run: npm run test:db
 
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Test the booking app in a browser
+        run: npm run test:e2e
+
       - name: Migrate the database and build the template
         run: npm run build -w @barber-shop/template

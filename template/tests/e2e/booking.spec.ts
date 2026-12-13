@@ -1,0 +1,227 @@
+import { execFileSync } from 'node:child_process';
+
+import { expect, test, type Page } from '@playwright/test';
+
+async function selectChoice(page: Page, name: string | RegExp) {
+  const radio = page.getByRole('radio', { name, exact: true });
+  await page.locator('label').filter({ has: radio }).click();
+}
+
+async function nextWorkingDay(dateInput: ReturnType<Page['locator']>) {
+  const minimum = await dateInput.getAttribute('min');
+  if (!minimum) throw new Error('Booking date has no lower bound.');
+  const date = new Date(`${minimum}T00:00:00.000Z`);
+  do {
+    date.setUTCDate(date.getUTCDate() + 1);
+  } while (date.getUTCDay() === 0 || date.getUTCDay() === 6);
+  return date.toISOString().slice(0, 10);
+}
+
+async function book(page: Page, name: string, email: string, time: string) {
+  await page.goto('/');
+  await expect(
+    page.getByRole('heading', { name: 'Example Studio' }),
+  ).toBeVisible();
+  await selectChoice(page, /^Haircut 30 min/);
+  await selectChoice(page, 'Alex');
+  const date = page.locator('input[type=date]');
+  await date.fill(await nextWorkingDay(date));
+  await selectChoice(page, time);
+  await page.getByLabel('Name', { exact: true }).fill(name);
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page
+    .getByRole('button', { name: 'Book appointment', exact: true })
+    .click();
+  await expect(
+    page.getByRole('heading', { name: 'Your appointment is booked' }),
+  ).toBeVisible();
+}
+
+async function signUp(page: Page, email: string) {
+  await page.goto('/sign-up');
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page
+    .getByLabel('Password', { exact: true })
+    .fill('example-browser-password');
+  await page
+    .getByLabel('Repeat the password', { exact: true })
+    .fill('example-browser-password');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page).toHaveURL(/\/account$/);
+}
+
+test('books as a guest and opens the private link without signing in', async ({
+  page,
+}) => {
+  await book(page, 'Example Guest', 'guest@example.test', '09:00');
+  const link = page.getByRole('link', { name: /manage.*appointment/i });
+  const href = await link.getAttribute('href');
+  expect(href).toMatch(/\/manage\/[a-f0-9-]+#[a-f0-9]{64}$/);
+  if (!href)
+    throw new Error('Booking confirmation did not provide a private link.');
+  await page.goto(href.split('#')[0]!);
+  await expect(
+    page.getByText(/^This appointment is not available/),
+  ).toBeVisible();
+  await page.goto(href);
+  await expect(page).toHaveURL(/\/manage\//);
+  const day = page.getByLabel('New day', { exact: true });
+  await day.fill(await nextWorkingDay(day));
+  await page.getByRole('button', { name: 'Show available times' }).click();
+  await page
+    .getByLabel('New time', { exact: true })
+    .selectOption({ label: '09:15' });
+  await page.getByRole('button', { name: 'Save new time' }).click();
+  await expect(
+    page.getByText('Your appointment has been rescheduled.'),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: /cancel appointment/i }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: /cancel appointment/i }).click();
+  await page.getByRole('button', { name: 'Confirm cancellation' }).click();
+  await expect(page.getByText('Cancelled', { exact: true })).toBeVisible();
+});
+
+test('an account sees a booking made while signed in', async ({ page }) => {
+  await signUp(page, 'customer@example.test');
+  await book(page, 'Example Customer', 'customer@example.test', '10:00');
+  await page.goto('/account');
+  await expect(page.getByText('Haircut', { exact: true })).toBeVisible();
+});
+
+test('a guest booking is not claimed by signing up with the same contact email', async ({
+  page,
+}) => {
+  await book(page, 'Unlinked Guest', 'unlinked@example.test', '11:00');
+  await signUp(page, 'unlinked@example.test');
+  await expect(
+    page.getByText('You have no upcoming appointments.'),
+  ).toBeVisible();
+});
+
+test('the real sign-in flow limits repeated failures for unknown emails', async ({
+  page,
+}) => {
+  await page.goto('/sign-in');
+  const email = page.getByLabel('Email', { exact: true });
+  const password = page.getByLabel('Password', { exact: true });
+  const signIn = page.getByRole('button', { name: 'Sign in', exact: true });
+  for (let attempt = 0; attempt < 9; attempt += 1) {
+    await email.fill('limited@example.test');
+    await password.fill('never-the-right-password');
+    await signIn.click();
+    await expect(password).toHaveValue('');
+  }
+  await expect(page.locator('form').getByRole('alert')).toHaveText(
+    'Too many sign-in attempts. Try again in 15 minutes.',
+  );
+});
+
+test('an owner grants staff access, and staff can book off-grid and see schedule conflicts', async ({
+  page: owner,
+  browser,
+  baseURL,
+}) => {
+  const staff = await browser.newPage({ baseURL });
+  await signUp(staff, 'staff@example.test');
+  const staffId = await staff.getByTestId('account-id').innerText();
+  await staff.goto('/staff');
+  await expect(
+    staff.getByText(/This account does not have staff access/),
+  ).toBeVisible();
+
+  await signUp(owner, 'owner@example.test');
+  const ownerId = await owner.getByTestId('account-id').innerText();
+  const npm = process.env.npm_execpath;
+  if (!npm) throw new Error('Run the test through npm.');
+  execFileSync(process.execPath, [
+    npm,
+    'run',
+    'db:owner',
+    '--',
+    ownerId,
+    'Example Owner',
+  ]);
+  await owner.goto('/staff/access');
+  await owner.getByLabel('Account ID', { exact: true }).fill(staffId);
+  await owner
+    .getByRole('combobox', { name: 'Staff member', exact: true })
+    .selectOption({ label: 'Alex' });
+  await owner.getByRole('button', { name: 'Grant access' }).click();
+  await expect(owner.getByText('Staff access saved.')).toBeVisible();
+
+  await staff.goto('/staff');
+  await expect(
+    staff.getByRole('heading', { name: 'Staff schedule' }),
+  ).toBeVisible();
+  const day = staff.getByLabel('Day', { exact: true });
+  const baseDate = await day.inputValue();
+  const date = new Date(`${baseDate}T00:00:00.000Z`);
+  do {
+    date.setUTCDate(date.getUTCDate() + 1);
+  } while (date.getUTCDay() === 0 || date.getUTCDay() === 6);
+  const localDate = date.toISOString().slice(0, 10);
+  await day.fill(localDate);
+  await staff
+    .getByRole('combobox', { name: 'Staff member', exact: true })
+    .selectOption({ label: 'Alex' });
+  await staff.getByRole('button', { name: 'Show schedule' }).click();
+  await expect(staff).toHaveURL(new RegExp(`/staff\\?date=${localDate}`));
+
+  await staff
+    .getByRole('combobox', { name: 'Service and staff member' })
+    .selectOption({ label: 'Haircut with Alex' });
+  await staff
+    .getByLabel('Start time', { exact: true })
+    .fill(`${localDate}T14:07`);
+  await staff.getByLabel('Customer name').fill('Example Call-in');
+  await staff.getByLabel('Customer phone').fill('555-0101');
+  await staff
+    .getByRole('button', { name: 'Book appointment', exact: true })
+    .click();
+  const booking = staff.getByRole('heading', {
+    name: 'Haircut · Example Call-in',
+  });
+  await expect(booking).toBeVisible();
+
+  await staff.goto('/staff/settings');
+  await staff
+    .getByLabel('Starts at', { exact: true })
+    .fill(`${localDate}T14:00`);
+  await staff.getByLabel('Ends at', { exact: true }).fill(`${localDate}T15:00`);
+  await staff.getByRole('button', { name: 'Add time off or closure' }).click();
+  await expect(
+    staff.getByText(
+      'Move or cancel the affected appointments before changing the schedule.',
+    ),
+  ).toBeVisible();
+  await staff.getByRole('link', { name: /14:07.*Alex/ }).click();
+  await expect(booking).toBeVisible();
+  const appointment = staff.getByRole('listitem').filter({ has: booking });
+  await appointment.getByText('Reschedule', { exact: true }).click();
+  await appointment.getByLabel('New start time').fill(`${localDate}T15:07`);
+  await appointment.getByRole('button', { name: 'Save new time' }).click();
+  await expect(appointment.getByText(/15:07.*Alex/)).toBeVisible();
+  await appointment.getByRole('button', { name: 'Cancel appointment' }).click();
+  await expect(
+    appointment.getByText('Cancelled', { exact: true }),
+  ).toBeVisible();
+
+  await staff.goto('/staff/access');
+  await expect(
+    staff.getByText('Only an owner can grant or revoke staff access.'),
+  ).toBeVisible();
+
+  await owner.reload();
+  const staffRow = owner
+    .getByRole('listitem')
+    .filter({ hasText: 'Alex · Staff' });
+  await staffRow.getByRole('button', { name: 'Revoke access' }).click();
+  await expect(owner.getByText('Staff access revoked.')).toBeVisible();
+  await staff.goto('/staff');
+  await expect(
+    staff.getByText(/This account does not have staff access/),
+  ).toBeVisible();
+  await staff.close();
+});

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import {
   useRef,
   useState,
@@ -8,18 +9,23 @@ import {
   type SubmitEvent,
 } from 'react';
 
+import { AppointmentDetails } from '@/app/_components/appointment-details';
 import { Button } from '@/app/_components/ui/button';
 import { Input } from '@/app/_components/ui/input';
 import { Label } from '@/app/_components/ui/label';
 import { cn } from '@/app/_components/utils';
-import { bookAppointment, getAvailableTimes } from '@/app/actions';
+import {
+  bookAppointment,
+  getAvailableTimes,
+  prepareGuestBooking,
+} from '@/app/actions';
 import {
   formatDay,
   formatDuration,
   formatPrice,
   formatTime,
 } from '@/app/format';
-import type { BookedAppointmentView } from '@/src/interface-adapters/controllers/booking/book-appointment.controller';
+import type { CustomerAppointmentView } from '@/src/interface-adapters/controllers/booking/customer-appointments.controller';
 import type { BookingOptionsView } from '@/src/interface-adapters/controllers/booking/get-booking-options.controller';
 
 const NO_CONNECTION =
@@ -32,14 +38,21 @@ type Times =
   | { status: 'error'; message: string };
 
 type Booked = {
-  appointment: BookedAppointmentView;
-  serviceName: string;
-  staffMemberName: string;
+  appointment: CustomerAppointmentView;
+  guestToken?: string;
 };
 
-function Step({ legend, children }: { legend: string; children: ReactNode }) {
+function Step({
+  legend,
+  disabled,
+  children,
+}: {
+  legend: string;
+  disabled: boolean;
+  children: ReactNode;
+}) {
   return (
-    <fieldset className="flex flex-col gap-2">
+    <fieldset disabled={disabled} className="flex flex-col gap-2">
       <legend className="mb-2 text-sm font-semibold">{legend}</legend>
       {children}
     </fieldset>
@@ -82,7 +95,13 @@ function Choice({
   );
 }
 
-export function BookingForm({ options }: { options: BookingOptionsView }) {
+export function BookingForm({
+  options,
+  accountEmail,
+}: {
+  options: BookingOptionsView;
+  accountEmail?: string;
+}) {
   const { services, timeZone, currency, firstDate, lastDate } = options;
 
   const [serviceId, setServiceId] = useState('');
@@ -90,9 +109,12 @@ export function BookingForm({ options }: { options: BookingOptionsView }) {
   const [date, setDate] = useState('');
   const [times, setTimes] = useState<Times>({ status: 'idle' });
   const [startsAt, setStartsAt] = useState('');
-  // Made when a time is chosen and sent with the booking. Sending the same
-  // booking twice, for example after a lost connection, books only once.
-  const [requestKey, setRequestKey] = useState('');
+  // Keep the key and private link secret together so a retry after a lost
+  // response can recover the same appointment and the same working link.
+  const bookingAttempt = useRef<{
+    requestKey: string;
+    guestToken?: Promise<string>;
+  }>(undefined);
   // Stays open once a time has been chosen, so that the customer's details
   // survive when the times are loaded again.
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -112,6 +134,7 @@ export function BookingForm({ options }: { options: BookingOptionsView }) {
     nextDate: string,
   ) {
     const request = ++latestTimesRequest.current;
+    bookingAttempt.current = undefined;
     setStartsAt('');
     if (!nextServiceId || !nextStaffMemberId || !nextDate) {
       setTimes({ status: 'idle' });
@@ -170,15 +193,15 @@ export function BookingForm({ options }: { options: BookingOptionsView }) {
   }
 
   function chooseTime(nextStartsAt: string) {
+    bookingAttempt.current = undefined;
     setStartsAt(nextStartsAt);
     setDetailsOpen(true);
-    setRequestKey(crypto.randomUUID());
     setError('');
   }
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!service || !staffMember || !startsAt) {
+    if (!service || !staffMember || !startsAt || isBooking) {
       return;
     }
     const form = new FormData(event.currentTarget);
@@ -192,8 +215,19 @@ export function BookingForm({ options }: { options: BookingOptionsView }) {
       return;
     }
     setError('');
+    const attempt = (bookingAttempt.current ??= {
+      requestKey: crypto.randomUUID(),
+    });
     startBooking(async () => {
       try {
+        const guestToken = accountEmail
+          ? undefined
+          : await (attempt.guestToken ??= prepareGuestBooking().catch(
+              (error: unknown) => {
+                attempt.guestToken = undefined;
+                throw error;
+              },
+            ));
         const result = await bookAppointment({
           serviceId,
           staffMemberId,
@@ -201,16 +235,19 @@ export function BookingForm({ options }: { options: BookingOptionsView }) {
           name,
           email,
           phone,
-          requestKey,
+          requestKey: attempt.requestKey,
+          guestToken,
         });
         if (result.ok) {
           setBooked({
             appointment: result.appointment,
-            serviceName: service.name,
-            staffMemberName: staffMember.name,
+            guestToken: result.isGuest ? guestToken : undefined,
           });
         } else {
           setError(result.error);
+          if (result.renewGuestToken) {
+            attempt.guestToken = undefined;
+          }
           if (result.timeGone) {
             loadTimes(serviceId, staffMemberId, date);
           }
@@ -227,14 +264,15 @@ export function BookingForm({ options }: { options: BookingOptionsView }) {
     setStaffMemberId('');
     setDate('');
     setStartsAt('');
-    setRequestKey('');
+    bookingAttempt.current = undefined;
     setDetailsOpen(false);
     setError('');
     setTimes({ status: 'idle' });
   }
 
   if (booked) {
-    const { appointment } = booked;
+    const { appointment, guestToken } = booked;
+    const managePath = `/manage/${appointment.id}`;
     return (
       <section
         aria-labelledby="booking-confirmed"
@@ -248,21 +286,31 @@ export function BookingForm({ options }: { options: BookingOptionsView }) {
         >
           Your appointment is booked
         </h2>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-          <dt className="text-muted-foreground">Service</dt>
-          <dd>{booked.serviceName}</dd>
-          <dt className="text-muted-foreground">With</dt>
-          <dd>{booked.staffMemberName}</dd>
-          <dt className="text-muted-foreground">Day</dt>
-          <dd>{formatDay(appointment.startsAt, timeZone)}</dd>
-          <dt className="text-muted-foreground">Time</dt>
-          <dd>
-            {formatTime(appointment.startsAt, timeZone)} to{' '}
-            {formatTime(appointment.endsAt, timeZone)}
-          </dd>
-          <dt className="text-muted-foreground">Price</dt>
-          <dd>{formatPrice(appointment.priceMinor, appointment.currency)}</dd>
-        </dl>
+        <AppointmentDetails appointment={appointment} timeZone={timeZone} />
+        {guestToken ? (
+          <div className="flex flex-col gap-2">
+            <p className="text-sm text-muted-foreground">
+              Save this private link. Anyone with the link can change or cancel
+              this appointment.
+            </p>
+            <Button asChild className="self-start">
+              {/* Use a browser navigation so the fragment never enters the app router. */}
+              <a
+                href={`${managePath}#${guestToken}`}
+                referrerPolicy="no-referrer"
+                rel="noreferrer"
+              >
+                Manage appointment
+              </a>
+            </Button>
+          </div>
+        ) : (
+          <Button asChild className="self-start">
+            <Link href={managePath} prefetch={false}>
+              Manage appointment
+            </Link>
+          </Button>
+        )}
         <Button
           type="button"
           variant="outline"
@@ -277,7 +325,7 @@ export function BookingForm({ options }: { options: BookingOptionsView }) {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-      <Step legend="1. Service">
+      <Step legend="1. Service" disabled={isBooking}>
         {services.map((candidate) => (
           <Choice
             key={candidate.id}
@@ -296,7 +344,7 @@ export function BookingForm({ options }: { options: BookingOptionsView }) {
       </Step>
 
       {service && (
-        <Step legend="2. Staff member">
+        <Step legend="2. Staff member" disabled={isBooking}>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {service.staffMembers.map((candidate) => (
               <Choice
@@ -315,7 +363,7 @@ export function BookingForm({ options }: { options: BookingOptionsView }) {
       )}
 
       {service && staffMember && (
-        <Step legend="3. Day">
+        <Step legend="3. Day" disabled={isBooking}>
           <Label htmlFor="date" className="sr-only">
             Day
           </Label>
@@ -336,7 +384,7 @@ export function BookingForm({ options }: { options: BookingOptionsView }) {
       )}
 
       {times.status !== 'idle' && (
-        <Step legend="4. Time">
+        <Step legend="4. Time" disabled={isBooking}>
           <div aria-live="polite" className="contents">
             {times.status === 'loading' && (
               <p className="text-sm text-muted-foreground">
@@ -372,7 +420,7 @@ export function BookingForm({ options }: { options: BookingOptionsView }) {
       )}
 
       {detailsOpen && times.status !== 'idle' && (
-        <Step legend="5. Your details">
+        <Step legend="5. Your details" disabled={isBooking}>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="name">Name</Label>
             <Input
@@ -390,6 +438,7 @@ export function BookingForm({ options }: { options: BookingOptionsView }) {
               name="email"
               type="email"
               autoComplete="email"
+              defaultValue={accountEmail}
               maxLength={320}
               aria-describedby="contact-note"
             />
@@ -409,6 +458,11 @@ export function BookingForm({ options }: { options: BookingOptionsView }) {
           <p id="contact-note" className="text-xs text-muted-foreground">
             Give an email address, a phone number, or both.
           </p>
+          {accountEmail && (
+            <p className="text-xs text-muted-foreground">
+              This appointment will be saved to your account.
+            </p>
+          )}
         </Step>
       )}
 

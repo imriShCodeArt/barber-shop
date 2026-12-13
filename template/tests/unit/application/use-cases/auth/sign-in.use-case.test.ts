@@ -1,7 +1,10 @@
 import { beforeAll, expect, it } from 'vitest';
 
 import { getInjection } from '@/di/container';
-import { AuthenticationError } from '@/src/entities/errors/auth';
+import {
+  AuthenticationError,
+  SignInLimitError,
+} from '@/src/entities/errors/auth';
 
 const signInUseCase = getInjection('ISignInUseCase');
 const signUpUseCase = getInjection('ISignUpUseCase');
@@ -51,4 +54,26 @@ it('refuses an unknown email with the same error as a wrong password', async () 
   expect((unknownEmail as Error).message).toBe(
     (wrongPassword as Error).message,
   );
+});
+
+it('limits parallel attempts per normalized email without requiring an account', async () => {
+  const attempts = await Promise.allSettled(
+    Array.from({ length: 10 }, (_, i) =>
+      signInUseCase({
+        email:
+          i % 2
+            ? 'unknown-limited@example.com'
+            : ' Unknown-Limited@EXAMPLE.com ',
+        password: 'a wrong password',
+      }),
+    ),
+  );
+  const refused = attempts.filter(
+    (result) =>
+      result.status === 'rejected' && result.reason instanceof SignInLimitError,
+  );
+  expect(refused).toHaveLength(2);
+  await expect(
+    signInUseCase({ email: 'one@example.com', password: 'correct password' }),
+  ).resolves.toBeDefined();
 });

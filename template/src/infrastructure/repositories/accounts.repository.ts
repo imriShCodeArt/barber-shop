@@ -27,6 +27,14 @@ export class AccountsRepository implements IAccountsRepository {
     return account;
   }
 
+  async getAccountById(id: string): Promise<Account | undefined> {
+    const [account] = await this.db
+      .select()
+      .from(accounts)
+      .where(eq(accounts.id, id));
+    return account;
+  }
+
   async createAccount(account: Account): Promise<Account> {
     try {
       const [created] = await this.db

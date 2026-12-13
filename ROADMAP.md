@@ -27,18 +27,18 @@ Build one path through every layer before widening anything.
 
 All three conditions are met. A guest booking was completed on 10 December 2026 at <https://barber-shop-template-eight.vercel.app>, a deployment of the template with the sample business. The other two conditions run in CI.
 
-## Phase 3: Full baseline (next)
+## Phase 3: Full baseline (complete)
 
-- [ ] Customers: accounts, viewing, rescheduling and cancelling appointments, guest links.
-- [ ] Staff: business setup, services, staff members, service assignments, working hours, time off and closures.
-- [ ] Staff: the schedule view, phone and walk-in bookings, rescheduling, cancelling and recording attendance.
-- [ ] Owner: giving and removing staff access.
-- [ ] Sign-in: limit repeated failed attempts. The template does not limit them yet.
-- [ ] An automated test that completes a booking in a browser. The [architecture](ARCHITECTURE.md#tests) lists it, and Phase 2 checked this by hand only.
+- [x] Customers: accounts, viewing, rescheduling and cancelling appointments, guest links.
+- [x] Staff: business setup, services, staff members, service assignments, working hours, time off and closures.
+- [x] Staff: the schedule view, phone and walk-in bookings, rescheduling, cancelling and recording attendance.
+- [x] Owner: giving and removing staff access.
+- [x] Sign-in: limit repeated failed attempts.
+- [x] An automated test that completes a booking in a browser.
 
 **Done when:** every item under [What a delivered app does](PRODUCT_SPEC.md#what-a-delivered-app-does) works in the template's default UI and has automated tests.
 
-## Phase 4: UI package and theme
+## Phase 4: UI package and theme (next)
 
 - [ ] Move the reusable components from the template into `ui`.
 - [ ] Define the theme properties and ship a default theme in the template.

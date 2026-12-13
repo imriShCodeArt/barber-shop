@@ -2,7 +2,10 @@ import { NotBookableError } from '../../../entities/errors/booking.js';
 import { BusinessNotSetUpError } from '../../../entities/errors/common.js';
 import type { Business } from '../../../entities/models/business.js';
 import type { Service } from '../../../entities/models/service.js';
-import type { WorkingHours } from '../../../entities/models/staff-member.js';
+import type {
+  StaffMember,
+  WorkingHours,
+} from '../../../entities/models/staff-member.js';
 import type { ITransaction } from '../../../entities/models/transaction.interface.js';
 import type { IBusinessRepository } from '../../repositories/business.repository.interface.js';
 import type { IServicesRepository } from '../../repositories/services.repository.interface.js';
@@ -11,6 +14,7 @@ import type { IStaffMembersRepository } from '../../repositories/staff-members.r
 export type BookablePair = {
   business: Business;
   service: Service;
+  staffMember: StaffMember;
   hours: WorkingHours[];
 };
 
@@ -58,5 +62,5 @@ export async function loadBookablePair(
     staffMemberId,
     tx,
   );
-  return { business, service, hours };
+  return { business, service, staffMember, hours };
 }

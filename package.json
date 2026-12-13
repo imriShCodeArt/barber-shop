@@ -15,12 +15,14 @@
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test -w @barber-shop/core -w @barber-shop/template",
     "test:db": "npm run test -w @barber-shop/postgres",
+    "test:e2e": "npm run test:e2e -w @barber-shop/template --",
     "format": "prettier --check .",
     "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose down",
     "dev": "npm run build && npm run dev -w @barber-shop/template",
     "db:migrate": "npm run db:migrate -w @barber-shop/template",
     "db:seed": "npm run db:seed -w @barber-shop/template",
+    "db:owner": "npm run db:owner -w @barber-shop/template --",
     "build:template": "npm run build && npm run build -w @barber-shop/template"
   },
   "devDependencies": {

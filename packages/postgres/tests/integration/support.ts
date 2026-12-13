@@ -46,7 +46,7 @@ async function withAdmin(
  * Creates an empty database with the migrations applied, so that test files
  * can run at the same time without seeing each other's data.
  */
-export async function createTestDatabase() {
+export async function createTestDatabase(applyMigrations = migrate) {
   const name = `test_${randomUUID().replaceAll('-', '')}`;
   await withAdmin(async (client) => {
     await client.query(`CREATE DATABASE ${name}`);
@@ -55,7 +55,7 @@ export async function createTestDatabase() {
   url.pathname = `/${name}`;
   const pool = new pg.Pool({ connectionString: url.toString(), max: 20 });
   const db = drizzle({ client: pool });
-  await migrate(db);
+  await applyMigrations(db);
 
   return {
     db,

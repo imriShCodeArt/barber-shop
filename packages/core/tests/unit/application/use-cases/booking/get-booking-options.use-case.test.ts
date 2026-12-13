@@ -50,6 +50,16 @@ describe('getBookingOptionsUseCase', () => {
     expect(options.lastDate).toBe('2027-03-02');
   });
 
+  it('keeps a long booking window inside the supported calendar date range', async () => {
+    const shop = createShop();
+    shop.businessRepository.business = {
+      ...business,
+      bookingWindowDays: 2_147_483_647,
+    };
+
+    expect((await shop.getBookingOptions()).lastDate).toBe('9999-12-31');
+  });
+
   it('leaves out services that nobody bookable performs', async () => {
     const shop = createShop();
     shop.servicesRepository.services.push(

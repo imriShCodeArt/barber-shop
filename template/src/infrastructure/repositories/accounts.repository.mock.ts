@@ -9,6 +9,10 @@ export class MockAccountsRepository implements IAccountsRepository {
     return this.accounts.find((account) => account.email === email);
   }
 
+  async getAccountById(id: string): Promise<Account | undefined> {
+    return this.accounts.find((account) => account.id === id);
+  }
+
   async createAccount(account: Account): Promise<Account> {
     if (await this.getAccountByEmail(account.email)) {
       throw new EmailTakenError();

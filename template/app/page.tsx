@@ -1,4 +1,5 @@
 import { BusinessNotSetUpError } from '@barber-shop/core';
+import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { connection } from 'next/server';
 
@@ -10,7 +11,9 @@ import {
   CardTitle,
 } from '@/app/_components/ui/card';
 import { BookingForm } from '@/app/booking-form';
+import { SESSION_COOKIE } from '@/config';
 import { getInjection } from '@/di/container';
+import { UnauthenticatedError } from '@/src/entities/errors/auth';
 import type { BookingOptionsView } from '@/src/interface-adapters/controllers/booking/get-booking-options.controller';
 
 async function loadBookingOptions(): Promise<BookingOptionsView | undefined> {
@@ -27,10 +30,28 @@ async function loadBookingOptions(): Promise<BookingOptionsView | undefined> {
   }
 }
 
+async function loadAccountEmail(): Promise<string | undefined> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!token) {
+    return undefined;
+  }
+  try {
+    return (await getInjection('IGetAccountController')(token)).email;
+  } catch (error) {
+    if (error instanceof UnauthenticatedError) {
+      return undefined;
+    }
+    throw error;
+  }
+}
+
 export default async function BookingPage() {
   // The services and dates change, so the page is built for each request.
   await connection();
-  const options = await loadBookingOptions();
+  const [options, accountEmail] = await Promise.all([
+    loadBookingOptions(),
+    loadAccountEmail(),
+  ]);
 
   return (
     <main className="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 py-8">
@@ -42,13 +63,13 @@ export default async function BookingPage() {
           <CardDescription>
             {options
               ? 'Book an appointment in a few steps.'
-              : 'This business has no services to book yet. Developers: run "npm run db:seed" to add a sample business.'}
+              : 'This business is not taking online bookings yet.'}
           </CardDescription>
         </CardHeader>
         {options && (
           <CardContent>
             {options.services.length > 0 ? (
-              <BookingForm options={options} />
+              <BookingForm options={options} accountEmail={accountEmail} />
             ) : (
               <p className="text-sm text-muted-foreground">
                 There is nothing to book online at the moment.
@@ -59,10 +80,10 @@ export default async function BookingPage() {
       </Card>
       <p className="text-center text-sm text-muted-foreground">
         <Link
-          href="/sign-in"
+          href={accountEmail ? '/account' : '/sign-in'}
           className="underline underline-offset-4 hover:text-foreground"
         >
-          Sign in
+          {accountEmail ? 'Your account' : 'Sign in'}
         </Link>
       </p>
     </main>

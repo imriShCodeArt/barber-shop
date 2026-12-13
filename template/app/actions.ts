@@ -1,10 +1,23 @@
 'use server';
 
-import { NotBookableError, SlotUnavailableError } from '@barber-shop/core';
+import {
+  AccessDeniedError,
+  DuplicateRequestError,
+  GuestBookingTokenExpiredError,
+  NotBookableError,
+  SlotUnavailableError,
+} from '@barber-shop/core';
+import { revalidatePath } from 'next/cache';
+import { cookies } from 'next/headers';
 
+import { SESSION_COOKIE } from '@/config';
 import { getInjection } from '@/di/container';
+import { UnauthenticatedError } from '@/src/entities/errors/auth';
 import { InputParseError } from '@/src/entities/errors/common';
-import type { BookedAppointmentView } from '@/src/interface-adapters/controllers/booking/book-appointment.controller';
+import type {
+  CustomerAppointmentView,
+  CustomerBookingInput,
+} from '@/src/interface-adapters/controllers/booking/customer-appointments.controller';
 
 const NOT_BOOKABLE =
   'This service can no longer be booked with this staff member. Choose again.';
@@ -36,25 +49,35 @@ export async function getAvailableTimes(input: {
 }
 
 export type BookAppointmentResult =
-  | { ok: true; appointment: BookedAppointmentView }
+  | { ok: true; appointment: CustomerAppointmentView; isGuest: boolean }
   /** `timeGone` means the chosen time can no longer be booked, so the times should be loaded again. */
-  | { ok: false; error: string; timeGone: boolean };
+  | { ok: false; error: string; timeGone: boolean; renewGuestToken?: boolean };
 
-export async function bookAppointment(input: {
-  serviceId: string;
-  staffMemberId: string;
-  startsAt: string;
-  name: string;
-  email: string;
-  phone: string;
-  requestKey: string;
-}): Promise<BookAppointmentResult> {
+export async function prepareGuestBooking(): Promise<string> {
+  return getInjection('ICustomerAppointmentsController').issueGuestToken();
+}
+
+export async function bookAppointment(
+  input: CustomerBookingInput,
+): Promise<BookAppointmentResult> {
   try {
-    const bookAppointmentController = getInjection(
-      'IBookAppointmentController',
+    const sessionToken = (await cookies()).get(SESSION_COOKIE)?.value;
+    const result = await getInjection('ICustomerAppointmentsController').book(
+      sessionToken,
+      input,
     );
-    return { ok: true, appointment: await bookAppointmentController(input) };
+    if (!result.isGuest) {
+      revalidatePath('/account');
+    }
+    return { ok: true, ...result };
   } catch (error) {
+    if (error instanceof UnauthenticatedError) {
+      return {
+        ok: false,
+        error: 'Your sign-in has expired. Reload the page before booking.',
+        timeGone: false,
+      };
+    }
     if (error instanceof InputParseError) {
       return {
         ok: false,
@@ -75,7 +98,29 @@ export async function bookAppointment(input: {
     if (error instanceof NotBookableError) {
       return { ok: false, error: NOT_BOOKABLE, timeGone: true };
     }
-    getInjection('ICrashReporterService').report(error);
+    if (error instanceof GuestBookingTokenExpiredError) {
+      return {
+        ok: false,
+        error: 'This booking attempt expired. Submit again to continue.',
+        timeGone: false,
+        renewGuestToken: true,
+      };
+    }
+    if (
+      error instanceof AccessDeniedError ||
+      error instanceof DuplicateRequestError
+    ) {
+      return {
+        ok: false,
+        error:
+          'Could not verify this booking attempt. Check your appointments before booking again.',
+        timeGone: false,
+      };
+    }
+    // This request contains a guest secret and contact details. Do not log it.
+    getInjection('ICrashReporterService').report(
+      new Error('Booking action failed unexpectedly'),
+    );
     return { ok: false, error: UNEXPECTED, timeGone: false };
   }
 }
