@@ -38,14 +38,16 @@ All three conditions are met. A guest booking was completed on 10 December 2026 
 
 **Done when:** every item under [What a delivered app does](PRODUCT_SPEC.md#what-a-delivered-app-does) works in the template's default UI and has automated tests.
 
-## Phase 4: UI package and theme (next)
+## Phase 4: UI package and theme (complete)
 
-- [ ] Move the reusable components from the template into `ui`.
-- [ ] Define the theme properties and ship a default theme in the template.
-- [ ] Make all component text replaceable.
-- [ ] Check every component with a keyboard and a screen reader.
+- [x] Move the reusable components from the template into [`ui`](packages/ui/README.md).
+- [x] Define the theme properties and ship a default theme in `template/app/globals.css`.
+- [x] Make all component text replaceable.
+- [x] Check every component with a keyboard and a screen reader.
 
 **Done when:** changing the theme file alone rebrands the template, and replacing one component with a custom one leaves the others working.
+
+Browser tests verify that theme tokens change both template and package styles, and that a native select can replace the service picker. The component fixture was also checked in Chromium with the Orca screen reader, including availability and error announcements, the schedule list, and appointment details.
 
 ## Phase 5: Delivery
 

@@ -1,3 +1,4 @@
+import type { ScheduleEntry } from '@barber-shop/ui';
 import Link from 'next/link';
 
 import { Button } from '@/app/_components/ui/button';
@@ -99,158 +100,129 @@ const STATUS_LABELS: Record<StaffAppointmentView['status'], string> = {
   no_show: 'No-show',
 };
 
-export function ScheduleAppointments({
-  appointments,
+export function scheduleEntries(
+  appointments: StaffAppointmentView[],
+  staff: StaffSettingsView['staff'],
+  timeZone: string,
+): ScheduleEntry[] {
+  return appointments.map((appointment) => ({
+    id: appointment.id,
+    anchorId: `appointment-${appointment.id}`,
+    serviceName: appointment.serviceName,
+    customerName: appointment.customer.name,
+    staffName: appointment.staffName,
+    timeLabel: displayInterval(
+      appointment.startsAt,
+      appointment.endsAt,
+      timeZone,
+    ),
+    termsLabel: `${formatDuration(appointment.durationMinutes)} · ${formatPrice(appointment.priceMinor, appointment.currency)}`,
+    statusLabel: STATUS_LABELS[appointment.status],
+    phone: appointment.customer.phone,
+    email: appointment.customer.email,
+    actions: appointment.status === 'confirmed' && (
+      <ScheduleActions
+        appointment={appointment}
+        staff={staff}
+        timeZone={timeZone}
+      />
+    ),
+  }));
+}
+
+function ScheduleActions({
+  appointment,
   staff,
   timeZone,
 }: {
-  appointments: StaffAppointmentView[];
+  appointment: StaffAppointmentView;
   staff: StaffSettingsView['staff'];
   timeZone: string;
 }) {
-  if (!appointments.length) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        No appointments match this day and staff filter.
-      </p>
-    );
-  }
-
+  const { id, startsAt, staffName, staffMemberId, serviceId } = appointment;
+  const rescheduleStaff = staff.filter(
+    (member) =>
+      member.id === staffMemberId ||
+      (member.active &&
+        member.bookable &&
+        member.serviceIds.includes(serviceId)),
+  );
   return (
-    <ol className="grid gap-3">
-      {appointments.map((appointment) => {
-        const {
-          id,
-          customer,
-          staffName,
-          serviceName,
-          startsAt,
-          endsAt,
-          status,
-        } = appointment;
-        const rescheduleStaff = staff.filter(
-          (member) =>
-            member.id === appointment.staffMemberId ||
-            (member.active &&
-              member.bookable &&
-              member.serviceIds.includes(appointment.serviceId)),
-        );
-        return (
-          <li
-            key={id}
-            id={`appointment-${id}`}
-            tabIndex={-1}
-            className="scroll-mt-4 space-y-3 rounded-md border p-4 target:border-ring"
+    <>
+      <details className="rounded-md border p-3">
+        <summary className="cursor-pointer text-sm font-medium">
+          Reschedule
+        </summary>
+        <div className="mt-3">
+          <StaffForm
+            action={reschedule}
+            submitLabel="Save new time"
+            announceSuccess
           >
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <h3 className="font-semibold">
-                  {serviceName} · {customer.name}
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  {displayInterval(startsAt, endsAt, timeZone)} · {staffName}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {formatDuration(appointment.durationMinutes)} ·{' '}
-                  {formatPrice(appointment.priceMinor, appointment.currency)}
-                </p>
-              </div>
-              <p className="rounded-md bg-muted px-2 py-1 text-sm">
-                {STATUS_LABELS[status]}
-              </p>
+            <input type="hidden" name="id" value={id} />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="New start time">
+                <Input
+                  key={startsAt}
+                  name="startsAt"
+                  type="datetime-local"
+                  defaultValue={localDateTime(startsAt, timeZone)}
+                  required
+                />
+              </Field>
+              <Field label="Staff member">
+                <StaffSelect
+                  key={staffMemberId}
+                  name="staffMemberId"
+                  defaultValue={staffMemberId}
+                  required
+                >
+                  {!rescheduleStaff.some(
+                    (member) => member.id === staffMemberId,
+                  ) && <option value={staffMemberId}>{staffName}</option>}
+                  {rescheduleStaff.map((member) => (
+                    <option key={member.id} value={member.id}>
+                      {member.name}
+                    </option>
+                  ))}
+                </StaffSelect>
+              </Field>
             </div>
-            {(customer.phone || customer.email) && (
-              <p className="flex flex-wrap gap-x-3 break-all text-sm">
-                {customer.phone && <span>Phone: {customer.phone}</span>}
-                {customer.email && <span>Email: {customer.email}</span>}
-              </p>
-            )}
-            {status === 'confirmed' && (
-              <>
-                <details className="rounded-md border p-3">
-                  <summary className="cursor-pointer text-sm font-medium">
-                    Reschedule
-                  </summary>
-                  <div className="mt-3">
-                    <StaffForm
-                      action={reschedule}
-                      submitLabel="Save new time"
-                      announceSuccess
-                    >
-                      <input type="hidden" name="id" value={id} />
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <Field label="New start time">
-                          <Input
-                            key={startsAt}
-                            name="startsAt"
-                            type="datetime-local"
-                            defaultValue={localDateTime(startsAt, timeZone)}
-                            required
-                          />
-                        </Field>
-                        <Field label="Staff member">
-                          <StaffSelect
-                            key={appointment.staffMemberId}
-                            name="staffMemberId"
-                            defaultValue={appointment.staffMemberId}
-                            required
-                          >
-                            {!rescheduleStaff.some(
-                              (member) =>
-                                member.id === appointment.staffMemberId,
-                            ) && (
-                              <option value={appointment.staffMemberId}>
-                                {staffName}
-                              </option>
-                            )}
-                            {rescheduleStaff.map((member) => (
-                              <option key={member.id} value={member.id}>
-                                {member.name}
-                              </option>
-                            ))}
-                          </StaffSelect>
-                        </Field>
-                      </div>
-                    </StaffForm>
-                  </div>
-                </details>
-                <StaffForm action={updateStatus} announceSuccess>
-                  <input type="hidden" name="id" value={id} />
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      type="submit"
-                      name="status"
-                      value="cancelled"
-                      variant="outline"
-                      size="sm"
-                    >
-                      Cancel appointment
-                    </Button>
-                    <Button
-                      type="submit"
-                      name="status"
-                      value="completed"
-                      variant="outline"
-                      size="sm"
-                    >
-                      Mark completed
-                    </Button>
-                    <Button
-                      type="submit"
-                      name="status"
-                      value="no_show"
-                      variant="outline"
-                      size="sm"
-                    >
-                      Mark no-show
-                    </Button>
-                  </div>
-                </StaffForm>
-              </>
-            )}
-          </li>
-        );
-      })}
-    </ol>
+          </StaffForm>
+        </div>
+      </details>
+      <StaffForm action={updateStatus} announceSuccess>
+        <input type="hidden" name="id" value={id} />
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="submit"
+            name="status"
+            value="cancelled"
+            variant="outline"
+            size="sm"
+          >
+            Cancel appointment
+          </Button>
+          <Button
+            type="submit"
+            name="status"
+            value="completed"
+            variant="outline"
+            size="sm"
+          >
+            Mark completed
+          </Button>
+          <Button
+            type="submit"
+            name="status"
+            value="no_show"
+            variant="outline"
+            size="sm"
+          >
+            Mark no-show
+          </Button>
+        </div>
+      </StaffForm>
+    </>
   );
 }
