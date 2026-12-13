@@ -356,6 +356,12 @@ export const en: Messages = {
       empty: 'No appointments match this day and staff filter.',
       phone: (phone: string) => `Phone: ${phone}`,
       email: (email: string) => `Email: ${email}`,
+      reschedule: 'Reschedule',
+      newStartTime: 'New start time',
+      saveTime: 'Save new time',
+      cancel: 'Cancel appointment',
+      markCompleted: 'Mark completed',
+      markNoShow: 'Mark no-show',
       showTodayAll: 'Show today for all staff',
       setup: {
         title: 'Set up the business to start taking appointments',
@@ -366,6 +372,18 @@ export const en: Messages = {
       title: 'Book a phone or walk-in appointment',
       description: (tz: string) =>
         `Enter the start time in ${tz}. A phone number or email is required.`,
+      serviceAndStaff: 'Service and staff member',
+      choose: 'Choose a service and staff member',
+      with: (service: string, staff: string) => `${service} with ${staff}`,
+      startTime: 'Start time',
+      customerName: 'Customer name',
+      customerPhone: 'Customer phone',
+      customerEmail: 'Customer email',
+      submit: 'Book appointment',
+      emptyBefore:
+        'Add an offered service and assign it to an active, bookable staff member in ',
+      emptyLink: 'settings',
+      emptyAfter: ' to take bookings.',
     },
     settings: {
       pageTitle: 'Business settings',

@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - The Hebrew default now supplies progress, contact, time-zone, appointment-detail and schedule labels to the UI package, instead of leaving those controls on their English defaults.
+- Staff walk-in booking and appointment actions use the active locale. English keeps the previous labels.
 
 ### Added
 

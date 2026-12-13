@@ -200,6 +200,7 @@ export default async function StaffPage({
           services={services}
           staff={staff}
           currency={business.currency}
+          locale={locale}
         />
       </StaffSection>
     </StaffPageFrame>
