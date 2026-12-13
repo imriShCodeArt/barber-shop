@@ -89,7 +89,7 @@ For an existing sample database without an owner, create the owner's sign-in acc
 
 ### Deploying the template from this repository
 
-Until the packages are published, the template is deployed from this repository. The Vercel project needs these settings:
+Use these settings to deploy the template from the monorepo. To create and deploy a standalone app that installs Rails from npm, follow the [delivery guide](DELIVERY.md).
 
 - **Root Directory:** `template`
 - **Build Command:** `cd .. && npm run build:template`

@@ -1,6 +1,6 @@
 # Deliver a Rails app on Vercel and Neon
 
-Each delivered app has its own Git repository, Vercel project, and PostgreSQL database. The steps below require Node.js 24 and published Rails packages. Until the first release, follow [the monorepo instructions](CONTRIBUTING.md#deploying-the-template-from-this-repository).
+Each delivered app has its own Git repository, Vercel project, and PostgreSQL database. Use Node.js 24. Scaffolding installs the published Rails packages from npm.
 
 ## Scaffold and push
 
@@ -44,7 +44,7 @@ With hosting and database accounts already created, start the timer before scaff
 
 ## Publish and verify an upgrade
 
-The founder registers the `clearweb` organization on npm and grants publishing access. From a checked-out release of this repository, run `npm ci` and the [documented checks](CONTRIBUTING.md#development-commands). With the local PostgreSQL test server running, `npm run test:delivery` packs the packages, installs them into a temporary copy of the app outside the workspace, and checks that it builds against an empty database. It does not publish to npm.
+Use an npm account with publishing access to `@clearweb`. A personal npm account can own the scope; a separate organization is not required. From a checked-out release of this repository, run `npm ci` and the [documented checks](CONTRIBUTING.md#development-commands). With the local PostgreSQL test server running, `npm run test:delivery` packs the packages, installs them into a temporary copy of the app outside the workspace, and checks that it builds against an empty database. It does not publish to npm.
 
 Add `-- --browser` to install Playwright Chromium, activate the owner, and run a test booking in the temporary app.
 

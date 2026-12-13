@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-The project has no release yet, so no version is supported. A supported-version policy will be published with the first release of the packages.
+There is no published supported-version policy for the Rails packages yet.
 
 ## What to report here
 
