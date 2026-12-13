@@ -2,7 +2,7 @@ import { AppShell } from '@clearweb/rails-ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-type CustomerRoute = 'booking' | 'account' | 'auth';
+type CustomerRoute = 'home' | 'booking' | 'account' | 'auth';
 
 export function CustomerShell({
   businessName = 'Appointment booking',
@@ -26,8 +26,14 @@ export function CustomerShell({
       }
       navigation={
         <>
+          <Link href="/" aria-current={current === 'home' ? 'page' : undefined}>
+            Home
+          </Link>
+          <Link href={current === 'home' ? '#services' : '/#services'}>
+            Services
+          </Link>
           <Link
-            href="/"
+            href="/book"
             aria-current={current === 'booking' ? 'page' : undefined}
           >
             Book
@@ -52,6 +58,20 @@ export function CustomerShell({
       }
     >
       {children}
+      <footer className="customer-footer">
+        <div>
+          <strong>{businessName}</strong>
+          <p>Explore services and manage appointments online.</p>
+        </div>
+        <nav aria-label="Footer navigation">
+          <Link href="/">Home</Link>
+          <Link href="/#services">Services</Link>
+          <Link href="/book">Book</Link>
+          <Link href={signedIn ? '/account' : '/sign-in'}>
+            {signedIn ? 'Appointments' : 'Sign in'}
+          </Link>
+        </nav>
+      </footer>
     </AppShell>
   );
 }

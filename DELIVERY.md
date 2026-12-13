@@ -45,7 +45,7 @@ With hosting and database accounts already created, start the timer before scaff
 
 ## Review the default app before branding
 
-For the [Phase 6 review](https://github.com/imriShCodeArt/barber-shop/issues/102), keep the generated app unchanged after setup. The timer stops at the first booking. Use the [experience checks](UI_SPEC.md#acceptance-checks) to walk through customer self-service, a staff shift and owner settings on phone and desktop. Record the package versions, any places where guidance was needed and the result of each task. Use only made-up data and omit private links from evidence.
+For the [Phase 6 review](https://github.com/imriShCodeArt/barber-shop/issues/102), keep the generated app unchanged after setup. Start at the homepage, browse the configured services and enter booking through the visible website navigation; do not begin from a hidden route. The timer stops at the first booking. Use the [experience checks](UI_SPEC.md#acceptance-checks) to walk through customer self-service, a staff shift and owner settings on phone and desktop. Record the package versions, any places where guidance was needed and the result of each task. Use only made-up data and omit private links from evidence.
 
 Then follow the [template guide](template/README.md#customize-the-experience) to test branding and replacement separately. Verify that a theme-only change reaches both customer and staff screens. Override component text and substitute one component without editing package source. Repeat the affected workflows. This review is separate from the [two live client deliveries](ROADMAP.md#phase-7-first-delivered-apps).
 

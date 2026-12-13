@@ -13,6 +13,7 @@ The project was restarted in December 2026. The Rails template implements the bo
 
 What works today:
 
+- Visitors land on a responsive business homepage where they can browse configured services and choose when to begin booking.
 - Customers can book as guests or while signed in, and view, reschedule or cancel their own upcoming appointments. Guests use the private link given at booking.
 - Staff can configure the business, edit services and hours, and manage the schedule and appointments. Owners can grant and revoke staff access.
 - The database refuses overlapping bookings even when both arrive at the same moment, and setup changes do not silently displace confirmed appointments.
@@ -27,7 +28,7 @@ An earlier implementation with a different structure is kept in the Git history.
 
 ## Current work
 
-[Phase 6](ROADMAP.md#phase-6-ui-foundation-and-template-experience) makes a fresh app ready to use after business setup alone. Rails UI 0.2 adds shared application structure, form controls, feedback and richer appointment views. The template composes them into a guided customer journey and a schedule-first staff workspace. The [UI specification](UI_SPEC.md) explains how to verify the defaults before any client branding.
+[Phase 6](ROADMAP.md#phase-6-ui-foundation-and-template-experience) makes a fresh app ready to use after business setup alone. Rails UI 0.2 adds shared application structure, form controls, feedback and richer appointment views. The template composes them into a complete customer website, a guided booking journey and a schedule-first staff workspace. The [UI specification](UI_SPEC.md) explains how to verify the defaults before any client branding.
 
 ## Documentation
 

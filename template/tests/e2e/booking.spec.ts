@@ -17,9 +17,9 @@ async function nextWorkingDay(dateInput: ReturnType<Page['locator']>) {
 }
 
 async function book(page: Page, name: string, email: string, time: string) {
-  await page.goto('/');
+  await page.goto('/book');
   await expect(
-    page.getByRole('heading', { name: 'Example Studio' }),
+    page.getByRole('heading', { name: 'Book with Example Studio' }),
   ).toBeVisible();
   await selectChoice(page, /^Haircut 30 min/);
   await selectChoice(page, 'Alex');
@@ -56,18 +56,37 @@ async function setOwnerPassword(page: Page, hash: string, password: string) {
   await page.getByRole('button', { name: 'Set password', exact: true }).click();
 }
 
-test('the default customer experience is responsive and accessible', async ({
+test('the default website and booking experience are responsive and accessible', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(
-    page.getByRole('heading', { name: 'Book with Example Studio' }),
+    page.getByRole('heading', {
+      name: 'Your next appointment, made simple.',
+    }),
   ).toBeVisible();
   await expect(
     page.getByRole('navigation', { name: 'Primary navigation' }),
   ).toBeVisible();
+  const navigation = page.getByRole('navigation', {
+    name: 'Primary navigation',
+  });
+  await expect(navigation.getByRole('link', { name: 'Home' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await expect(
+    navigation.getByRole('link', { name: 'Services' }),
+  ).toBeVisible();
+  await expect(navigation.getByRole('link', { name: 'Book' })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Book an appointment' }),
+  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Haircut' })).toBeVisible();
+  const serviceBooking = page.getByRole('link', { name: 'Book Haircut' });
+  await expect(serviceBooking).toHaveAttribute('href', /\/book\?service=/);
   const widths = await page.evaluate(() => ({
     document: document.documentElement.scrollWidth,
     viewport: document.documentElement.clientWidth,
@@ -77,6 +96,50 @@ test('the default customer experience is responsive and accessible', async ({
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
   expect(scan.violations).toEqual([]);
+
+  await serviceBooking.click();
+  await expect(page).toHaveURL(/\/book\?service=/);
+  await expect(
+    page.getByRole('heading', { name: 'Book with Example Studio' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('radio', { name: /^Haircut 30 min/ }),
+  ).toBeChecked();
+  const bookingScan = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(bookingScan.violations).toEqual([]);
+});
+
+test('the homepage supports wide-screen browsing and section navigation', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/');
+  await page
+    .getByRole('navigation', { name: 'Primary navigation' })
+    .getByRole('link', { name: 'Services' })
+    .click();
+  await expect(page).toHaveURL(/\/#services$/);
+  await expect(
+    page.getByRole('heading', { name: 'Choose what works for you' }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Footer navigation' })
+      .getByRole('link', { name: 'Book' }),
+  ).toHaveAttribute('href', '/book');
+  const serviceColumns = await page
+    .locator('.website-service-grid')
+    .evaluate((element) =>
+      getComputedStyle(element).gridTemplateColumns.split(' ').filter(Boolean),
+    );
+  expect(serviceColumns).toHaveLength(3);
+  const widths = await page.evaluate(() => ({
+    document: document.documentElement.scrollWidth,
+    viewport: document.documentElement.clientWidth,
+  }));
+  expect(widths.document).toBeLessThanOrEqual(widths.viewport);
 });
 
 test('books as a guest and opens the private link without signing in', async ({

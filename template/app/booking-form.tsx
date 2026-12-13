@@ -45,14 +45,25 @@ type Booked = {
 export function BookingForm({
   options,
   accountEmail,
+  initialServiceId,
 }: {
   options: BookingOptionsView;
   accountEmail?: string;
+  initialServiceId?: string;
 }) {
   const { services, timeZone, currency, firstDate, lastDate } = options;
+  const initialService = services.find(
+    (candidate) => candidate.id === initialServiceId,
+  );
+  const initialStaffMemberId =
+    initialService?.staffMembers.length === 1
+      ? initialService.staffMembers[0]?.id
+      : undefined;
 
-  const [serviceId, setServiceId] = useState('');
-  const [staffMemberId, setStaffMemberId] = useState('');
+  const [serviceId, setServiceId] = useState(initialService?.id ?? '');
+  const [staffMemberId, setStaffMemberId] = useState(
+    initialStaffMemberId ?? '',
+  );
   const [date, setDate] = useState('');
   const [times, setTimes] = useState<Times>({ status: 'idle' });
   const [startsAt, setStartsAt] = useState('');

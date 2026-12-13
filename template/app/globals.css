@@ -126,6 +126,154 @@
     @apply text-xs font-semibold tracking-widest text-primary uppercase;
   }
 
+  .website-hero {
+    @apply grid min-w-0 gap-8 py-8 sm:py-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(18rem,0.7fr)] lg:items-center lg:py-20;
+  }
+
+  .website-hero-copy {
+    @apply min-w-0 max-w-3xl space-y-5;
+  }
+
+  .website-hero-copy h1 {
+    @apply text-4xl leading-[1.05] font-semibold tracking-tight sm:text-6xl lg:text-7xl;
+  }
+
+  .website-hero-copy > p:not(.app-eyebrow) {
+    @apply max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg;
+  }
+
+  .website-actions {
+    @apply flex flex-wrap items-center gap-3;
+  }
+
+  .website-hero-card {
+    @apply grid min-w-0 gap-5 rounded-lg border border-border bg-card p-6 text-card-foreground sm:p-8;
+    box-shadow: 0 24px 64px
+      color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+
+  .website-hero-card > div {
+    @apply grid min-w-0 gap-1 border-t border-border pt-5;
+  }
+
+  .website-hero-card strong {
+    @apply min-w-0 text-lg font-semibold break-words;
+  }
+
+  .website-hero-card span {
+    @apply text-sm leading-6 text-muted-foreground;
+  }
+
+  .website-section {
+    @apply min-w-0 scroll-mt-24 py-10 sm:py-14;
+  }
+
+  .website-section-heading {
+    @apply mb-7 max-w-2xl space-y-3;
+  }
+
+  .website-section-heading h2,
+  .website-cta h2 {
+    @apply text-3xl leading-tight font-semibold tracking-tight sm:text-4xl;
+  }
+
+  .website-section-heading > p:not(.app-eyebrow),
+  .website-cta > div > p:not(.app-eyebrow) {
+    @apply leading-7 text-muted-foreground;
+  }
+
+  .website-service-grid {
+    @apply grid min-w-0 list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3;
+  }
+
+  .website-service-card {
+    @apply flex h-full min-w-0 flex-col gap-5 rounded-lg border border-border bg-card p-5 text-card-foreground;
+    box-shadow: 0 12px 32px
+      color-mix(in oklab, var(--foreground) 6%, transparent);
+  }
+
+  .website-service-card h3 {
+    @apply text-xl font-semibold;
+  }
+
+  .website-service-card p {
+    @apply mt-1 text-sm leading-6 text-muted-foreground;
+  }
+
+  .website-service-card dl {
+    @apply grid grid-cols-2 gap-3;
+  }
+
+  .website-service-card dl > div {
+    @apply min-w-0 rounded-md bg-muted p-3;
+  }
+
+  .website-service-card dt {
+    @apply text-xs font-semibold tracking-wide text-muted-foreground uppercase;
+  }
+
+  .website-service-card dd {
+    @apply mt-1 break-words;
+  }
+
+  .website-service-card > a {
+    @apply mt-auto font-semibold text-primary underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring;
+  }
+
+  .website-section-muted {
+    @apply rounded-lg bg-muted px-5 sm:px-8;
+  }
+
+  .website-steps {
+    @apply grid min-w-0 list-none gap-4 p-0 lg:grid-cols-3;
+  }
+
+  .website-steps li {
+    @apply flex min-w-0 gap-4 rounded-lg border border-border bg-card p-5 text-card-foreground;
+  }
+
+  .website-steps li > span {
+    @apply text-sm font-semibold text-primary;
+  }
+
+  .website-steps h3 {
+    @apply font-semibold;
+  }
+
+  .website-steps p {
+    @apply mt-1 text-sm leading-6 text-muted-foreground;
+  }
+
+  .website-cta {
+    @apply my-10 grid min-w-0 gap-6 rounded-lg border border-border bg-card p-6 text-card-foreground sm:p-9 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end;
+    box-shadow: 0 20px 48px
+      color-mix(in oklab, var(--foreground) 8%, transparent);
+  }
+
+  .website-cta > div:first-child {
+    @apply min-w-0 max-w-2xl space-y-3;
+  }
+
+  .customer-footer {
+    @apply mt-16 flex min-w-0 flex-col gap-6 border-t border-border py-8 text-sm text-muted-foreground sm:flex-row sm:items-end sm:justify-between;
+  }
+
+  .customer-footer strong {
+    @apply text-base text-foreground;
+  }
+
+  .customer-footer p {
+    @apply mt-1;
+  }
+
+  .customer-footer nav {
+    @apply flex flex-wrap gap-x-5 gap-y-2;
+  }
+
+  .customer-footer a {
+    @apply font-medium text-foreground underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring;
+  }
+
   .booking-layout {
     @apply grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start;
   }

@@ -94,7 +94,7 @@ export default async function AccountPage() {
         description={`Signed in as ${account.email}. Manage confirmed visits or start a new booking.`}
         actions={
           <Button asChild>
-            <Link href="/">Book an appointment</Link>
+            <Link href="/book">Book an appointment</Link>
           </Button>
         }
       />
@@ -111,7 +111,7 @@ export default async function AccountPage() {
               description="When you book while signed in, the appointment will appear here automatically."
               action={
                 <Button asChild>
-                  <Link href="/">Find an appointment</Link>
+                  <Link href="/book">Find an appointment</Link>
                 </Button>
               }
             />
