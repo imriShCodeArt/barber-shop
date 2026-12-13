@@ -20,11 +20,15 @@ export function StaffBookingForm({
   services,
   staff,
   currency,
+  locale = 'he',
 }: {
   services: StaffSettingsView['services'];
   staff: StaffSettingsView['staff'];
   currency: string;
+  locale?: Locale;
 }) {
+  const messages = getMessages(locale);
+  const walkIn = messages.staff.walkIn;
   const options = services
     .filter((service) => service.offered)
     .map((service) => ({
@@ -41,53 +45,53 @@ export function StaffBookingForm({
   if (!options.length) {
     return (
       <p className="text-sm text-muted-foreground">
-        Add an offered service and assign it to an active, bookable staff member
-        in{' '}
+        {walkIn.emptyBefore}
         <Link href="/staff/settings" className="underline underline-offset-4">
-          settings
-        </Link>{' '}
-        to take bookings.
+          {walkIn.emptyLink}
+        </Link>
+        {walkIn.emptyAfter}
       </p>
     );
   }
 
+  const duration = messages.format.duration;
   return (
     <StaffForm
       action={book}
-      submitLabel="Book appointment"
+      submitLabel={walkIn.submit}
       resetOnSuccess
       initialRequestKey={crypto.randomUUID()}
     >
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Service and staff member">
+        <Field label={walkIn.serviceAndStaff}>
           <StaffSelect name="serviceAndStaff" defaultValue="" required>
             <option value="" disabled>
-              Choose a service and staff member
+              {walkIn.choose}
             </option>
             {options.map(({ service, members }) => (
               <optgroup
                 key={service.id}
-                label={`${service.name} · ${formatDuration(service.durationMinutes)} · ${formatPrice(service.priceMinor, currency, 'he')}`}
+                label={`${service.name} · ${formatDuration(service.durationMinutes, duration)} · ${formatPrice(service.priceMinor, currency, locale)}`}
               >
                 {members.map((member) => (
                   <option key={member.id} value={`${service.id}:${member.id}`}>
-                    {service.name} with {member.name}
+                    {walkIn.with(service.name, member.name)}
                   </option>
                 ))}
               </optgroup>
             ))}
           </StaffSelect>
         </Field>
-        <Field label="Start time">
+        <Field label={walkIn.startTime}>
           <Input name="startsAt" type="datetime-local" required />
         </Field>
-        <Field label="Customer name">
+        <Field label={walkIn.customerName}>
           <Input name="name" maxLength={200} required />
         </Field>
-        <Field label="Customer phone">
+        <Field label={walkIn.customerPhone}>
           <Input name="phone" type="tel" maxLength={30} />
         </Field>
-        <Field label="Customer email">
+        <Field label={walkIn.customerEmail}>
           <Input name="email" type="email" maxLength={320} />
         </Field>
       </div>
@@ -133,6 +137,7 @@ export function scheduleEntries(
         appointment={appointment}
         staff={staff}
         timeZone={timeZone}
+        locale={locale}
       />
     ),
   }));
@@ -142,11 +147,14 @@ function ScheduleActions({
   appointment,
   staff,
   timeZone,
+  locale,
 }: {
   appointment: StaffAppointmentView;
   staff: StaffSettingsView['staff'];
   timeZone: string;
+  locale: Locale;
 }) {
+  const schedule = getMessages(locale).staff.schedule;
   const { id, startsAt, staffName, staffMemberId, serviceId } = appointment;
   const rescheduleStaff = staff.filter(
     (member) =>
@@ -159,17 +167,17 @@ function ScheduleActions({
     <>
       <details className="rounded-md border p-3">
         <summary className="cursor-pointer text-sm font-medium">
-          Reschedule
+          {schedule.reschedule}
         </summary>
         <div className="mt-3">
           <StaffForm
             action={reschedule}
-            submitLabel="Save new time"
+            submitLabel={schedule.saveTime}
             announceSuccess
           >
             <input type="hidden" name="id" value={id} />
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="New start time">
+              <Field label={schedule.newStartTime}>
                 <Input
                   key={startsAt}
                   name="startsAt"
@@ -178,7 +186,7 @@ function ScheduleActions({
                   required
                 />
               </Field>
-              <Field label="Staff member">
+              <Field label={schedule.staffLabel}>
                 <StaffSelect
                   key={staffMemberId}
                   name="staffMemberId"
@@ -209,7 +217,7 @@ function ScheduleActions({
             variant="outline"
             size="sm"
           >
-            Cancel appointment
+            {schedule.cancel}
           </Button>
           <Button
             type="submit"
@@ -218,7 +226,7 @@ function ScheduleActions({
             variant="outline"
             size="sm"
           >
-            Mark completed
+            {schedule.markCompleted}
           </Button>
           <Button
             type="submit"
@@ -227,7 +235,7 @@ function ScheduleActions({
             variant="outline"
             size="sm"
           >
-            Mark no-show
+            {schedule.markNoShow}
           </Button>
         </div>
       </StaffForm>
