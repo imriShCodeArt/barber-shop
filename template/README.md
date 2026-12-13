@@ -20,6 +20,10 @@ Open the one-time link privately to set the owner password. Keep the setup file,
 - Signed-in customers find upcoming visits at `/account`. `app/manage/[id]` handles appointment changes for accounts and guests with their private link. Sign-in, sign-up and owner setup are in `app/(auth)`.
 - Staff start at `/staff` (`app/staff/page.tsx`). The schedule opens on the business-local day with previous, today and next navigation, filters and app-supplied actions. Business, services, staff and hours are under `/staff/settings`; owners manage access at `/staff/access`.
 
+## Planned UI templates
+
+This scaffold currently opens with the default customer site and staff schedule. The [UI template roadmap](https://github.com/imriShCodeArt/barber-shop/blob/main/ROADMAP.md#ui-template-rollout) proposes a choice on first owner sign-in after activation. Solo Practice suits an individual practitioner, Team Studio supports customers choosing among providers, and Front Desk focuses on the next available opening and a shared reception desk. Each starts with a labeled preview. Team Studio is the first planned full experience.
+
 ## Customize the experience
 
 1. Configure the business through setup and staff settings. You do not need to hard-code services, staff, prices or schedules.

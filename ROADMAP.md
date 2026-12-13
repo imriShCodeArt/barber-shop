@@ -84,11 +84,24 @@ Start by designing the booking screen and a busy staff day together at phone and
 
 **Done when:** the unmodified scaffold passes the customer, staff and owner walkthroughs on phone and desktop after business setup alone. Record visual, accessibility and workflow results, fix blocking problems and demonstrate customization through documented public interfaces.
 
+<a id="ui-template-rollout"></a>
+
+## Phase 6A: Selectable UI templates (proposed)
+
+The [product proposal](PRODUCT_SPEC.md#ui-template-selection-proposed) uses the same scaffold for all businesses. The work below follows the Phase 6 baseline. Its standalone release and experience review remain open.
+
+- [ ] **Selection and three previews.** After owner activation, offer Solo Practice, Team Studio and Front Desk. Give each generic example content, customer and staff previews, and a clear description of its fit and completion status. Persist the selection and apply it to the live website and workspace. Verify that every option can complete a baseline booking from configured data.
+- [ ] **Complete Team Studio first.** Use a fictional three-barber shop to develop both booking entry points, the filtered team agenda and appointment management. Run the [template acceptance checks](UI_SPEC.md#template-acceptance-checks) in a fresh standalone app, including customization and replacement. Use the complete Team Studio experience for the first barber shop delivery once verified.
+- [ ] **Complete Solo Practice.** Verify the single-provider path, the personal agenda and continued booking when another eligible provider is configured.
+- [ ] **Complete Front Desk.** Verify earliest openings with named providers, a busy 25-provider day and reception bookings. Repeat the standalone review for each remaining template before marking it complete.
+
+**Done when** all three choices deliver their documented customer and staff journeys after setup, the existing deployment target is met, and a developer can replace a component or an entire presentation flow while preserving booking rules.
+
 <a id="phase-6-first-delivered-apps"></a>
 
 ## Phase 7: First delivered apps
 
-**Planned sequence:** use the template verified in Phase 6 for [both live deliveries](https://github.com/imriShCodeArt/barber-shop/issues/37).
+**Planned sequence:** use the verified Phase 6 baseline for [both live deliveries](https://github.com/imriShCodeArt/barber-shop/issues/37). Under the [proposed rollout](#ui-template-rollout), pilot Team Studio after its standalone review, then use a verified template that fits the second business.
 
 - [ ] Deliver a first app for a barber shop. [Observe customers and staff](https://github.com/imriShCodeArt/barber-shop/issues/36) completing routine tasks without coaching.
 - [ ] Deliver a [second app](https://github.com/imriShCodeArt/barber-shop/issues/38) for a different kind of business. Rebrand one through its theme alone and replace at least one `ui` component in the other.

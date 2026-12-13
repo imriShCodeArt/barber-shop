@@ -30,6 +30,8 @@ An earlier implementation with a different structure is kept in the Git history.
 
 [Phase 6](ROADMAP.md#phase-6-ui-foundation-and-template-experience) makes a fresh app ready to use after business setup alone. Rails UI 0.2 adds shared application structure, form controls, feedback and richer appointment views. The template composes them into a complete customer website, a guided booking journey and a schedule-first staff workspace. The [UI specification](UI_SPEC.md) explains how to verify the defaults before any client branding.
 
+The [proposed UI template rollout](ROADMAP.md#ui-template-rollout) adds an owner choice after scaffolding and activation. It starts with previews for Solo Practice, Team Studio and Front Desk, then develops Team Studio first. The current scaffold delivers the default website described above.
+
 ## Documentation
 
 | Document | Answers |

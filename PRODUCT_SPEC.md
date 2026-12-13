@@ -58,6 +58,14 @@ The template is the working example of the UI package. A developer should not ha
 
 The [UI specification](UI_SPEC.md) defines the interaction, visual and accessibility checks. It does not change [what a delivered app does](#what-a-delivered-app-does) or the [domain rules](DOMAIN_MODEL.md).
 
+### UI template selection (proposed)
+
+A developer creates one Next.js project with the existing scaffold command. A **UI template** is a starting combination of customer website and staff workspace inside that project. After the first owner activates their account, they can preview the choices, select one for the business and open the configured website. The choice applies to the whole business and survives a new session or deployment. Existing deliveries and setup files continue to work.
+
+Offer Solo Practice for a practitioner running their own diary, Team Studio for customers who choose among providers, and Front Desk for businesses coordinating availability across a roster. Explain the choice in terms of how people book and who manages the schedule. Headcount is a guide. Every choice includes the working booking and management baseline after business setup, even while a specialized layout is in preview. A ready website needs no source edits or marketing assets. Accepting appointments still requires an offered service, an eligible provider and available hours.
+
+Develop Team Studio first. The [UI specification](UI_SPEC.md#ui-template-previews) defines each preview and its full experience. The [rollout sequence](ROADMAP.md#ui-template-rollout) distinguishes the common baseline from the work remaining for each template.
+
 ## The packages
 
 Template code is copied into each project, so it drifts and cannot be fixed centrally. Packages are versioned, so a fix reaches every delivered app through an upgrade. Everything that should stay identical across delivered apps therefore belongs in packages.

@@ -122,6 +122,12 @@ For example, a schedule filter can render supplied choices and a selected day. T
 
 Review further public API proposals before implementation. Preserve existing props, messages, theme variables, stylesheet imports and defaults for compatible upgrades. New patterns work with an existing theme. Phase 6 introduces no new layer, package, dependency or required provider. Changes that require app edits follow the [major upgrade policy](#upgrades).
 
+### Proposed UI template selection
+
+Keep one scaffold at `template/`. Each [UI template](PRODUCT_SPEC.md#ui-template-selection-proposed) supplies app-owned customer and staff page compositions that a developer can pair independently, extend or replace. Store the selected presentation in the delivered app's configuration, with the current layout as a fallback for installations that predate selection. The owner sets it through an authorized app controller. Keep preview fixtures apart from business setup and live booking reads.
+
+Pages pass display values and actions to optional UI components. A custom page or replacement app UI calls the app's controllers, which use the same package interfaces for eligibility, availability and confirmation. A frontend that offers earliest openings must present a specific eligible provider and time for confirmation. The appointment still belongs to one provider. The choice requires no new role or domain entity.
+
 ## Creating and deploying a delivered app
 
 A delivered app is one Next.js application and one PostgreSQL database. It reads the database address from the `DATABASE_URL` environment variable. Sessions need no secret, because each session token is random and stored as a hash. Guest links are shown in the browser on the same origin; the app does not send notifications or need a public-address variable for them.
