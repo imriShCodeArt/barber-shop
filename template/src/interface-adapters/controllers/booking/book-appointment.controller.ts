@@ -1,4 +1,4 @@
-import type { Appointment, IBookAppointmentUseCase } from '@barber-shop/core';
+import type { Appointment, IBookAppointmentUseCase } from '@clearweb/rails';
 import { z } from 'zod';
 
 import type { IInstrumentationService } from '@/src/application/services/instrumentation.service.interface';

@@ -1,8 +1,8 @@
-# `@barber-shop/ui`
+# `@clearweb/rails-ui`
 
-Styled React components for booking and viewing appointments. This workspace package is private until Phase 5. The template already includes it.
+Styled React components from Rails by Clear Web IL for booking and viewing appointments. The template already includes this package.
 
-Import components from `@barber-shop/ui` and load `@barber-shop/ui/styles.css` once in the app's root layout. The stylesheet is built with Tailwind when the package is built. Apps do not need to configure Tailwind or scan package files to use it.
+Import components from `@clearweb/rails-ui` and load `@clearweb/rails-ui/styles.css` once in the app's root layout. The stylesheet is built with Tailwind when the package is built. Apps do not need to configure Tailwind or scan package files to use it.
 
 ## Public components
 
@@ -25,7 +25,7 @@ Each component accepts its own optional `messages` object with English defaults.
 To replace a component, change its import in the template. For example, replace the `ServicePicker` import in `app/booking-form.tsx` with an app component accepting `ServicePickerProps`:
 
 ```tsx
-import type { ServicePickerProps } from '@barber-shop/ui';
+import type { ServicePickerProps } from '@clearweb/rails-ui';
 
 export function ServicePicker({
   options,

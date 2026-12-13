@@ -1,9 +1,24 @@
 {
-  "name": "@barber-shop/core",
+  "name": "@clearweb/rails",
   "version": "0.1.0",
-  "description": "Appointment rules: models, errors, use cases and interfaces.",
-  "private": true,
+  "description": "Rails appointment rules: models, errors, use cases and interfaces.",
+  "author": "Clear Web IL",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/imriShCodeArt/barber-shop.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/imriShCodeArt/barber-shop/tree/main/packages/core#readme",
+  "bugs": {
+    "url": "https://github.com/imriShCodeArt/barber-shop/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=24"
+  },
   "type": "module",
   "exports": {
     ".": {
@@ -16,10 +31,13 @@
     }
   },
   "files": [
-    "dist"
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "prepack": "node ../../scripts/prepack.mjs core && npm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

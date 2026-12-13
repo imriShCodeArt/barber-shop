@@ -4,7 +4,7 @@ import type {
   ServiceAssignment,
   StaffMember,
   WorkingHours,
-} from '@barber-shop/core';
+} from '@clearweb/rails';
 import { and, asc, eq } from 'drizzle-orm';
 
 import { executor, type BookingDatabase } from '../database.js';

@@ -1,5 +1,3 @@
-import { execFileSync } from 'node:child_process';
-
 import { expect, test, type Page } from '@playwright/test';
 
 async function selectChoice(page: Page, name: string | RegExp) {
@@ -48,6 +46,13 @@ async function signUp(page: Page, email: string) {
     .fill('example-browser-password');
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page).toHaveURL(/\/account$/);
+}
+
+async function setOwnerPassword(page: Page, hash: string, password: string) {
+  await page.goto(`/owner-setup${hash}`);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByLabel('Repeat the password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Set password', exact: true }).click();
 }
 
 test('books as a guest and opens the private link without signing in', async ({
@@ -131,18 +136,26 @@ test('an owner grants staff access, and staff can book off-grid and see schedule
     staff.getByText(/This account does not have staff access/),
   ).toBeVisible();
 
-  await signUp(owner, 'owner@example.test');
-  const ownerId = await owner.getByTestId('account-id').innerText();
-  const npm = process.env.npm_execpath;
-  if (!npm) throw new Error('Run the test through npm.');
-  execFileSync(process.execPath, [
-    npm,
-    'run',
-    'db:owner',
-    '--',
-    ownerId,
-    'Example Owner',
-  ]);
+  const hash = process.env.BROWSER_TEST_OWNER_HASH;
+  const staleHash = process.env.BROWSER_TEST_STALE_OWNER_HASH;
+  if (!hash || !staleHash)
+    throw new Error('Run the browser test through npm run test:e2e.');
+  const password = 'example-owner-password';
+  await setOwnerPassword(owner, staleHash, 'unused-example-password');
+  await expect(owner.locator('form').getByRole('alert')).toContainText(
+    'invalid, expired or already used',
+  );
+  await setOwnerPassword(owner, hash, password);
+  await expect(owner).toHaveURL(/\/sign-in$/);
+  await setOwnerPassword(owner, hash, 'unused-example-password');
+  await expect(owner.locator('form').getByRole('alert')).toContainText(
+    'invalid, expired or already used',
+  );
+  await owner.goto('/sign-in');
+  await owner.getByLabel('Email', { exact: true }).fill('owner@example.test');
+  await owner.getByLabel('Password', { exact: true }).fill(password);
+  await owner.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(owner).toHaveURL(/\/account$/);
   await owner.goto('/staff/access');
   await owner.getByLabel('Account ID', { exact: true }).fill(staffId);
   await owner

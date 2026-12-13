@@ -22,6 +22,8 @@ Desktop.ini
 # Toolchain
 node_modules/
 dist/
+*.tgz
+/packages/*/LICENSE
 .next/
 *.tsbuildinfo
 coverage/

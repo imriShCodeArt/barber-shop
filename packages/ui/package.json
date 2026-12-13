@@ -1,9 +1,24 @@
 {
-  "name": "@barber-shop/ui",
+  "name": "@clearweb/rails-ui",
   "version": "0.1.0",
-  "description": "Themeable React components for booking appointments and viewing staff schedules.",
-  "private": true,
+  "description": "Themeable Rails React components for booking appointments and viewing staff schedules.",
+  "author": "Clear Web IL",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/imriShCodeArt/barber-shop.git",
+    "directory": "packages/ui"
+  },
+  "homepage": "https://github.com/imriShCodeArt/barber-shop/tree/main/packages/ui#readme",
+  "bugs": {
+    "url": "https://github.com/imriShCodeArt/barber-shop/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=24"
+  },
   "type": "module",
   "exports": {
     ".": {
@@ -13,13 +28,17 @@
     "./styles.css": "./dist/styles.css"
   },
   "files": [
-    "dist"
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "dist/styles.css",
+    "LICENSE"
   ],
   "sideEffects": [
     "**/*.css"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json && tailwindcss -i ./src/styles.css -o ./dist/styles.css --minify",
+    "prepack": "node ../../scripts/prepack.mjs ui && npm run build",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {

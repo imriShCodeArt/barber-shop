@@ -5,7 +5,7 @@ import {
   BaselineConflictError,
   NotBookableError,
   SlotUnavailableError,
-} from '@barber-shop/core';
+} from '@clearweb/rails';
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 

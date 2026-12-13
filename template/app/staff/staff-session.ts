@@ -1,4 +1,4 @@
-import { AccessDeniedError } from '@barber-shop/core';
+import { AccessDeniedError } from '@clearweb/rails';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 

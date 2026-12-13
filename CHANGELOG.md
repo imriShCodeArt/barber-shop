@@ -17,6 +17,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Business, service, staffing and hours configuration; a staff schedule with manual booking and attendance; and owner-only staff access controls.
 - Sign-in attempt limits backed by PostgreSQL and Playwright checks that exercise the booking app in a browser.
 - `ui` package: styled booking pickers and form, appointment details, and a staff schedule. The template supplies one theme for its pages and packaged components; apps can override component copy or replace components individually.
+- A first-time setup command that initializes an empty database and issues a single-use owner password link, plus a [standalone delivery and upgrade guide](DELIVERY.md).
+- Release artifacts for `@clearweb/rails`, `@clearweb/rails-postgres`, and `@clearweb/rails-ui`, with a check that installs and builds them outside the workspace.
 
 ### Changed
 

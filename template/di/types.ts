@@ -12,18 +12,21 @@ import type {
   IServicesRepository,
   IStaffMembersRepository,
   ITransactionManagerService,
-} from '@barber-shop/core';
+} from '@clearweb/rails';
 
 import type { Database } from '@/drizzle';
 import type { IAccountsRepository } from '@/src/application/repositories/accounts.repository.interface';
+import type { IOwnerPasswordSetupRepository } from '@/src/application/repositories/owner-password-setup.repository.interface';
 import type { IAuthenticationService } from '@/src/application/services/authentication.service.interface';
 import type { ICrashReporterService } from '@/src/application/services/crash-reporter.service.interface';
 import type { IInstrumentationService } from '@/src/application/services/instrumentation.service.interface';
 import type { ISignInAttemptsService } from '@/src/application/services/sign-in-attempts.service.interface';
+import type { ISetOwnerPasswordUseCase } from '@/src/application/use-cases/auth/set-owner-password.use-case';
 import type { ISignInUseCase } from '@/src/application/use-cases/auth/sign-in.use-case';
 import type { ISignOutUseCase } from '@/src/application/use-cases/auth/sign-out.use-case';
 import type { ISignUpUseCase } from '@/src/application/use-cases/auth/sign-up.use-case';
 import type { IGetAccountController } from '@/src/interface-adapters/controllers/auth/get-account.controller';
+import type { ISetOwnerPasswordController } from '@/src/interface-adapters/controllers/auth/set-owner-password.controller';
 import type { ISignInController } from '@/src/interface-adapters/controllers/auth/sign-in.controller';
 import type { ISignOutController } from '@/src/interface-adapters/controllers/auth/sign-out.controller';
 import type { ISignUpController } from '@/src/interface-adapters/controllers/auth/sign-up.controller';
@@ -55,6 +58,7 @@ export interface DI_RETURN_TYPES {
   IBaselineRepository: IBaselineRepository;
   IBusinessRepository: IBusinessRepository;
   ICustomersRepository: ICustomersRepository;
+  IOwnerPasswordSetupRepository: IOwnerPasswordSetupRepository;
   IServicesRepository: IServicesRepository;
   IStaffMembersRepository: IStaffMembersRepository;
 
@@ -64,6 +68,7 @@ export interface DI_RETURN_TYPES {
   IGetBookingOptionsUseCase: IGetBookingOptionsUseCase;
   IManageAppointmentsUseCase: IManageAppointmentsUseCase;
   IManageBusinessUseCase: IManageBusinessUseCase;
+  ISetOwnerPasswordUseCase: ISetOwnerPasswordUseCase;
   ISignInUseCase: ISignInUseCase;
   ISignOutUseCase: ISignOutUseCase;
   ISignUpUseCase: ISignUpUseCase;
@@ -74,6 +79,7 @@ export interface DI_RETURN_TYPES {
   IGetAccountController: IGetAccountController;
   IGetAvailableTimesController: IGetAvailableTimesController;
   IGetBookingOptionsController: IGetBookingOptionsController;
+  ISetOwnerPasswordController: ISetOwnerPasswordController;
   ISignInController: ISignInController;
   ISignOutController: ISignOutController;
   ISignUpController: ISignUpController;

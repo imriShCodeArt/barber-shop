@@ -11,15 +11,15 @@ const WEB_FRAMEWORK = [
   'react/**',
   'react-dom',
   'react-dom/**',
-  '@barber-shop/ui',
-  '@barber-shop/ui/**',
+  '@clearweb/rails-ui',
+  '@clearweb/rails-ui/**',
 ];
 const DATABASE = [
   'drizzle-orm',
   'drizzle-orm/**',
   'pg',
-  '@barber-shop/postgres',
-  '@barber-shop/postgres/**',
+  '@clearweb/rails-postgres',
+  '@clearweb/rails-postgres/**',
 ];
 const CONTAINER = ['@evyweb/ioctopus'];
 
@@ -131,7 +131,7 @@ export default defineConfig([
                 to: library([
                   ...WEB_FRAMEWORK,
                   ...CONTAINER,
-                  '@barber-shop/postgres',
+                  '@clearweb/rails-postgres',
                 ]),
               },
               message:

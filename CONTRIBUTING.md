@@ -71,8 +71,11 @@ Run the checks that CI runs:
 | `npm run test:db` | Tests of `postgres` against the local PostgreSQL, including simultaneous bookings |
 | `npm run test:e2e` | Playwright checks through the template against a disposable PostgreSQL database, plus keyboard and accessibility checks of the packaged UI |
 | `npm run build:template` | The packages and a production build of the template. It also runs the migrations |
+| `npm run test:delivery` | Packs the Rails packages and builds a temporary copy of the app outside the workspace without publishing |
 
 Before running the browser checks, build the packages and install Chromium once with `npx playwright install chromium`.
+
+To include the owner activation database tests when running `npm test`, set `OWNER_SETUP_TEST_DATABASE_URL` to the local PostgreSQL connection string.
 
 The standalone UI fixture is at `template/tests/fixtures/ui`. For a manual keyboard or screen-reader check, build the packages, then run `npm exec --no -- vite tests/fixtures/ui --host 127.0.0.1 --port 3212 --strictPort` from `template`. Open <http://127.0.0.1:3212>, choose a service and staff member, then enter `2027-01-02` for two available times or another date for the empty state. Submit a name without contact details to hear the form error. Continue to the staff calendar and reservation details to check filter labels, the schedule list and the detail terms. Add `?custom-service` to try the same flow with a native select in place of `ServicePicker`.
 
@@ -80,7 +83,9 @@ The standalone UI fixture is at `template/tests/fixtures/ui`. For a manual keybo
 
 ### Set up the first owner
 
-Until the Phase 5 setup command exists, create the owner's sign-in account in the app. Copy its account ID from `/account` while signed in as that account, then run `npm run db:owner -- <account-id> "<staff name>"` against the app's database. This operator command grants the first owner, and refuses to replace an existing owner. The new owner opens `/staff/settings` to set up the business and `/staff/access` to grant additional access. Give access only to an account ID shared by the intended staff member; signing up does not verify ownership of an email address.
+For a fresh database, use [`db:setup`](DELIVERY.md#deploy-and-set-up-the-owner) from the `template` directory after migrating, instead of seeding. Use `http://localhost:3000` as the origin for the local server.
+
+For an existing sample database without an owner, create the owner's sign-in account in the app. Copy its account ID from `/account` while signed in as that account, then run `npm run db:owner -- <account-id> "<staff name>"` against the sample database. This operator command grants the first owner and refuses to replace an existing owner. Give access only to an account ID shared by the intended staff member; signing up does not verify ownership of an email address.
 
 ### Deploying the template from this repository
 
@@ -99,7 +104,7 @@ The test deployment was made with the Vercel CLI, from the repository root, with
 4. `vercel deploy --prod`
 5. `vercel env run -e production -- npm run db:seed`, once, to add the sample business.
 
-The build runs the migrations, so every deployment brings the database up to date first. The setup command of Phase 5 will replace these steps.
+The build runs the migrations, so every deployment brings the database up to date first. For a fresh database, the [setup command](DELIVERY.md#deploy-and-set-up-the-owner) can replace the sample seed step.
 
 The Vercel CLI uploads the files in the folder and reads `.vercelignore`, not `.gitignore`. Keep `.env` files listed in `.vercelignore`, or the CLI uploads them with the source.
 

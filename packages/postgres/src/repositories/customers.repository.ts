@@ -2,7 +2,7 @@ import type {
   Customer,
   ICustomersRepository,
   ITransaction,
-} from '@barber-shop/core';
+} from '@clearweb/rails';
 
 import { executor, type BookingDatabase } from '../database.js';
 import { customers } from '../schema.js';

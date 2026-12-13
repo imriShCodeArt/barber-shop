@@ -18,12 +18,13 @@
     "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "db:seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
     "db:owner": "tsx --env-file-if-exists=.env scripts/bootstrap-owner.ts",
+    "db:setup": "tsx --env-file-if-exists=.env scripts/setup.ts",
     "format": "prettier --check ."
   },
   "dependencies": {
-    "@barber-shop/core": "^0.1.0",
-    "@barber-shop/postgres": "^0.1.0",
-    "@barber-shop/ui": "^0.1.0",
+    "@clearweb/rails": "^0.1.0",
+    "@clearweb/rails-postgres": "^0.1.0",
+    "@clearweb/rails-ui": "^0.1.0",
     "@evyweb/ioctopus": "^1.4.1",
     "@radix-ui/react-label": "^2.1.20",
     "@radix-ui/react-slot": "^1.5.3",

@@ -1,0 +1,65 @@
+# Deliver a Rails app on Vercel and Neon
+
+Each delivered app has its own Git repository, Vercel project, and PostgreSQL database. The steps below require Node.js 24 and published Rails packages. Until the first release, follow [the monorepo instructions](CONTRIBUTING.md#deploying-the-template-from-this-repository).
+
+## Scaffold and push
+
+From an empty directory outside this repository:
+
+```sh
+npm create next-app@latest rails-demo -- --example https://github.com/imriShCodeArt/barber-shop/tree/main/template --use-npm --yes
+cd rails-demo
+```
+
+Push the generated Git repository to a new GitHub repository, including `package-lock.json`. For example, with the authenticated GitHub CLI:
+
+```sh
+gh repo create rails-demo --private --source=. --remote=origin --push
+```
+
+## Deploy and set up the owner
+
+1. Create a fresh [Neon project](https://neon.com/docs/get-started-with-neon/signing-up). In the Connect dialog, copy the pooled PostgreSQL connection string for the production database.
+2. [Import the GitHub repository into Vercel](https://vercel.com/docs/git/vercel-for-github). Keep the Next.js preset, use the app root as the root directory, select Node.js 24.x, and set the build command to `npm run build`. Set `DATABASE_URL` to the Neon connection string in **Production** before deploying. Only configure previews if they have a separate database: `npm run build` applies both sets of PostgreSQL migrations.
+3. Wait for the production deployment. In the local copy of the delivered app, set `DATABASE_URL` to the same Neon connection string in your environment or in a gitignored `.env` file.
+4. Copy `setup.example.json` to `setup.local.json` and fill it in. Run the command with your actual production origin:
+
+   ```sh
+   npm run db:setup -- setup.local.json https://rails-demo.example.com
+   ```
+
+5. Open the printed link privately, set a password, and sign in. The owner manages the business at `/staff/settings` and grants staff access at `/staff/access`. The link expires after 24 hours and can be used once. If it is lost before the owner sets a password, rotate it from the same database with:
+
+   ```sh
+   npm run db:setup -- --reissue-owner-link https://rails-demo.example.com
+   ```
+
+The setup file needs the business name, IANA time zone, ISO currency code, and owner email. The default booking policy is 15-minute slots and a 30-day window. Prices use minor units (for example `2500` for GBP 25.00). Staff can reference services by the keys in the file; hours use local `HH:MM` and ISO weekdays (Monday = 1). The owner starts nonbookable; make that staff entry bookable in settings if needed. If you skip services or hours, add them in settings before accepting bookings.
+
+Setup writes only to an empty database. A failure rolls back the account and booking setup together. After a successful run the app never reads the setup file again. Do not commit the database connection string, local setup file, or password link.
+
+## Time a fresh deployment
+
+With hosting and database accounts already created, start the timer before scaffolding. Follow the steps above on a fresh database and complete a test booking using made-up data at the production URL. Record the repository, URL, elapsed time, and booking outcome in the [Phase 5 issue](https://github.com/imriShCodeArt/barber-shop/issues/92). The target is under 10 minutes.
+
+## Publish and verify an upgrade
+
+The founder registers the `clearweb` organization on npm and grants publishing access. From a checked-out release of this repository, run `npm ci` and the [documented checks](CONTRIBUTING.md#development-commands). With the local PostgreSQL test server running, `npm run test:delivery` packs the packages, installs them into a temporary copy of the app outside the workspace, and checks that it builds against an empty database. It does not publish to npm.
+
+With Playwright Chromium installed, add `-- --browser` to also activate the owner and run a test booking in the temporary app.
+
+Publish the initial versions in dependency order:
+
+```sh
+npm publish --access public -w @clearweb/rails
+npm publish --access public -w @clearweb/rails-postgres
+npm publish --access public -w @clearweb/rails-ui
+```
+
+For the upgrade check, publish a released, backward-compatible fix for one package. In the already deployed app install just that version (example version below):
+
+```sh
+npm install --save-exact @clearweb/rails-ui@0.1.1
+```
+
+Check that only `package.json` and `package-lock.json` changed. Commit and push those two files to redeploy. Verify the fix at the same live URL and check that existing data, the theme, and booking still work. Any new migrations run during the build; the app's pages, sign-in, and styles stay untouched. Do not rerun `create-next-app` or `db:setup`.

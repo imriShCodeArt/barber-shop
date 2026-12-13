@@ -10,12 +10,13 @@
     "template"
   ],
   "scripts": {
-    "build": "npm run build -w @barber-shop/core -w @barber-shop/postgres -w @barber-shop/ui",
+    "build": "npm run build -w @clearweb/rails -w @clearweb/rails-postgres -w @clearweb/rails-ui",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
-    "test": "npm run test -w @barber-shop/core -w @barber-shop/template",
-    "test:db": "npm run test -w @barber-shop/postgres",
+    "test": "npm run test -w @clearweb/rails -w @barber-shop/template",
+    "test:db": "npm run test -w @clearweb/rails-postgres",
     "test:e2e": "npm run test:e2e -w @barber-shop/template --",
+    "test:delivery": "node --env-file-if-exists=template/.env scripts/check-delivery.mjs",
     "format": "prettier --check .",
     "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose down",

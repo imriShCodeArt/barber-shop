@@ -1,9 +1,24 @@
 {
-  "name": "@barber-shop/postgres",
+  "name": "@clearweb/rails-postgres",
   "version": "0.1.0",
-  "description": "PostgreSQL repositories and migrations for the appointment rules.",
-  "private": true,
+  "description": "PostgreSQL repositories and migrations for the Rails appointment rules.",
+  "author": "Clear Web IL",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/imriShCodeArt/barber-shop.git",
+    "directory": "packages/postgres"
+  },
+  "homepage": "https://github.com/imriShCodeArt/barber-shop/tree/main/packages/postgres#readme",
+  "bugs": {
+    "url": "https://github.com/imriShCodeArt/barber-shop/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=24"
+  },
   "type": "module",
   "exports": {
     ".": {
@@ -16,17 +31,21 @@
     }
   },
   "files": [
-    "dist",
-    "migrations"
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "migrations/*.sql",
+    "migrations/meta/_journal.json",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build --prefix ../core && node ../../scripts/prepack.mjs postgres && npm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "migrations:generate": "drizzle-kit generate"
   },
   "dependencies": {
-    "@barber-shop/core": "^0.1.0",
+    "@clearweb/rails": "^0.1.0",
     "drizzle-orm": "^0.45.4",
     "pg": "^8.23.1"
   },

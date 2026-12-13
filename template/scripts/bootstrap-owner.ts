@@ -1,11 +1,11 @@
 import { z } from 'zod';
-import { manageBusinessUseCase } from '@barber-shop/core';
+import { manageBusinessUseCase } from '@clearweb/rails';
 import {
   BaselineRepository,
   BusinessRepository,
   StaffMembersRepository,
   TransactionManagerService,
-} from '@barber-shop/postgres';
+} from '@clearweb/rails-postgres';
 import { eq } from 'drizzle-orm';
 
 import { db, pool } from '@/drizzle';
