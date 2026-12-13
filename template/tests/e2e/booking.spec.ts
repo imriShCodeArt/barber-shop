@@ -397,7 +397,7 @@ test('an owner grants staff access, and staff can book off-grid and see schedule
   await staff.getByRole('button', { name: 'Add time off or closure' }).click();
   await expect(
     staff.getByText(
-      'Move or cancel the affected appointments before changing the schedule.',
+      'Reschedule or cancel affected appointments before changing the schedule.',
     ),
   ).toBeVisible();
   await staff.getByRole('link', { name: /14:07.*Alex/ }).click();

@@ -26,7 +26,7 @@ export function LocaleSwitcher({ m }: { m: Messages['locale'] }) {
       type="button"
       onClick={handleClick}
       disabled={isPending}
-      aria-label={m.label}
+      aria-label={`${m.label}: ${m.switchTo}`}
       className="locale-switcher"
     >
       {m.switchTo}
