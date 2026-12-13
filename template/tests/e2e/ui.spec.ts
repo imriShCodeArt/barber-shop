@@ -71,7 +71,14 @@ test('all UI components use app copy and expose their keyboard and screen-reader
   await expect(page.getByRole('alert')).toHaveText('Add a way to contact you.');
   await expect(page.getByText('Saved to your profile.')).toBeVisible();
   await email.fill('example@example.test');
-  await page.getByRole('button', { name: 'Reserve' }).press('Enter');
+  const reserve = page.getByRole('button', { name: 'Reserve' });
+  await Promise.all([
+    expect(page.getByRole('button', { name: 'Booking…' })).toHaveAttribute(
+      'aria-busy',
+      'true',
+    ),
+    reserve.press('Enter'),
+  ]);
   await expect(
     page.getByRole('heading', { name: 'Reservation saved' }),
   ).toBeVisible();

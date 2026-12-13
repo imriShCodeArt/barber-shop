@@ -109,7 +109,12 @@ export function BookingForm({
       {summary !== undefined && (
         <div className="bui-summary">
           <p>{summary}</p>
-          <button type="submit" className="bui-button" disabled={pending}>
+          <button
+            type="submit"
+            className="bui-button"
+            disabled={pending}
+            aria-busy={pending}
+          >
             {pending
               ? (messages?.submitting ?? 'Booking…')
               : (messages?.submit ?? 'Book appointment')}

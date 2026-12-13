@@ -58,6 +58,7 @@ function Fixture() {
   const [time, setTime] = useState('');
   const [times, setTimes] = useState<TimeSlotState>({ status: 'idle' });
   const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
   const [booked, setBooked] = useState(false);
   const selectedService = services.find((option) => option.value === service);
   const selectedStaff = staff.find((option) => option.value === member);
@@ -104,6 +105,7 @@ function Fixture() {
             : undefined
         }
         error={error}
+        pending={pending}
         onSubmit={(event) => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
@@ -112,7 +114,11 @@ function Fixture() {
             return;
           }
           setError('');
-          setBooked(true);
+          setPending(true);
+          window.setTimeout(() => {
+            setPending(false);
+            setBooked(true);
+          }, 1000);
         }}
         messages={{
           contactLegend: 'Contact information',
