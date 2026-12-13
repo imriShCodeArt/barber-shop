@@ -18,7 +18,7 @@ packages/
 template/     The project that each delivered app is created from
 ```
 
-`core` and `postgres` are the logic packages of the [product specification](PRODUCT_SPEC.md), and `ui` is the UI package. `ui` does not exist yet. These are working names. Inside the workspace the packages are called `@barber-shop/core` and `@barber-shop/postgres`, and they are marked private so that they cannot be published by accident. The published names depend on the npm scope, which the founder chooses before the first publication.
+`core` and `postgres` are the logic packages of the [product specification](PRODUCT_SPEC.md), and [`ui`](packages/ui/README.md) is the UI package. These are working names. Inside the workspace the packages are called `@barber-shop/core`, `@barber-shop/postgres` and `@barber-shop/ui`, and they are marked private so that they cannot be published by accident. The published names depend on the npm scope, which the founder chooses before the first publication.
 
 The repository is an npm workspace. Inside it, the template uses the packages straight from the workspace, so a package change is tested together with the template. A delivered app installs the published versions.
 
@@ -141,7 +141,7 @@ Step 1 works outside this repository only after the packages are published. Unti
 | --- | --- |
 | `core` | Every use case and rule, with in-memory stand-ins for the interfaces. No database needed. |
 | `postgres` | Repositories and migrations against a real PostgreSQL, including two simultaneous bookings. |
-| `ui` | Each component, including keyboard use. |
+| `ui` | Browser checks for each component, including keyboard use, accessible names, copy overrides, and replacing one component. |
 | `template` | Controllers and sign-in use cases in `tests/unit`, as in the reference. The lint check. Browser tests in `tests/e2e` against a disposable PostgreSQL database. |
 | Whole repository | A new project created from the template installs, builds and passes its tests before any code is changed. |
 

@@ -69,10 +69,12 @@ Run the checks that CI runs:
 | `npm run lint` | The template's lint rules, including the [dependency rules](ARCHITECTURE.md#dependency-rules) |
 | `npm test` | Unit tests of `core` and the template. No database needed |
 | `npm run test:db` | Tests of `postgres` against the local PostgreSQL, including simultaneous bookings |
-| `npm run test:e2e` | Playwright checks through the template against a disposable local PostgreSQL database |
+| `npm run test:e2e` | Playwright checks through the template against a disposable PostgreSQL database, plus keyboard and accessibility checks of the packaged UI |
 | `npm run build:template` | The packages and a production build of the template. It also runs the migrations |
 
 Before running the browser checks, build the packages and install Chromium once with `npx playwright install chromium`.
+
+The standalone UI fixture is at `template/tests/fixtures/ui`. For a manual keyboard or screen-reader check, build the packages, then run `npm exec --no -- vite tests/fixtures/ui --host 127.0.0.1 --port 3212 --strictPort` from `template`. Open <http://127.0.0.1:3212>, choose a service and staff member, then enter `2027-01-02` for two available times or another date for the empty state. Submit a name without contact details to hear the form error. Continue to the staff calendar and reservation details to check filter labels, the schedule list and the detail terms. Add `?custom-service` to try the same flow with a native select in place of `ServicePicker`.
 
 `npm run db:down` stops the database. Its data is kept in a Docker volume.
 

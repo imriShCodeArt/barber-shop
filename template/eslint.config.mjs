@@ -11,6 +11,8 @@ const WEB_FRAMEWORK = [
   'react/**',
   'react-dom',
   'react-dom/**',
+  '@barber-shop/ui',
+  '@barber-shop/ui/**',
 ];
 const DATABASE = [
   'drizzle-orm',

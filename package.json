@@ -10,7 +10,7 @@
     "template"
   ],
   "scripts": {
-    "build": "npm run build -w @barber-shop/core -w @barber-shop/postgres",
+    "build": "npm run build -w @barber-shop/core -w @barber-shop/postgres -w @barber-shop/ui",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test -w @barber-shop/core -w @barber-shop/template",

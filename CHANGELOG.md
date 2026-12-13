@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Customer booking with signed-in accounts, and private links for new guest bookings. Customers can view, move or cancel their own upcoming appointments.
 - Business, service, staffing and hours configuration; a staff schedule with manual booking and attendance; and owner-only staff access controls.
 - Sign-in attempt limits backed by PostgreSQL and Playwright checks that exercise the booking app in a browser.
+- `ui` package: styled booking pickers and form, appointment details, and a staff schedule. The template supplies one theme for its pages and packaged components; apps can override component copy or replace components individually.
 
 ### Changed
 

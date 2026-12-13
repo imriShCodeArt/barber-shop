@@ -1,19 +1,17 @@
 'use client';
 
-import Link from 'next/link';
 import {
-  useRef,
-  useState,
-  useTransition,
-  type ReactNode,
-  type SubmitEvent,
-} from 'react';
+  BookingForm as BookingFormView,
+  DatePicker,
+  ServicePicker,
+  StaffPicker,
+  TimeSlotPicker,
+} from '@barber-shop/ui';
+import Link from 'next/link';
+import { useRef, useState, useTransition, type SubmitEvent } from 'react';
 
 import { AppointmentDetails } from '@/app/_components/appointment-details';
 import { Button } from '@/app/_components/ui/button';
-import { Input } from '@/app/_components/ui/input';
-import { Label } from '@/app/_components/ui/label';
-import { cn } from '@/app/_components/utils';
 import {
   bookAppointment,
   getAvailableTimes,
@@ -41,59 +39,6 @@ type Booked = {
   appointment: CustomerAppointmentView;
   guestToken?: string;
 };
-
-function Step({
-  legend,
-  disabled,
-  children,
-}: {
-  legend: string;
-  disabled: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <fieldset disabled={disabled} className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-semibold">{legend}</legend>
-      {children}
-    </fieldset>
-  );
-}
-
-/** A radio button drawn as a tile. The whole tile can be clicked. */
-function Choice({
-  name,
-  value,
-  checked,
-  onChoose,
-  className,
-  children,
-}: {
-  name: string;
-  value: string;
-  checked: boolean;
-  onChoose: (value: string) => void;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <label
-      className={cn(
-        'flex cursor-pointer items-center justify-between gap-3 rounded-md border border-input px-3 py-2 text-sm hover:bg-accent has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background',
-        className,
-      )}
-    >
-      <input
-        type="radio"
-        name={name}
-        value={value}
-        checked={checked}
-        onChange={() => onChoose(value)}
-        className="sr-only"
-      />
-      {children}
-    </label>
-  );
-}
 
 export function BookingForm({
   options,
@@ -324,164 +269,81 @@ export function BookingForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-      <Step legend="1. Service" disabled={isBooking}>
-        {services.map((candidate) => (
-          <Choice
-            key={candidate.id}
-            name="service"
-            value={candidate.id}
-            checked={candidate.id === serviceId}
-            onChoose={chooseService}
-          >
-            <span className="font-medium">{candidate.name}</span>
-            <span className="text-right opacity-80">
-              {formatDuration(candidate.durationMinutes)} ·{' '}
-              {formatPrice(candidate.priceMinor, currency)}
-            </span>
-          </Choice>
-        ))}
-      </Step>
-
+    <BookingFormView
+      onSubmit={handleSubmit}
+      pending={isBooking}
+      error={error}
+      contact={
+        detailsOpen && times.status !== 'idle'
+          ? {
+              defaultEmail: accountEmail,
+              savedToAccount: Boolean(accountEmail),
+              nameMaxLength: 200,
+              emailMaxLength: 320,
+              phoneMinLength: 5,
+              phoneMaxLength: 30,
+            }
+          : undefined
+      }
+      summary={
+        startsAt && service && staffMember
+          ? `${service.name} with ${staffMember.name} on ${formatDay(startsAt, timeZone)} at ${formatTime(startsAt, timeZone)}, ${formatPrice(service.priceMinor, currency)}.`
+          : undefined
+      }
+    >
+      <ServicePicker
+        name="service"
+        value={serviceId}
+        onChange={chooseService}
+        disabled={isBooking}
+        options={services.map((candidate) => ({
+          value: candidate.id,
+          label: candidate.name,
+          details: `${formatDuration(candidate.durationMinutes)} · ${formatPrice(candidate.priceMinor, currency)}`,
+        }))}
+      />
       {service && (
-        <Step legend="2. Staff member" disabled={isBooking}>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {service.staffMembers.map((candidate) => (
-              <Choice
-                key={candidate.id}
-                name="staff-member"
-                value={candidate.id}
-                checked={candidate.id === staffMemberId}
-                onChoose={chooseStaffMember}
-                className="justify-center font-medium"
-              >
-                {candidate.name}
-              </Choice>
-            ))}
-          </div>
-        </Step>
+        <StaffPicker
+          name="staff-member"
+          value={staffMemberId}
+          onChange={chooseStaffMember}
+          disabled={isBooking}
+          options={service.staffMembers.map((candidate) => ({
+            value: candidate.id,
+            label: candidate.name,
+          }))}
+        />
       )}
-
       {service && staffMember && (
-        <Step legend="3. Day" disabled={isBooking}>
-          <Label htmlFor="date" className="sr-only">
-            Day
-          </Label>
-          <Input
-            id="date"
-            type="date"
+        <>
+          <DatePicker
+            name="date"
             min={firstDate}
             max={lastDate}
             value={date}
-            onChange={(event) => chooseDate(event.target.value)}
-            aria-describedby="time-zone-note"
-            className="w-fit"
+            onChange={chooseDate}
+            timeZone={timeZone}
+            disabled={isBooking}
           />
-          <p id="time-zone-note" className="text-xs text-muted-foreground">
-            Days and times are in the business&apos;s time zone ({timeZone}).
-          </p>
-        </Step>
+          <TimeSlotPicker
+            name="time"
+            value={startsAt}
+            onChange={chooseTime}
+            disabled={isBooking}
+            state={
+              times.status === 'ready'
+                ? {
+                    status: 'ready',
+                    options: times.times.map((time) => ({
+                      value: time,
+                      label: formatTime(time, timeZone),
+                    })),
+                  }
+                : times
+            }
+          />
+        </>
       )}
-
-      {times.status !== 'idle' && (
-        <Step legend="4. Time" disabled={isBooking}>
-          <div aria-live="polite" className="contents">
-            {times.status === 'loading' && (
-              <p className="text-sm text-muted-foreground">
-                Loading the free times…
-              </p>
-            )}
-            {times.status === 'error' && (
-              <p className="text-sm text-destructive">{times.message}</p>
-            )}
-            {times.status === 'ready' && times.times.length === 0 && (
-              <p className="text-sm text-muted-foreground">
-                No times are free on this day. Try another day.
-              </p>
-            )}
-          </div>
-          {times.status === 'ready' && times.times.length > 0 && (
-            <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
-              {times.times.map((time) => (
-                <Choice
-                  key={time}
-                  name="time"
-                  value={time}
-                  checked={time === startsAt}
-                  onChoose={chooseTime}
-                  className="justify-center tabular-nums"
-                >
-                  {formatTime(time, timeZone)}
-                </Choice>
-              ))}
-            </div>
-          )}
-        </Step>
-      )}
-
-      {detailsOpen && times.status !== 'idle' && (
-        <Step legend="5. Your details" disabled={isBooking}>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="name">Name</Label>
-            <Input
-              id="name"
-              name="name"
-              autoComplete="name"
-              required
-              maxLength={200}
-            />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              defaultValue={accountEmail}
-              maxLength={320}
-              aria-describedby="contact-note"
-            />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="phone">Phone</Label>
-            <Input
-              id="phone"
-              name="phone"
-              type="tel"
-              autoComplete="tel"
-              minLength={5}
-              maxLength={30}
-              aria-describedby="contact-note"
-            />
-          </div>
-          <p id="contact-note" className="text-xs text-muted-foreground">
-            Give an email address, a phone number, or both.
-          </p>
-          {accountEmail && (
-            <p className="text-xs text-muted-foreground">
-              This appointment will be saved to your account.
-            </p>
-          )}
-        </Step>
-      )}
-
-      <p role="alert" className="text-sm text-destructive empty:hidden">
-        {error}
-      </p>
-
-      {startsAt && service && staffMember && (
-        <div className="flex flex-col gap-2">
-          <p className="text-sm">
-            {service.name} with {staffMember.name} on{' '}
-            {formatDay(startsAt, timeZone)} at {formatTime(startsAt, timeZone)},{' '}
-            {formatPrice(service.priceMinor, currency)}.
-          </p>
-          <Button type="submit" disabled={isBooking}>
-            {isBooking ? 'Booking…' : 'Book appointment'}
-          </Button>
-        </div>
-      )}
-    </form>
+    </BookingFormView>
   );
 }

@@ -3,25 +3,19 @@ import {
   BusinessNotSetUpError,
   InputParseError,
 } from '@barber-shop/core';
+import { StaffSchedule } from '@barber-shop/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { Button } from '@/app/_components/ui/button';
-import { Input } from '@/app/_components/ui/input';
 import { getInjection } from '@/di/container';
 import { UnauthenticatedError } from '@/src/entities/errors/auth';
 import { redirect } from 'next/navigation';
 
-import { ScheduleAppointments, StaffBookingForm } from './schedule-forms';
+import { scheduleEntries, StaffBookingForm } from './schedule-forms';
 import { localDateTime } from './staff-display';
 import { loadStaffSettings, staffSessionToken } from './staff-session';
-import {
-  Field,
-  StaffAccessDenied,
-  StaffPageFrame,
-  StaffSection,
-  StaffSelect,
-} from './staff-ui';
+import { StaffAccessDenied, StaffPageFrame, StaffSection } from './staff-ui';
 
 export const metadata: Metadata = { title: 'Staff schedule' };
 
@@ -97,33 +91,22 @@ export default async function StaffPage({
         title={business.name}
         description={`All times are shown in ${schedule.timeZone}.`}
       >
-        <form action="/staff" className="flex flex-wrap items-end gap-3">
-          <Field label="Day">
-            <Input type="date" name="date" defaultValue={date} required />
-          </Field>
-          <Field label="Staff member">
-            <StaffSelect name="staff" defaultValue={filter}>
-              <option value="">All staff</option>
-              {staff.map((member) => (
-                <option key={member.id} value={member.id}>
-                  {member.name}
-                </option>
-              ))}
-            </StaffSelect>
-          </Field>
-          <Button type="submit" variant="outline">
-            Show schedule
-          </Button>
-        </form>
-        {filterError && (
-          <p role="alert" className="text-sm text-destructive">
-            {filterError}
-          </p>
-        )}
-        <ScheduleAppointments
-          appointments={schedule.appointments}
-          staff={staff}
-          timeZone={schedule.timeZone}
+        <StaffSchedule
+          appointments={scheduleEntries(
+            schedule.appointments,
+            staff,
+            schedule.timeZone,
+          )}
+          filters={{
+            action: '/staff',
+            date,
+            staffMemberId: filter,
+            staff: staff.map((member) => ({
+              value: member.id,
+              label: member.name,
+            })),
+            error: filterError,
+          }}
         />
       </StaffSection>
       <StaffSection

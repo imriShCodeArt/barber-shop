@@ -38,12 +38,12 @@ All three conditions are met. A guest booking was completed on 10 December 2026 
 
 **Done when:** every item under [What a delivered app does](PRODUCT_SPEC.md#what-a-delivered-app-does) works in the template's default UI and has automated tests.
 
-## Phase 4: UI package and theme (next)
+## Phase 4: UI package and theme (in progress)
 
-- [ ] Move the reusable components from the template into `ui`.
-- [ ] Define the theme properties and ship a default theme in the template.
-- [ ] Make all component text replaceable.
-- [ ] Check every component with a keyboard and a screen reader.
+- [x] Move the reusable components from the template into [`ui`](packages/ui/README.md).
+- [x] Define the theme properties and ship a default theme in `template/app/globals.css`.
+- [x] Make all component text replaceable.
+- [ ] Check every component with a keyboard and a screen reader. Automated keyboard and accessibility checks are in place; a manual screen-reader pass is still needed.
 
 **Done when:** changing the theme file alone rebrands the template, and replacing one component with a custom one leaves the others working.
 

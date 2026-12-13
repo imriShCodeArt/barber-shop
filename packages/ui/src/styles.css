@@ -1,0 +1,247 @@
+/* Compile only the package's component styles, without Tailwind's global reset. */
+@reference 'tailwindcss';
+
+@theme inline {
+  --spacing: var(--space-unit, 0.25rem);
+  --radius-md: max(0px, calc(var(--radius, 0.5rem) - 2px));
+  --color-background: var(--background, oklch(1 0 0));
+  --color-foreground: var(--foreground, oklch(0.17 0.01 260));
+  --color-primary: var(--primary, oklch(0.25 0.02 260));
+  --color-primary-foreground: var(--primary-foreground, oklch(0.98 0 0));
+  --color-muted: var(--muted, oklch(0.96 0.005 260));
+  --color-muted-foreground: var(--muted-foreground, oklch(0.48 0.02 260));
+  --color-accent: var(--accent, oklch(0.95 0.008 260));
+  --color-accent-foreground: var(--accent-foreground, oklch(0.2 0.02 260));
+  --color-destructive: var(--destructive, oklch(0.5 0.2 27));
+  --color-border: var(--border, oklch(0.9 0.006 260));
+  --color-input: var(--input, oklch(0.66 0.02 260));
+  --color-ring: var(--ring, oklch(0.45 0.1 260));
+}
+
+@layer components {
+  :where(
+    .bui-booking-form,
+    .bui-group,
+    .bui-schedule,
+    .bui-appointment-details
+  ) {
+    font-family: var(--font-body, system-ui, sans-serif);
+    color: var(--foreground, oklch(0.17 0.01 260));
+  }
+
+  .bui-booking-form {
+    @apply flex flex-col gap-6;
+  }
+
+  .bui-group {
+    @apply m-0 flex min-w-0 flex-col gap-2 border-0 p-0;
+  }
+
+  .bui-group > legend {
+    @apply mb-2 p-0;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .bui-group.bui-idle {
+    display: contents;
+  }
+
+  .bui-choices {
+    @apply grid gap-2;
+  }
+
+  .bui-choices-staff,
+  .bui-choices-times {
+    @apply grid-cols-2;
+  }
+
+  @media (min-width: 40rem) {
+    .bui-choices-staff {
+      @apply grid-cols-3;
+    }
+
+    .bui-choices-times {
+      @apply grid-cols-5;
+    }
+  }
+
+  .bui-choice {
+    @apply flex cursor-pointer items-center justify-center gap-3 rounded-md border border-solid border-input px-3 py-2;
+    min-height: 2.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .bui-choices-services .bui-choice {
+    @apply justify-between;
+  }
+
+  .bui-choices-times {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bui-choice-details {
+    text-align: end;
+    font-weight: 400;
+  }
+
+  .bui-choice:hover {
+    @apply bg-accent text-accent-foreground;
+  }
+
+  .bui-choice:has(:checked) {
+    @apply border-primary bg-primary text-primary-foreground;
+  }
+
+  .bui-choice:has(:disabled) {
+    cursor: default;
+    opacity: 0.65;
+  }
+
+  .bui-field {
+    @apply flex flex-col gap-1.5;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .bui-input,
+  .bui-button {
+    @apply box-border rounded-md border border-solid px-3 py-2;
+    min-height: 2.25rem;
+    font: inherit;
+    font-size: 0.875rem;
+  }
+
+  .bui-input {
+    @apply min-w-0 border-input bg-background text-foreground;
+    font-weight: 400;
+  }
+
+  .bui-input-date {
+    @apply w-fit max-w-full;
+  }
+
+  .bui-button {
+    @apply cursor-pointer border-primary bg-primary text-primary-foreground;
+    font-weight: 500;
+  }
+
+  .bui-button:hover:not(:disabled) {
+    @apply border-accent-foreground bg-accent text-accent-foreground;
+  }
+
+  .bui-button:disabled {
+    cursor: default;
+    opacity: 0.65;
+  }
+
+  .bui-button-outline {
+    @apply border-input bg-background text-foreground;
+  }
+
+  .bui-input:focus-visible,
+  .bui-button:focus-visible,
+  .bui-choice:has(:focus-visible),
+  .bui-schedule-entry:focus-visible {
+    outline: 2px solid var(--ring, oklch(0.45 0.1 260));
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    .bui-choice:has(:checked) {
+      border: 3px double Highlight;
+    }
+  }
+
+  .bui-note,
+  .bui-secondary,
+  .bui-error,
+  .bui-summary > p,
+  .bui-schedule-entry h3,
+  .bui-schedule-contact,
+  .bui-status-badge {
+    @apply m-0;
+  }
+
+  .bui-secondary,
+  .bui-error,
+  .bui-summary,
+  .bui-schedule-contact,
+  .bui-status-badge,
+  .bui-appointment-details {
+    font-size: 0.875rem;
+  }
+
+  .bui-note {
+    font-size: 0.75rem;
+  }
+
+  .bui-secondary,
+  .bui-note,
+  .bui-appointment-details > dt {
+    @apply text-muted-foreground;
+  }
+
+  .bui-error {
+    @apply text-destructive;
+  }
+
+  .bui-summary {
+    @apply flex flex-col gap-2;
+  }
+
+  .bui-schedule,
+  .bui-schedule-list {
+    @apply grid gap-3;
+  }
+
+  .bui-schedule-filters {
+    @apply flex flex-wrap items-end gap-3;
+  }
+
+  .bui-schedule-list {
+    @apply m-0 list-none p-0;
+  }
+
+  .bui-schedule-entry {
+    @apply grid scroll-mt-4 gap-3 rounded-md border border-solid border-border p-4;
+  }
+
+  .bui-schedule-entry:target {
+    @apply border-ring;
+  }
+
+  .bui-schedule-header {
+    @apply flex flex-wrap items-start justify-between gap-2;
+    overflow-wrap: anywhere;
+  }
+
+  .bui-schedule-entry h3 {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .bui-schedule-contact {
+    @apply flex flex-wrap gap-x-3;
+    overflow-wrap: anywhere;
+  }
+
+  .bui-status-badge {
+    @apply rounded-md bg-muted px-2 py-1;
+  }
+
+  .bui-appointment-details {
+    @apply m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2;
+    overflow-wrap: anywhere;
+  }
+
+  .bui-appointment-details > dd {
+    @apply m-0;
+  }
+
+  .bui-sr-only {
+    @apply sr-only;
+  }
+}
