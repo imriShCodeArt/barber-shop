@@ -30,6 +30,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- Separated the strategic roadmap from implementation tracking in Project #9, added the project-management workflow, and updated dependent documentation. The previous implementation roadmap remains in [Git history](https://github.com/imriShCodeArt/barber-shop/blob/635b4ba6306fbaff83423727cd1e155893eac904/ROADMAP.md).
+
 - Restarted the project as a Next.js template with pre-installed npm packages for delivering booking apps. The product specification, domain model, architecture, roadmap and contribution documents were rewritten for that purpose.
 - The package migrations preserve existing bookings. Old guest appointments remain on the staff schedule and are not linked to accounts or given new guest links automatically.
 - The template selects Node.js 24.x and installs with `legacy-peer-deps`, so Vercel can install a scaffolded app.

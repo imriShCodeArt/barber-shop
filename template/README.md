@@ -22,7 +22,7 @@ Open the one-time link privately to set the owner password. Keep the setup file,
 
 ## Planned UI templates
 
-This scaffold currently opens with the default customer site and staff schedule. The [UI template roadmap](https://github.com/imriShCodeArt/barber-shop/blob/main/ROADMAP.md#ui-template-rollout) proposes a choice on first owner sign-in after activation. Solo Practice suits an individual practitioner, Team Studio supports customers choosing among providers, and Front Desk focuses on the next available opening and a shared reception desk. Each starts with a labeled preview. Team Studio is the first planned full experience.
+This scaffold currently opens with the default customer site and staff schedule. The [UI template selection proposal](https://github.com/imriShCodeArt/barber-shop/blob/main/PRODUCT_SPEC.md#ui-template-selection-proposed) proposes a choice on first owner sign-in after activation. Solo Practice suits an individual practitioner, Team Studio supports customers choosing among providers, and Front Desk focuses on the next available opening and a shared reception desk. Each starts with a labeled preview. Team Studio is the first planned full experience.
 
 ## Customize the experience
 

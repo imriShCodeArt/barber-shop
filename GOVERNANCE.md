@@ -9,7 +9,7 @@ The project is founder-led and open to community participation. The founder and 
 Anyone may propose improvements through GitHub Discussions, Issues and Pull Requests, subject to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 - Discussions explore ideas and trade-offs.
-- Issues track agreed work.
+- Issues describe proposed and agreed work; [Project #9](https://github.com/users/imriShCodeArt/projects/9) tracks execution under [PROJECT_MANAGEMENT.md](PROJECT_MANAGEMENT.md).
 - Pull requests propose concrete changes for review.
 
 Community feedback informs decisions but is not a binding vote. The founder resolves disagreements.

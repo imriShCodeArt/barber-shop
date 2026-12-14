@@ -1,6 +1,6 @@
 # Agent Guidelines
 
-Read [PRODUCT_SPEC.md](PRODUCT_SPEC.md), [DOMAIN_MODEL.md](DOMAIN_MODEL.md), [ARCHITECTURE.md](ARCHITECTURE.md), [ROADMAP.md](ROADMAP.md) and [CONTRIBUTING.md](CONTRIBUTING.md) before changing anything.
+Read [PRODUCT_SPEC.md](PRODUCT_SPEC.md), [DOMAIN_MODEL.md](DOMAIN_MODEL.md), [ARCHITECTURE.md](ARCHITECTURE.md), [ROADMAP.md](ROADMAP.md), [PROJECT_MANAGEMENT.md](PROJECT_MANAGEMENT.md) and [CONTRIBUTING.md](CONTRIBUTING.md) before changing anything.
 
 ## What this project is
 
@@ -8,7 +8,7 @@ A Next.js template and a set of npm packages for delivering booking apps to appo
 
 ## Rules
 
-- Work from an issue or an explicit request from the founder. Raise changes to scope, a package's public API or the architecture before making them.
+- Work from a Ready issue in [Project #9](https://github.com/users/imriShCodeArt/projects/9) or an explicit request from the founder; follow the project management workflow and preserve the small documentation fix exception. Raise changes to scope, a package's public API or the architecture before making them.
 - The product specification governs the domain model and the architecture. If they conflict, say so and update the affected documents together.
 - Only the founder accepts a decision. Mark anything you propose as proposed, and do not record it as accepted.
 - Put each change where [CONTRIBUTING.md](CONTRIBUTING.md#where-a-change-belongs) says it belongs. Booking rules go in a logic package, never in the template or the UI package.
