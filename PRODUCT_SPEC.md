@@ -1,6 +1,6 @@
 # Product Specification
 
-**Status:** Draft for founder review. The founder accepted the broader UI foundation, default experience and sixth success criterion for [Phase 6](ROADMAP.md#phase-6-ui-foundation-and-template-experience) on 13 December 2026.
+**Status:** Draft for founder review. The founder accepted the broader UI foundation, default experience and sixth success criterion for [Phase 6](https://github.com/imriShCodeArt/barber-shop/blob/635b4ba6306fbaff83423727cd1e155893eac904/ROADMAP.md#phase-6-ui-foundation-and-template-experience) on 13 December 2026.
 
 ## Purpose
 
@@ -64,7 +64,7 @@ A developer creates one Next.js project with the existing scaffold command. A **
 
 Offer Solo Practice for a practitioner running their own diary, Team Studio for customers who choose among providers, and Front Desk for businesses coordinating availability across a roster. Explain the choice in terms of how people book and who manages the schedule. Headcount is a guide. Every choice includes the working booking and management baseline after business setup, even while a specialized layout is in preview. A ready website needs no source edits or marketing assets. Accepting appointments still requires an offered service, an eligible provider and available hours.
 
-Develop Team Studio first. The [UI specification](UI_SPEC.md#ui-template-previews) defines each preview and its full experience. The [rollout sequence](ROADMAP.md#ui-template-rollout) distinguishes the common baseline from the work remaining for each template.
+Develop Team Studio first. The [UI specification](UI_SPEC.md#ui-template-previews) defines each preview and its full experience. The [original rollout sequence](https://github.com/imriShCodeArt/barber-shop/blob/635b4ba6306fbaff83423727cd1e155893eac904/ROADMAP.md#ui-template-rollout) distinguishes the common baseline from the work remaining for each template.
 
 ## The packages
 
@@ -176,4 +176,4 @@ A hosted service where many businesses share one deployment is also out of scope
 
 ## Phase 5 release naming
 
-The founder's naming direction for [Phase 5](ROADMAP.md#phase-5-delivery) is Rails from [Clear Web IL](https://github.com/Clear-Web-IL), with `@clearweb/rails` as the primary package name. The founder registers the `@clearweb` scope on npm before publication.
+The founder's naming direction for [Phase 5](https://github.com/imriShCodeArt/barber-shop/blob/635b4ba6306fbaff83423727cd1e155893eac904/ROADMAP.md#phase-5-delivery) is Rails from [Clear Web IL](https://github.com/Clear-Web-IL), with `@clearweb/rails` as the primary package name. The founder registers the `@clearweb` scope on npm before publication.

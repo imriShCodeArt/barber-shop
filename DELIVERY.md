@@ -41,19 +41,19 @@ Setup writes only to an empty database. A failure rolls back the account and boo
 
 ## Planned UI template choice
 
-The scaffold command above currently creates the default website. In the [proposed rollout](ROADMAP.md#ui-template-rollout), use the same command, database setup and owner activation steps. On first owner sign-in, preview Solo Practice, Team Studio and Front Desk, choose the closest match and open the website. The owner can revisit the choice in settings. This keeps the scaffold usable in unattended installs. The Next.js CLI uses the supplied example and accepts defaults with `--yes`. [Next.js CLI reference](https://nextjs.org/docs/app/api-reference/cli/create-next-app)
+The scaffold command above currently creates the default website. In the [proposed UI template selection](PRODUCT_SPEC.md#ui-template-selection-proposed), use the same command, database setup and owner activation steps. On first owner sign-in, preview Solo Practice, Team Studio and Front Desk, choose the closest match and open the website. The owner can revisit the choice in settings. This keeps the scaffold usable in unattended installs. The Next.js CLI uses the supplied example and accepts defaults with `--yes`. [Next.js CLI reference](https://nextjs.org/docs/app/api-reference/cli/create-next-app)
 
 Use the real business configuration for delivery. Preview content is illustrative. Include the selection step when timing a fresh deployment to the first confirmed booking.
 
 ## Time a fresh deployment
 
-With hosting and database accounts already created, start the timer before scaffolding. Follow the steps above on a fresh database and complete a test booking using made-up data at the production URL. Record the repository, URL, elapsed time and booking outcome in the relevant delivery issue. The target is under 10 minutes. See the [Phase 5 result](https://github.com/imriShCodeArt/barber-shop/issues/92#issuecomment-7671355443).
+With hosting and database accounts already created, start the timer before scaffolding. Follow the steps above on a fresh database and complete a test booking using made-up data at the production URL. Record the repository, URL, elapsed time and booking outcome in the relevant delivery issue. The target is under 10 minutes. See the [recorded Phase 5 result](https://github.com/imriShCodeArt/barber-shop/blob/635b4ba6306fbaff83423727cd1e155893eac904/ROADMAP.md#phase-5-delivery).
 
 ## Review the default app before branding
 
-For the [Phase 6 review](https://github.com/imriShCodeArt/barber-shop/issues/102), keep the generated app unchanged after setup. Start at the homepage, browse the configured services and enter booking through the visible website navigation; do not begin from a hidden route. The timer stops at the first booking. Use the [experience checks](UI_SPEC.md#acceptance-checks) to walk through customer self-service, a staff shift and owner settings on phone and desktop. Record the package versions, any places where guidance was needed and the result of each task. Use only made-up data and omit private links from evidence.
+For the [Phase 6 review](https://github.com/imriShCodeArt/barber-shop/pull/111), keep the generated app unchanged after setup. Start at the homepage, browse the configured services and enter booking through the visible website navigation; do not begin from a hidden route. The timer stops at the first booking. Use the [experience checks](UI_SPEC.md#acceptance-checks) to walk through customer self-service, a staff shift and owner settings on phone and desktop. Record the package versions, any places where guidance was needed and the result of each task. Use only made-up data and omit private links from evidence.
 
-Then follow the [template guide](template/README.md#customize-the-experience) to test branding and replacement separately. Verify that a theme-only change reaches both customer and staff screens. Override component text and substitute one component without editing package source. Repeat the affected workflows. This review is separate from the [two live client deliveries](ROADMAP.md#phase-7-first-delivered-apps).
+Then follow the [template guide](template/README.md#customize-the-experience) to test branding and replacement separately. Verify that a theme-only change reaches both customer and staff screens. Override component text and substitute one component without editing package source. Repeat the affected workflows. This review is separate from the [two live client deliveries](https://github.com/imriShCodeArt/barber-shop/blob/635b4ba6306fbaff83423727cd1e155893eac904/ROADMAP.md#phase-7-first-delivered-apps).
 
 ## Publish and verify an upgrade
 

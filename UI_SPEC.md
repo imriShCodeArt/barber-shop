@@ -1,6 +1,6 @@
 # Default app experience and UI foundation
 
-**Status:** Accepted for Phase 6 implementation by the founder on 13 December 2026. · [Phase 6](ROADMAP.md#phase-6-ui-foundation-and-template-experience) · [Tracking issue](https://github.com/imriShCodeArt/barber-shop/issues/99)
+**Status:** Accepted for Phase 6 implementation by the founder on 13 December 2026. · [Phase 6 history](https://github.com/imriShCodeArt/barber-shop/blob/635b4ba6306fbaff83423727cd1e155893eac904/ROADMAP.md#phase-6-ui-foundation-and-template-experience) · [Implementation PR](https://github.com/imriShCodeArt/barber-shop/pull/103)
 
 Start with a fresh app, configure a business and leave the theme and source untouched. Could a customer book on a phone, a staff member run a busy day and an owner finish setup without someone explaining the interface? That is the first test. Rebranding comes second.
 
@@ -17,7 +17,7 @@ This document details the [product specification](PRODUCT_SPEC.md#default-experi
 
 ## Reusable UI foundation
 
-The [UI package](https://github.com/imriShCodeArt/barber-shop/issues/79) supplies reusable behaviour and presentation. These groups describe what a developer should be able to build, not one required export per item.
+The [UI package](packages/ui/README.md) supplies reusable behaviour and presentation. These groups describe what a developer should be able to build, not one required export per item.
 
 - **Structure and navigation:** responsive sections, page headings, navigation items with current state, action bars, progress and summaries.
 - **Controls and feedback:** buttons, labelled inputs and choices, help and validation, alerts, loading and empty states, confirmation and accessible detail panels.
@@ -26,11 +26,10 @@ The [UI package](https://github.com/imriShCodeArt/barber-shop/issues/79) supplie
 
 Use the same patterns for the same interaction. For example, the appointment summary can present a pending choice, a confirmed visit or a proposed move. The app supplies formatted values, labels and actions appropriate to each context. The component does not infer permission or availability.
 
-The [template](https://github.com/imriShCodeArt/barber-shop/issues/78) supplies the business identity, routes, destinations, page composition, data and actions. Show each shared pattern in a working flow. Keep one-off layouts local. A developer can follow the examples to change the theme, override text or replace a single part without adopting an entire page or editing a package.
+The [template](template/README.md) supplies the business identity, routes, destinations, page composition, data and actions. Show each shared pattern in a working flow. Keep one-off layouts local. A developer can follow the examples to change the theme, override text or replace a single part without adopting an entire page or editing a package.
 
 ## Customer journey
 
-[Customer workflow issue](https://github.com/imriShCodeArt/barber-shop/issues/101)
 
 1. **Discover.** Land on a polished homepage where browsing does not begin a booking. Introduce the configured business, show offered services with price and duration, explain the booking path and provide useful navigation among home, services, booking and account access. A service call to action may carry that choice into the booking page. Make booking as a guest easy to find. Keep sign-in, sign-up and returning to an account available without making them prerequisites. When booking is unavailable, keep the website useful and explain that clearly.
 2. **Choose.** Show eligible staff, date and available times in the business time zone. Show progress and selected details. Let the customer revisit an earlier choice. Refresh affected options, clearing invalid selections while keeping usable input. When a day is full, offer a way to change the day or staff member.
@@ -40,7 +39,6 @@ The [template](https://github.com/imriShCodeArt/barber-shop/issues/78) supplies 
 
 ## Management workspace
 
-[Staff and owner workflow issue](https://github.com/imriShCodeArt/barber-shop/issues/100)
 
 1. **Start a shift.** Open on today in the business time zone. Move to the previous or next day, jump to a date, return to today and filter by staff. Make the active filter obvious and easy to clear. Distinguish an empty day, no matching appointments and incomplete setup.
 2. **Run the schedule.** Show time, customer, service, staff and status at a glance. Open details and actions from the entry. Start a phone or walk-in booking in context. After a move, cancellation or attendance update, retain the day and filter and restore focus. If the entry left the view, explain where it went.
@@ -49,7 +47,7 @@ The [template](https://github.com/imriShCodeArt/barber-shop/issues/78) supplies 
 
 ## UI template previews
 
-**Proposed for the [UI template rollout](ROADMAP.md#ui-template-rollout).** On first sign-in after owner activation, show the choices with a customer homepage preview, a staff day preview and a sentence about whom each suits. Use “Do customers come for a particular person or the next opening?” and “Who runs the daily schedule?” to explain the choices. The owner can select any template regardless of headcount. Show which specialized experiences are still in preview and which booking and staff flows they can use today.
+**Proposed for the [UI template selection](PRODUCT_SPEC.md#ui-template-selection-proposed).** On first sign-in after owner activation, show the choices with a customer homepage preview, a staff day preview and a sentence about whom each suits. Use “Do customers come for a particular person or the next opening?” and “Who runs the daily schedule?” to explain the choices. The owner can select any template regardless of headcount. Show which specialized experiences are still in preview and which booking and staff flows they can use today.
 
 | UI template | Customer website and booking | Staff workspace | Example preview content |
 | --- | --- | --- | --- |
@@ -69,10 +67,10 @@ Preview examples are labeled and confined to the chooser or demo. Applying a cho
 
 ## Acceptance checks
 
-Record results in the [standalone review](https://github.com/imriShCodeArt/barber-shop/issues/102). Use made-up data. Keep private links, credentials and personal information out of screenshots and reports.
+Record results in the relevant [project issue](https://github.com/users/imriShCodeArt/projects/9); the previous [standalone review](https://github.com/imriShCodeArt/barber-shop/pull/111) is historical evidence. Use made-up data. Keep private links, credentials and personal information out of screenshots and reports.
 
 1. **Defaults first.** Follow the [delivery guide](DELIVERY.md) outside the workspace using published packages. Record the revision, versions and time to a first booking. No source edits, extra design setup or required assets. The under-ten-minute deployment target still applies to the first booking, not to the full review.
 2. **Walk the journeys.** Start from the homepage rather than a hidden booking URL, the guest link or the owner setup link. Browse the services before choosing to book, then complete the steps above without coaching or manually entering hidden routes. Include an empty account, a fully booked day, a taken slot, a failed submission, a busy schedule, conflicting hours and restricted access. Check the outcome, retained input and next action after each interruption.
 3. **Review the screens.** Capture the homepage, booking, confirmation, schedule and settings on a phone-sized and a desktop viewport in light and dark themes. Include a recovery state in each area. Check alignment, hierarchy, navigation, long text, touch use and zoom. No clipped actions, obscured focus or page-wide sideways scrolling.
 4. **Verify accessibility.** Target WCAG 2.2 AA. Test keyboard-only completion, screen-reader announcements, labels, focus movement, contrast and reduced motion. Record the browser and assistive technology. Add automated browser and accessibility checks for the components and integrated flows; scans alone cannot establish usability.
-5. **Prove reuse.** After recording the defaults, change only the theme and verify both layouts. Separately override text and replace one component. Repeat the affected journeys and verify an existing app can take a compatible package upgrade without source edits. Record friction and retest blockers before the [two live deliveries](ROADMAP.md#phase-7-first-delivered-apps).
+5. **Prove reuse.** After recording the defaults, change only the theme and verify both layouts. Separately override text and replace one component. Repeat the affected journeys and verify an existing app can take a compatible package upgrade without source edits. Record friction and retest blockers before the [two live deliveries](https://github.com/imriShCodeArt/barber-shop/blob/635b4ba6306fbaff83423727cd1e155893eac904/ROADMAP.md#phase-7-first-delivered-apps).
