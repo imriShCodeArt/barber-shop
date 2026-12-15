@@ -116,7 +116,12 @@ test('an owner chooses a layout, and each one books with the configured business
     await expect(
       page.getByText(/Baseline booking and the staff schedule are ready/),
     ).toHaveCount(3);
-    await expect(page.getByText(/still in preview/)).toHaveCount(3);
+    await expect(page.getByText(/still in preview/)).toHaveCount(2);
+    await expect(
+      page.getByText(
+        'Service and provider booking, the shared team day, and appointment management are ready.',
+      ),
+    ).toBeVisible();
     const scan = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze();

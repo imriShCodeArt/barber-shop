@@ -170,7 +170,17 @@ export function TemplateHome({
             ) : (
               <ul className="grid gap-2">
                 {providers.map((provider) => (
-                  <li key={provider.id}>{provider.name}</li>
+                  <li key={provider.id}>
+                    {canBook ? (
+                      <Link
+                        href={`/book?provider=${encodeURIComponent(provider.id)}`}
+                      >
+                        {layout.team.bookWith(provider.name)}
+                      </Link>
+                    ) : (
+                      provider.name
+                    )}
+                  </li>
                 ))}
               </ul>
             )}

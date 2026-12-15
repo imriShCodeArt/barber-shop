@@ -119,6 +119,7 @@ export const en: Messages = {
         description: (business: string) =>
           `Book a service at ${business}, or start from someone on the team. Both paths use the same booking.`,
         practitioners: 'Providers',
+        bookWith: (name: string) => `Book with ${name}`,
       },
       desk: {
         eyebrow: 'Front Desk',
@@ -269,6 +270,7 @@ export const en: Messages = {
       at: 'at',
       separator: ' · ',
     },
+    withProvider: (name: string) => `Booking with ${name}`,
     submit: 'Confirm appointment',
     submitting: 'Confirming…',
     contactRequired:
@@ -527,7 +529,7 @@ export const en: Messages = {
           service: 'Service A',
           staffScene: 'A shared day filtered to one provider.',
           specializedPreview:
-            'Separate service and provider entry points are still in preview.',
+            'Service and provider booking, the shared team day, and appointment management are ready.',
         },
         'front-desk': {
           name: 'Front Desk',

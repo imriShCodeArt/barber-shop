@@ -47,6 +47,14 @@ const staffMembers = [
     weekdays: [2, 3, 4, 5, 6],
     hours: [{ startMinute: 10 * HOUR, endMinute: 18 * HOUR }],
   },
+  {
+    id: crypto.randomUUID(),
+    name: 'Jordan',
+    services: services.slice(0, 1),
+    // Monday to Friday, haircut only.
+    weekdays: [1, 2, 3, 4, 5],
+    hours: [{ startMinute: 11 * HOUR, endMinute: 16 * HOUR }],
+  },
 ];
 
 try {

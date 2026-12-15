@@ -28,6 +28,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A complete default customer website at `/`, with business introduction, service discovery, useful booking guidance and site navigation; the guided appointment workflow now has its own `/book` route.
 - The [UI specification](UI_SPEC.md) and browser checks for the untouched customer and management experience on phone and desktop.
 - After owner activation, the scaffold offers Solo Practice, Team Studio and Front Desk. The saved choice changes the customer website and staff workspace. Example preview content is not written into the business. An installation with no choice keeps the original pages. Existing delivered apps do not receive this until they are created again from the template.
+- Team Studio can start from a provider or a service, and both paths use the same booking review. The staff workspace opens on the shared day and can filter to the booked provider. The example shop includes Jordan, a third barber, so a beard trim is offered by only part of the team.
 
 ### Changed
 

@@ -43,7 +43,7 @@ Setup writes only to an empty database. A failure rolls back the account and boo
 
 The scaffold command above creates one app that contains Solo Practice, Team Studio and Front Desk. Database setup and owner activation stay the same, so an unattended install still works. The Next.js CLI uses the supplied example and accepts defaults with `--yes`. [Next.js CLI reference](https://nextjs.org/docs/app/api-reference/cli/create-next-app)
 
-On the owner's first sign-in after activation, preview the three layouts and choose the closest match. The website then opens with that presentation and the business's configured data. Example names in the preview are not saved. The owner can change the choice later under staff settings, at Layout. A business that never chooses keeps the original website and staff schedule. Include the selection step when timing a fresh deployment to the first confirmed booking.
+On the owner's first sign-in after activation, preview the three layouts and choose the closest match. The website then opens with that presentation and the business's configured data. Team Studio adds a provider entry point beside the service list. Both reach the same booking review, and the staff day can be filtered to one provider. Example names in the preview are not saved. The owner can change the choice later under staff settings, at Layout. A business that never chooses keeps the original website and staff schedule. Include the selection step when timing a fresh deployment to the first confirmed booking.
 
 ## Time a fresh deployment
 

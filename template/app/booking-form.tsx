@@ -45,11 +45,15 @@ export function BookingForm({
   options,
   accountEmail,
   initialServiceId,
+  initialStaffId,
+  entry = 'service',
   locale,
 }: {
   options: BookingOptionsView;
   accountEmail?: string;
   initialServiceId?: string;
+  initialStaffId?: string;
+  entry?: 'service' | 'provider';
   locale: Locale;
 }) {
   const { services, timeZone, currency, firstDate, lastDate } = options;
@@ -57,13 +61,25 @@ export function BookingForm({
   // cross the server-to-client boundary as props.
   const m = getMessages(locale);
   const bf = m.bookingForm;
-  const initialService = services.find(
+  const lockedProvider =
+    entry === 'provider' && initialStaffId
+      ? services
+          .flatMap((service) => service.staffMembers)
+          .find((member) => member.id === initialStaffId)
+      : undefined;
+  const offeredServices = lockedProvider
+    ? services.filter((service) =>
+        service.staffMembers.some((member) => member.id === lockedProvider.id),
+      )
+    : services;
+  const initialService = offeredServices.find(
     (candidate) => candidate.id === initialServiceId,
   );
   const initialStaffMemberId =
-    initialService?.staffMembers.length === 1
+    lockedProvider?.id ??
+    (initialService?.staffMembers.length === 1
       ? initialService.staffMembers[0]?.id
-      : undefined;
+      : undefined);
 
   const [serviceId, setServiceId] = useState(initialService?.id ?? '');
   const [staffMemberId, setStaffMemberId] = useState(
@@ -82,7 +98,9 @@ export function BookingForm({
   const [isBooking, startBooking] = useTransition();
   const latestTimesRequest = useRef(0);
 
-  const service = services.find((candidate) => candidate.id === serviceId);
+  const service = offeredServices.find(
+    (candidate) => candidate.id === serviceId,
+  );
   const staffMember = service?.staffMembers.find(
     (candidate) => candidate.id === staffMemberId,
   );
@@ -123,9 +141,12 @@ export function BookingForm({
   }
 
   function chooseService(nextServiceId: string) {
-    const next = services.find((candidate) => candidate.id === nextServiceId);
-    const nextStaffMemberId =
-      next?.staffMembers.length === 1
+    const next = offeredServices.find(
+      (candidate) => candidate.id === nextServiceId,
+    );
+    const nextStaffMemberId = lockedProvider
+      ? lockedProvider.id
+      : next?.staffMembers.length === 1
         ? (next.staffMembers[0]?.id ?? '')
         : next?.staffMembers.some((candidate) => candidate.id === staffMemberId)
           ? staffMemberId
@@ -215,7 +236,7 @@ export function BookingForm({
   function startAgain() {
     setBooked(undefined);
     setServiceId('');
-    setStaffMemberId('');
+    setStaffMemberId(lockedProvider?.id ?? '');
     setDate('');
     setStartsAt('');
     bookingAttempt.current = undefined;
@@ -290,9 +311,28 @@ export function BookingForm({
       pending={isBooking}
       error={error}
       progress={{
-        current: !service ? 1 : !staffMember ? 2 : !startsAt ? 3 : 4,
+        current: lockedProvider
+          ? !service
+            ? 2
+            : !startsAt
+              ? 3
+              : 4
+          : !service
+            ? 1
+            : !staffMember
+              ? 2
+              : !startsAt
+                ? 3
+                : 4,
         label: bf.progress.label,
-        steps: bf.progress.steps,
+        steps: lockedProvider
+          ? [
+              bf.progress.steps[1]!,
+              bf.progress.steps[0]!,
+              bf.progress.steps[2]!,
+              bf.progress.steps[3]!,
+            ]
+          : bf.progress.steps,
         messages: {
           step: bf.progress.step,
           complete: bf.progress.complete,
@@ -337,12 +377,13 @@ export function BookingForm({
         submitting: bf.submitting,
       }}
     >
+      {lockedProvider && <p>{bf.withProvider(lockedProvider.name)}</p>}
       <ServicePicker
         name="service"
         value={serviceId}
         onChange={chooseService}
         disabled={isBooking}
-        options={services.map((candidate) => ({
+        options={offeredServices.map((candidate) => ({
           value: candidate.id,
           label: candidate.name,
           details:
@@ -352,7 +393,7 @@ export function BookingForm({
         }))}
         messages={{ legend: bf.pickers.service }}
       />
-      {service && (
+      {!lockedProvider && service && (
         <StaffPicker
           name="staff-member"
           value={staffMemberId}
