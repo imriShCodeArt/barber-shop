@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- A signed-in customer can save a guest appointment to their account by confirming with its private link. A matching email or phone number does not attach or reveal the visit. The appointment's price, duration, time and status stay as booked. Existing delivered apps keep working and do not show this action until they take the template update.
 - The npm workspace, with formatting, type, lint, unit-test and database-test checks that run in CI.
 - `core` package: the rules for bookable times, and use cases that list the booking options, list the free times on a day, and book an appointment for a guest customer.
 - `postgres` package: the appointment tables and their migrations, repositories for the `core` interfaces, and an exclusion constraint that stops double booking inside the database.

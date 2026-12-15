@@ -72,6 +72,20 @@ export class MockBaselineRepository implements IBaselineRepository {
   async linkCustomerAccount(accountId: string, customerId: string) {
     this.customerAccounts.set(accountId, customerId);
   }
+  async getAccountIdForCustomer(customerId: string) {
+    for (const [accountId, id] of this.customerAccounts) {
+      if (id === customerId) return accountId;
+    }
+    return undefined;
+  }
+  async moveAppointmentToCustomer(id: string, customerId: string) {
+    const row = this.bookings.appointments.find((item) => item.id === id);
+    if (!row) throw new Error('Missing booking fixture.');
+    setById(this.bookings.appointments, { ...row, customerId });
+    const updated = await this.getManagedAppointment(id);
+    if (!updated) throw new Error('Missing booking fixture.');
+    return updated;
+  }
   async getManagedAppointment(
     id: string,
   ): Promise<ManagedAppointment | undefined> {

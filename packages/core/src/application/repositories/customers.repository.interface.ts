@@ -3,4 +3,5 @@ import type { ITransaction } from '../../entities/models/transaction.interface.j
 
 export interface ICustomersRepository {
   createCustomer(customer: Customer, tx?: ITransaction): Promise<Customer>;
+  deleteCustomer(id: string, tx?: ITransaction): Promise<void>;
 }

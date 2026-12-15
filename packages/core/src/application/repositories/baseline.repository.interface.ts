@@ -39,6 +39,20 @@ export interface IBaselineRepository {
     customerId: string,
     tx: ITransaction,
   ): Promise<void>;
+  /** The account linked to this customer, when one exists. */
+  getAccountIdForCustomer(
+    customerId: string,
+    tx?: ITransaction,
+  ): Promise<string | undefined>;
+  /**
+   * Moves one appointment onto another customer.
+   * Service, staff, time, price, duration and status stay as stored.
+   */
+  moveAppointmentToCustomer(
+    id: string,
+    customerId: string,
+    tx: ITransaction,
+  ): Promise<ManagedAppointment>;
 
   getManagedAppointment(
     id: string,

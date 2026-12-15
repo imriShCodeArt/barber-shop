@@ -14,7 +14,7 @@ The project was restarted in December 2026. The Rails template implements the bo
 What works today:
 
 - Visitors land on a responsive business homepage where they can browse configured services and choose when to begin booking.
-- Customers can book as guests or while signed in, and view, reschedule or cancel their own upcoming appointments. Guests use the private link given at booking.
+- Customers can book as guests or while signed in, and view, reschedule or cancel their own upcoming appointments. Guests use the private link given at booking. A signed-in customer can save that visit to their account with the link. A matching email or phone does not.
 - Staff can configure the business, edit services and hours, and manage the schedule and appointments. Owners can grant and revoke staff access.
 - The database refuses overlapping bookings even when both arrive at the same moment, and setup changes do not silently displace confirmed appointments.
 

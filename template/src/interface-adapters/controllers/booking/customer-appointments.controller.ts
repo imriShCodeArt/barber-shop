@@ -213,5 +213,23 @@ export function customerAppointmentsController(
         }),
       );
     },
+
+    async claim(
+      sessionToken: string | undefined,
+      input: AppointmentManagementInput,
+    ) {
+      const account = await requireAccount(sessionToken);
+      const parsed = managementSchema.safeParse(input);
+      if (!parsed.success || parsed.data.guestToken === undefined) {
+        throw new AccessDeniedError();
+      }
+      return presenter(
+        await appointments.claimGuestAppointment({
+          accountId: account.id,
+          id: parsed.data.id,
+          guestToken: parsed.data.guestToken,
+        }),
+      );
+    },
   };
 }

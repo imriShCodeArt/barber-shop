@@ -128,6 +128,33 @@ export class BaselineRepository implements IBaselineRepository {
       .values({ accountId, customerId });
   }
 
+  async getAccountIdForCustomer(
+    customerId: string,
+    tx?: ITransaction,
+  ): Promise<string | undefined> {
+    const [row] = await executor(this.db, tx)
+      .select({ accountId: customerAccountLinks.accountId })
+      .from(customerAccountLinks)
+      .where(eq(customerAccountLinks.customerId, customerId));
+    return row?.accountId;
+  }
+
+  async moveAppointmentToCustomer(
+    id: string,
+    customerId: string,
+    tx: ITransaction,
+  ): Promise<ManagedAppointment> {
+    await executor(this.db, tx)
+      .update(appointments)
+      .set({ customerId })
+      .where(eq(appointments.id, id));
+    const appointment = await this.getManagedAppointment(id, tx);
+    if (!appointment) {
+      throw new Error('No appointment exists with the given ID.');
+    }
+    return appointment;
+  }
+
   async getManagedAppointment(
     id: string,
     tx?: ITransaction,

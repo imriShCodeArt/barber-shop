@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { signOut } from '@/app/(auth)/actions';
+import { ClaimVisitForm } from '@/app/account/claim-visit';
 import { getMessages } from '@/app/_lib/i18n';
 import { getLocale } from '@/app/_lib/locale';
 import { CustomerShell } from '@/app/_components/app-shell';
@@ -113,26 +114,31 @@ export default async function AccountPage() {
         }
       />
       <div className="account-grid">
-        <Panel title={a.upcoming.title} description={a.upcoming.description}>
-          {appointments.length && timeZone ? (
-            <AppointmentList
-              appointments={appointments}
-              timeZone={timeZone}
-              manageLabel={a.upcoming.manage}
-              locale={locale}
-            />
-          ) : (
-            <EmptyState
-              title={a.upcoming.empty.title}
-              description={a.upcoming.empty.description}
-              action={
-                <Button asChild>
-                  <Link href="/book">{a.upcoming.empty.find}</Link>
-                </Button>
-              }
-            />
-          )}
-        </Panel>
+        <div className="flex flex-col gap-6">
+          <Panel title={a.claim.title} description={a.claim.description}>
+            <ClaimVisitForm copy={a.claim} />
+          </Panel>
+          <Panel title={a.upcoming.title} description={a.upcoming.description}>
+            {appointments.length && timeZone ? (
+              <AppointmentList
+                appointments={appointments}
+                timeZone={timeZone}
+                manageLabel={a.upcoming.manage}
+                locale={locale}
+              />
+            ) : (
+              <EmptyState
+                title={a.upcoming.empty.title}
+                description={a.upcoming.empty.description}
+                action={
+                  <Button asChild>
+                    <Link href="/book">{a.upcoming.empty.find}</Link>
+                  </Button>
+                }
+              />
+            )}
+          </Panel>
+        </div>
 
         <aside className="booking-aside" aria-label={a.asideLabel}>
           <Panel title={a.details.title} tone="muted">

@@ -140,6 +140,7 @@ This is the baseline that every new project has on day one.
 - Choose a staff member who performs the service and see that person's free times.
 - Book an appointment, as a guest or with an account.
 - View, reschedule or cancel their own upcoming appointments.
+- Save a guest appointment to an account by confirming with its private link. A matching email or phone number does not reveal or transfer a visit.
 
 **Staff can:**
 
@@ -157,6 +158,7 @@ This is the baseline that every new project has on day one.
 - An appointment fits inside the staff member's working hours and outside closures.
 - Times are shown and stored according to the business's time zone.
 - Customers see only their own appointments. Staff see only their own business.
+- A matching email or phone number does not attach a guest appointment to an account. Saving it requires that appointment's private link and does not change its agreed terms or status.
 - Changing a service's price or duration does not change appointments that are already booked.
 
 ## Out of scope for the first version

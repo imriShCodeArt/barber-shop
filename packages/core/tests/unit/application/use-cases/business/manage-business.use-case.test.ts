@@ -149,6 +149,8 @@ function setup(configured = true) {
     lockCustomerAccount: unexpected,
     getCustomerForAccount: unexpected,
     linkCustomerAccount: unexpected,
+    getAccountIdForCustomer: unexpected,
+    moveAppointmentToCustomer: unexpected,
     getManagedAppointment: unexpected,
     listCustomerAppointments: unexpected,
     listSchedule: unexpected,

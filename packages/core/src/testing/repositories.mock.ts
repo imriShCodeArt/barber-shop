@@ -91,6 +91,10 @@ export class MockCustomersRepository implements ICustomersRepository {
     this.customers.push(customer);
     return customer;
   }
+
+  async deleteCustomer(id: string): Promise<void> {
+    this.customers = this.customers.filter((customer) => customer.id !== id);
+  }
 }
 
 /** Rejects overlaps and repeated request keys, as a real implementation must. */
