@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function BookingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ service?: string }>;
+  searchParams: Promise<{ service?: string; provider?: string }>;
 }) {
   await connection();
   const [locale, options, accountEmail, query] = await Promise.all([
@@ -33,8 +33,18 @@ export default async function BookingPage({
   ]);
   const m = getMessages(locale);
 
+  const initialStaffId =
+    query.provider &&
+    options?.services.some((service) =>
+      service.staffMembers.some((member) => member.id === query.provider),
+    )
+      ? query.provider
+      : undefined;
   const initialServiceId = options?.services.some(
-    (service) => service.id === query.service,
+    (service) =>
+      service.id === query.service &&
+      (!initialStaffId ||
+        service.staffMembers.some((member) => member.id === initialStaffId)),
   )
     ? query.service
     : undefined;
@@ -103,6 +113,8 @@ export default async function BookingPage({
               options={options}
               accountEmail={accountEmail}
               initialServiceId={initialServiceId}
+              initialStaffId={initialStaffId}
+              entry={initialStaffId ? 'provider' : 'service'}
               locale={locale}
             />
           </Panel>

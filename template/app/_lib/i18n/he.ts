@@ -109,6 +109,7 @@ export const he = {
         description: (business: string) =>
           `הזמינו שירות ב${business}, או התחילו ממישהו בצוות. שני המסלולים מגיעים לאותה סקירה.`,
         practitioners: 'נותני שירות',
+        bookWith: (name: string) => `הזמנה עם ${name}`,
       },
       desk: {
         eyebrow: 'קבלה',
@@ -254,6 +255,7 @@ export const he = {
       at: 'בשעה',
       separator: ' · ',
     },
+    withProvider: (name: string) => `התור אצל ${name}`,
     submit: 'אשר תור',
     submitting: 'מאשר…',
     contactRequired:
@@ -503,7 +505,7 @@ export const he = {
           service: 'Service A',
           staffScene: 'יום משותף עם סינון לנותן שירות אחד.',
           specializedPreview:
-            'נקודות כניסה נפרדות לשירות ולנותן שירות עדיין בתצוגה מקדימה.',
+            'הזמנה לפי שירות או נותן שירות, היום המשותף וניהול התורים מוכנים.',
         },
         'front-desk': {
           name: 'קבלה',
