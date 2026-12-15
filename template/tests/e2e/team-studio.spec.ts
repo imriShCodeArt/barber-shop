@@ -231,14 +231,13 @@ test('Team Studio books from a service or a provider and the team filters that v
     if (!manageHref)
       throw new Error('The beard booking has no management link.');
     await serviceGuest.goto(manageHref);
+    const details = serviceGuest.locator('.bui-appointment-details');
     await expect(
-      serviceGuest.getByText('Beard trim', { exact: true }),
+      details.getByText('Beard trim', { exact: true }),
     ).toBeVisible();
-    await expect(serviceGuest.getByText('Alex', { exact: true })).toBeVisible();
-    await expect(
-      serviceGuest.getByText('15 min', { exact: true }),
-    ).toBeVisible();
-    await expect(serviceGuest.getByText(/£12\.00/)).toBeVisible();
+    await expect(details.getByText('Alex', { exact: true })).toBeVisible();
+    await expect(details.getByText('15 min', { exact: true })).toBeVisible();
+    await expect(details.getByText(/£12\.00/)).toBeVisible();
     await serviceGuest
       .getByRole('button', { name: 'Cancel appointment' })
       .click();
