@@ -92,6 +92,31 @@ export const he = {
       viewAppointments: 'הצג תורים',
       signIn: 'כניסה',
     },
+    layouts: {
+      solo: {
+        eyebrow: 'עסק יחיד',
+        hero: (name: string) => `הזמנה אצל ${name}`,
+        heroSeveral: (business: string) => business,
+        description: (business: string) =>
+          `התורים ב${business} הם אצל המטפל. בחרו שירות כדי לראות זמן.`,
+        several:
+          'יותר מאדם אחד יכול לקבל את התור. אפשר לבחור עם מי במהלך ההזמנה.',
+        practitioners: 'המטפל',
+      },
+      team: {
+        eyebrow: 'סטודיו צוות',
+        hero: 'הצוות',
+        description: (business: string) =>
+          `הזמינו שירות ב${business}, או התחילו ממישהו בצוות. שני המסלולים מגיעים לאותה סקירה.`,
+        practitioners: 'נותני שירות',
+      },
+      desk: {
+        eyebrow: 'קבלה',
+        hero: 'הפתיחה הבאה',
+        description: (business: string) =>
+          `בחרו שירות ב${business} וקחו את הזמן הפנוי המוקדם ביותר. לכל זמן יש שם של נותן שירות.`,
+      },
+    },
   },
   auth: {
     tagline: 'התורים שלך, במקום אחד',
@@ -311,11 +336,13 @@ export const he = {
     nav: {
       schedule: 'לוח זמנים',
       settings: 'הגדרות',
+      layout: 'פריסה',
       access: 'גישה',
     },
     pageDescriptions: {
       schedule: 'נהל את היום, צור תורים ופעל על שינויי לוח הזמנים.',
       settings: 'שמור שירותים, צוות וזמינות מעודכנים.',
+      layout: 'בחרו איך אתר הלקוחות וסביבת העבודה מוצגים.',
       access: 'שלוט במי שיכול להתחבר לסביבת הניהול.',
     },
     management: 'סביבת עבודה',
@@ -416,7 +443,79 @@ export const he = {
         title: 'נדרשת גישת בעלים',
         description: 'רק בעלים יכולים לאפשר או לשלול גישת צוות.',
       },
+      layout: {
+        title: 'נדרשת גישת בעלים',
+        description: 'רק בעלים יכולים לבחור את פריסת האתר.',
+      },
       return: 'חזרה לחשבון שלך',
+    },
+    layouts: {
+      solo: {
+        title: 'היום שלך',
+        description:
+          'לוח הזמנים הוא סדר היום של המטפל. ההזמנה והנוכחות משתמשות בקו הבסיס העובד.',
+      },
+      team: {
+        title: 'יום הצוות',
+        description:
+          'היום המשותף מציג את הצוות. סננו לנותן שירות אחד כדי לראות את הביקורים שלו.',
+      },
+      desk: {
+        title: 'קבלה',
+        description:
+          'הביקורים של היום נמצאים כאן עבור הסגל, כולל הזמנה טלפונית או מהדלפק.',
+      },
+    },
+    presentation: {
+      pageTitle: 'פריסת האתר',
+      title: 'בחירת פריסה',
+      description:
+        'הבחירה חלה על כל העסק. אפשר לשנות אותה אחר כך. שמות הדוגמה נשארים בתצוגה המקדימה ואינם נשמרים כעסק שלכם.',
+      questionsLabel: 'איך לבחור',
+      questionBooking: 'האם לקוחות מגיעים לאדם מסוים או לפתיחה הבאה?',
+      questionSchedule: 'מי מנהל את סדר היום?',
+      exampleLabel: 'תצוגה לדוגמה',
+      customerPreview: 'אתר לקוחות',
+      staffPreview: 'יום צוות',
+      fitLabel: 'למי זה מתאים',
+      statusLabel: 'מצב השלמה',
+      baselineReady:
+        'הזמנת הבסיס ולוח הזמנים של הצוות מוכנים, לפי נתוני העסק שהוגדרו.',
+      useThis: 'בחרו פריסה זו',
+      current: 'הבחירה הנוכחית',
+      chooseError: 'בחרו עסק יחיד, סטודיו צוות או קבלה.',
+      templates: {
+        'solo-practice': {
+          name: 'עסק יחיד',
+          fit: 'מטפל שמנהל את היומן של עצמו. מספר האנשים הוא רק כיוון.',
+          customer: 'Example Practice',
+          practitioner: 'Practitioner A',
+          service: 'Consultation',
+          staffScene: 'היום של המטפל, עם תורים קרובים ושעות עבודה.',
+          specializedPreview:
+            'דילוג על בחירת נותן שירות מיותרת ופריסת סדר היום האישי עדיין בתצוגה מקדימה.',
+        },
+        'team-studio': {
+          name: 'סטודיו צוות',
+          fit: 'לקוחות בוחרים בין נותני שירות, והצוות חולק יום אחד.',
+          customer: 'Example Studio',
+          practitioner: 'Provider A',
+          service: 'Service A',
+          staffScene: 'יום משותף עם סינון לנותן שירות אחד.',
+          specializedPreview:
+            'נקודות כניסה נפרדות לשירות ולנותן שירות עדיין בתצוגה מקדימה.',
+        },
+        'front-desk': {
+          name: 'קבלה',
+          fit: 'העסק מתאם את הפתיחה הבאה על פני סגל.',
+          customer: 'Example Centre',
+          practitioner: 'Provider A',
+          service: 'Service A',
+          staffScene: 'יום קבלה עמוס לסגל גדול יותר.',
+          specializedPreview:
+            'הפתיחות המוקדמות ביותר ויום הקבלה הגדול עדיין בתצוגה מקדימה.',
+        },
+      },
     },
     actionSuccess: {
       saveBusiness: 'הגדרות העסק נשמרו.',

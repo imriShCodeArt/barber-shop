@@ -14,7 +14,8 @@ import { Button } from '@/app/_components/ui/button';
 
 import { StaffNotices } from './staff-form';
 
-type StaffRoute = '/staff' | '/staff/settings' | '/staff/access';
+type StaffRoute =
+  '/staff' | '/staff/settings' | '/staff/appearance' | '/staff/access';
 
 export function StaffPageFrame({
   title,
@@ -51,6 +52,11 @@ export function StaffPageFrame({
               {m.nav.settings}
             </StaffNavLink>
             {owner && (
+              <StaffNavLink href="/staff/appearance" current={active}>
+                {m.nav.layout}
+              </StaffNavLink>
+            )}
+            {owner && (
               <StaffNavLink href="/staff/access" current={active}>
                 {m.nav.access}
               </StaffNavLink>
@@ -76,7 +82,9 @@ export function StaffPageFrame({
               ? m.pageDescriptions.settings
               : active === '/staff/access'
                 ? m.pageDescriptions.access
-                : undefined
+                : active === '/staff/appearance'
+                  ? m.pageDescriptions.layout
+                  : undefined
         }
       />
       <StaffNotices>{children}</StaffNotices>
@@ -102,9 +110,11 @@ function StaffNavLink({
 
 export function StaffAccessDenied({
   ownerOnly = false,
+  detail,
   m,
 }: {
   ownerOnly?: boolean;
+  detail?: { title: string; description: string };
   m: Messages['staff'];
 }) {
   return (
@@ -114,11 +124,15 @@ export function StaffAccessDenied({
       m={m}
     >
       <EmptyState
-        title={ownerOnly ? m.denied.ownerOnly.title : m.denied.noAccess.title}
+        title={
+          detail?.title ??
+          (ownerOnly ? m.denied.ownerOnly.title : m.denied.noAccess.title)
+        }
         description={
-          ownerOnly
+          detail?.description ??
+          (ownerOnly
             ? m.denied.ownerOnly.description
-            : m.denied.noAccess.description
+            : m.denied.noAccess.description)
         }
         action={
           <Button asChild variant="outline">

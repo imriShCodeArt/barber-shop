@@ -20,9 +20,9 @@ Open the one-time link privately to set the owner password. Keep the setup file,
 - Signed-in customers find upcoming visits at `/account`. `app/manage/[id]` handles appointment changes for accounts and guests with their private link. Sign-in, sign-up and owner setup are in `app/(auth)`.
 - Staff start at `/staff` (`app/staff/page.tsx`). The schedule opens on the business-local day with previous, today and next navigation, filters and app-supplied actions. Business, services, staff and hours are under `/staff/settings`; owners manage access at `/staff/access`.
 
-## Planned UI templates
+## UI templates
 
-This scaffold currently opens with the default customer site and staff schedule. The [UI template selection proposal](https://github.com/imriShCodeArt/barber-shop/blob/main/PRODUCT_SPEC.md#ui-template-selection-proposed) proposes a choice on first owner sign-in after activation. Solo Practice suits an individual practitioner, Team Studio supports customers choosing among providers, and Front Desk focuses on the next available opening and a shared reception desk. Each starts with a labeled preview. Team Studio is the first planned full experience.
+Until an owner chooses, the app opens with the default customer site and staff schedule. On the first owner sign-in after activation, and later from staff settings, the owner can preview Solo Practice, Team Studio and Front Desk and apply one to the live website and staff workspace. Solo Practice suits an individual practitioner, Team Studio supports customers choosing among providers, and Front Desk focuses on the next available opening and a shared reception desk. The previews use labeled example content. Applying a choice uses the configured business. Each layout can complete the working booking flow; the specialized journeys are still in preview, and Team Studio is the first planned full experience. See the [UI template selection proposal](https://github.com/imriShCodeArt/barber-shop/blob/main/PRODUCT_SPEC.md#ui-template-selection-proposed).
 
 ## Customize the experience
 

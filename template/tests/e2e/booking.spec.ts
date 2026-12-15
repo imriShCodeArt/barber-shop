@@ -342,7 +342,18 @@ test('an owner grants staff access, and staff can book off-grid and see schedule
   await owner.getByLabel('Email', { exact: true }).fill('owner@example.test');
   await owner.getByLabel('Password', { exact: true }).fill(password);
   await owner.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(owner).toHaveURL(/\/account$/);
+  await expect(owner).toHaveURL(/\/staff\/appearance$/);
+  await expect(
+    owner.getByText('Practitioner A'),
+  ).toBeVisible();
+  await expect(
+    owner.getByText(
+      'Do customers come for a particular person or the next opening?',
+    ),
+  ).toBeVisible();
+  await owner.getByRole('radio', { name: 'Team Studio' }).check();
+  await owner.getByRole('button', { name: 'Use this layout' }).click();
+  await expect(owner).toHaveURL(/\/$/);
   await owner.goto('/staff/access');
   await owner.getByLabel('Account ID', { exact: true }).fill(staffId);
   await owner

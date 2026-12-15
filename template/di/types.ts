@@ -17,11 +17,13 @@ import type {
 import type { Database } from '@/drizzle';
 import type { IAccountsRepository } from '@/src/application/repositories/accounts.repository.interface';
 import type { IOwnerPasswordSetupRepository } from '@/src/application/repositories/owner-password-setup.repository.interface';
+import type { IPresentationRepository } from '@/src/application/repositories/presentation.repository.interface';
 import type { IAuthenticationService } from '@/src/application/services/authentication.service.interface';
 import type { ICrashReporterService } from '@/src/application/services/crash-reporter.service.interface';
 import type { IInstrumentationService } from '@/src/application/services/instrumentation.service.interface';
 import type { ISignInAttemptsService } from '@/src/application/services/sign-in-attempts.service.interface';
 import type { ISetOwnerPasswordUseCase } from '@/src/application/use-cases/auth/set-owner-password.use-case';
+import type { IPresentationUseCase } from '@/src/application/use-cases/presentation/presentation.use-case';
 import type { ISignInUseCase } from '@/src/application/use-cases/auth/sign-in.use-case';
 import type { ISignOutUseCase } from '@/src/application/use-cases/auth/sign-out.use-case';
 import type { ISignUpUseCase } from '@/src/application/use-cases/auth/sign-up.use-case';
@@ -34,6 +36,7 @@ import type { IBookAppointmentController } from '@/src/interface-adapters/contro
 import type { ICustomerAppointmentsController } from '@/src/interface-adapters/controllers/booking/customer-appointments.controller';
 import type { IGetAvailableTimesController } from '@/src/interface-adapters/controllers/booking/get-available-times.controller';
 import type { IGetBookingOptionsController } from '@/src/interface-adapters/controllers/booking/get-booking-options.controller';
+import type { IPresentationController } from '@/src/interface-adapters/controllers/presentation/presentation.controller';
 import type { IStaffController } from '@/src/interface-adapters/controllers/staff/staff.controller';
 
 /**
@@ -59,6 +62,7 @@ export interface DI_RETURN_TYPES {
   IBusinessRepository: IBusinessRepository;
   ICustomersRepository: ICustomersRepository;
   IOwnerPasswordSetupRepository: IOwnerPasswordSetupRepository;
+  IPresentationRepository: IPresentationRepository;
   IServicesRepository: IServicesRepository;
   IStaffMembersRepository: IStaffMembersRepository;
 
@@ -68,6 +72,7 @@ export interface DI_RETURN_TYPES {
   IGetBookingOptionsUseCase: IGetBookingOptionsUseCase;
   IManageAppointmentsUseCase: IManageAppointmentsUseCase;
   IManageBusinessUseCase: IManageBusinessUseCase;
+  IPresentationUseCase: IPresentationUseCase;
   ISetOwnerPasswordUseCase: ISetOwnerPasswordUseCase;
   ISignInUseCase: ISignInUseCase;
   ISignOutUseCase: ISignOutUseCase;
@@ -79,6 +84,7 @@ export interface DI_RETURN_TYPES {
   IGetAccountController: IGetAccountController;
   IGetAvailableTimesController: IGetAvailableTimesController;
   IGetBookingOptionsController: IGetBookingOptionsController;
+  IPresentationController: IPresentationController;
   ISetOwnerPasswordController: ISetOwnerPasswordController;
   ISignInController: ISignInController;
   ISignOutController: ISignOutController;

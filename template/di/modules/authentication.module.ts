@@ -7,6 +7,8 @@ import { signOutUseCase } from '@/src/application/use-cases/auth/sign-out.use-ca
 import { signUpUseCase } from '@/src/application/use-cases/auth/sign-up.use-case';
 import { OwnerPasswordSetupRepository } from '@/src/infrastructure/repositories/owner-password-setup.repository';
 import { MockOwnerPasswordSetupRepository } from '@/src/infrastructure/repositories/owner-password-setup.repository.mock';
+import { PresentationRepository } from '@/src/infrastructure/repositories/presentation.repository';
+import { MockPresentationRepository } from '@/src/infrastructure/repositories/presentation.repository.mock';
 import { AuthenticationService } from '@/src/infrastructure/services/authentication.service';
 import { MockAuthenticationService } from '@/src/infrastructure/services/authentication.service.mock';
 import { SignInAttemptsService } from '@/src/infrastructure/services/sign-in-attempts.service';
@@ -30,6 +32,9 @@ export function createAuthenticationModule() {
     authenticationModule
       .bind('IOwnerPasswordSetupRepository')
       .toClass(MockOwnerPasswordSetupRepository);
+    authenticationModule
+      .bind('IPresentationRepository')
+      .toClass(MockPresentationRepository);
   } else {
     authenticationModule
       .bind('IAuthenticationService')
@@ -40,6 +45,9 @@ export function createAuthenticationModule() {
     authenticationModule
       .bind('IOwnerPasswordSetupRepository')
       .toClass(OwnerPasswordSetupRepository, ['Database']);
+    authenticationModule
+      .bind('IPresentationRepository')
+      .toClass(PresentationRepository, ['Database']);
   }
 
   authenticationModule
@@ -47,6 +55,7 @@ export function createAuthenticationModule() {
     .toHigherOrderFunction(setOwnerPasswordUseCase, [
       'IOwnerPasswordSetupRepository',
       'IAuthenticationService',
+      'IPresentationRepository',
     ]);
   authenticationModule
     .bind('ISignInUseCase')

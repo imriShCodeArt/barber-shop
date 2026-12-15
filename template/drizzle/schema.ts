@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  boolean,
   check,
   index,
   integer,
@@ -45,6 +46,27 @@ export const sessions = pgTable(
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   },
   (table) => [index('sessions_account_idx').on(table.accountId)],
+);
+
+// The owner's website layout. No row, or a null template, keeps the original
+// pages so installations created before this choice continue to work.
+// Example preview copy is not stored here.
+export const presentation = pgTable(
+  'presentation',
+  {
+    id: integer('id').primaryKey().default(1),
+    template: text('template'),
+    chooseOnNextSignIn: boolean('choose_on_next_sign_in')
+      .notNull()
+      .default(false),
+  },
+  (table) => [
+    check('presentation_singleton', sql`${table.id} = 1`),
+    check(
+      'presentation_template_known',
+      sql`${table.template} is null or ${table.template} in ('solo-practice', 'team-studio', 'front-desk')`,
+    ),
+  ],
 );
 
 export const signInAttempts = pgTable(

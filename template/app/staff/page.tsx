@@ -42,9 +42,10 @@ export default async function StaffPage({
 }: {
   searchParams: Promise<Filters>;
 }) {
-  const [locale, config] = await Promise.all([
+  const [locale, config, template] = await Promise.all([
     getLocale(),
     loadStaffSettings(),
+    getInjection('IPresentationController').current(),
   ]);
   const m = getMessages(locale);
   const sm = m.staff;
@@ -71,7 +72,23 @@ export default async function StaffPage({
 
   const query = await searchParams;
   const today = localDateTime(new Date(), business.timeZone).slice(0, 10);
-  const staffMemberId = query.staff || undefined;
+  const bookable = staff.filter((member) => member.bookable);
+  const staffMemberId =
+    typeof query.staff === 'string'
+      ? query.staff
+      : template === 'solo-practice' &&
+          bookable.length === 1 &&
+          query.staff === undefined
+        ? bookable[0]!.id
+        : undefined;
+  const landing =
+    template === 'solo-practice'
+      ? sm.layouts.solo
+      : template === 'team-studio'
+        ? sm.layouts.team
+        : template === 'front-desk'
+          ? sm.layouts.desk
+          : undefined;
   const token = await staffSessionToken();
   const controller = getInjection('IStaffController');
   let date = typeof query.date === 'string' ? query.date : today;
@@ -112,6 +129,11 @@ export default async function StaffPage({
       businessName={business.name}
       m={sm}
     >
+      {landing && (
+        <StaffSection title={landing.title} description={landing.description}>
+          <p>{sm.presentation.baselineReady}</p>
+        </StaffSection>
+      )}
       <StaffSection
         title={displayLocalDate(date, locale)}
         description={sm.schedule.allTimesIn(schedule.timeZone)}

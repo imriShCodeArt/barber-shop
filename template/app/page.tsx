@@ -3,9 +3,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { connection } from 'next/server';
 
+import { TemplateHome } from '@/app/_components/template-home';
 import { getMessages } from '@/app/_lib/i18n';
 import { getLocale } from '@/app/_lib/locale';
 import { CustomerShell } from '@/app/_components/app-shell';
+import { getInjection } from '@/di/container';
 import { Button } from '@/app/_components/ui/button';
 import {
   loadAccountEmail,
@@ -30,14 +32,27 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   await connection();
-  const [locale, options, accountEmail] = await Promise.all([
+  const [locale, options, accountEmail, template] = await Promise.all([
     getLocale(),
     loadBookingOptions(),
     loadAccountEmail(),
+    getInjection('IPresentationController').current(),
   ]);
   const m = getMessages(locale);
   const businessName = options?.businessName ?? 'Appointment booking';
   const canBook = Boolean(options?.services.length);
+
+  if (template) {
+    return (
+      <TemplateHome
+        template={template}
+        locale={locale}
+        m={m}
+        options={options}
+        accountEmail={accountEmail}
+      />
+    );
+  }
 
   return (
     <CustomerShell

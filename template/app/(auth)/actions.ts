@@ -51,6 +51,13 @@ export async function signIn(
   }
 
   (await cookies()).set(cookie.name, cookie.value, cookie.attributes);
+  if (
+    await getInjection('IPresentationController').shouldPromptOwner(
+      cookie.value,
+    )
+  ) {
+    redirect('/staff/appearance');
+  }
   redirect('/account');
 }
 

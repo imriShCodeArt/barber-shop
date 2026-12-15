@@ -60,6 +60,11 @@ export default async function StaffSettingsPage() {
         aria-label={sm.settings.title}
         className="flex flex-wrap gap-2 rounded-md border bg-card p-2"
       >
+        {role === 'owner' && (
+          <Button asChild size="sm" variant="ghost">
+            <Link href="/staff/appearance">{sm.nav.layout}</Link>
+          </Button>
+        )}
         <Button asChild size="sm" variant="ghost">
           <Link href="#business">{sm.settings.sections.business}</Link>
         </Button>
