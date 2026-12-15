@@ -22,6 +22,7 @@ import {
 } from '@/drizzle/owner-password-setup';
 import * as schema from '@/drizzle/schema';
 import { signInUseCase } from '@/src/application/use-cases/auth/sign-in.use-case';
+import { setOwnerPasswordUseCase } from '@/src/application/use-cases/auth/set-owner-password.use-case';
 import { signUpUseCase } from '@/src/application/use-cases/auth/sign-up.use-case';
 import {
   AuthenticationError,
@@ -29,13 +30,15 @@ import {
 } from '@/src/entities/errors/auth';
 import { AccountsRepository } from '@/src/infrastructure/repositories/accounts.repository';
 import { OwnerPasswordSetupRepository } from '@/src/infrastructure/repositories/owner-password-setup.repository';
+import { PresentationRepository } from '@/src/infrastructure/repositories/presentation.repository';
 import { AuthenticationService } from '@/src/infrastructure/services/authentication.service';
 import { SignInAttemptsService } from '@/src/infrastructure/services/sign-in-attempts.service';
 
 const source = process.env.OWNER_SETUP_TEST_DATABASE_URL;
 const email = 'owner@example.test';
 const password = 'example-owner-password';
-const { accounts, ownerPasswordSetup, sessions, signInAttempts } = schema;
+const { accounts, ownerPasswordSetup, presentation, sessions, signInAttempts } =
+  schema;
 
 describe.skipIf(!source)('initial owner password setup in PostgreSQL', () => {
   const name = `owner_setup_test_${randomUUID().replaceAll('-', '')}`;
@@ -68,6 +71,7 @@ describe.skipIf(!source)('initial owner password setup in PostgreSQL', () => {
   beforeEach(async () => {
     await db.delete(accounts);
     await db.delete(signInAttempts);
+    await db.delete(presentation);
   });
 
   afterAll(async () => {
@@ -123,6 +127,31 @@ describe.skipIf(!source)('initial owner password setup in PostgreSQL', () => {
     expect((await signIn({ email, password })).session.accountId).toBe(
       accountId,
     );
+  });
+
+  it('asks the owner to choose a layout after activation without storing example content', async () => {
+    const { token } = await issue();
+    const auth = new AuthenticationService(db);
+    const saved = new PresentationRepository(db);
+    const activate = setOwnerPasswordUseCase(
+      new OwnerPasswordSetupRepository(db),
+      auth,
+      saved,
+    );
+    expect(await activate({ token, password })).toBe(true);
+    expect(await saved.get()).toEqual({
+      template: null,
+      chooseOnNextSignIn: true,
+    });
+    expect(await activate({ token, password })).toBe(false);
+    await saved.select('team-studio');
+    expect(await saved.get()).toEqual({
+      template: 'team-studio',
+      chooseOnNextSignIn: false,
+    });
+    const [row] = await db.select().from(presentation);
+    expect(row).toMatchObject({ template: 'team-studio' });
+    expect(JSON.stringify(row)).not.toContain('Practitioner A');
   });
 
   it('rejects unknown and expired tokens and rotates an expired token without reassigning the owner', async () => {

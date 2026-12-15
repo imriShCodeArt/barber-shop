@@ -39,11 +39,11 @@ The setup file needs the business name, IANA time zone, ISO currency code, and o
 
 Setup writes only to an empty database. A failure rolls back the account and booking setup together. After a successful run the app never reads the setup file again. Do not commit the database connection string, local setup file, or password link.
 
-## Planned UI template choice
+## UI template choice
 
-The scaffold command above currently creates the default website. In the [proposed UI template selection](PRODUCT_SPEC.md#ui-template-selection-proposed), use the same command, database setup and owner activation steps. On first owner sign-in, preview Solo Practice, Team Studio and Front Desk, choose the closest match and open the website. The owner can revisit the choice in settings. This keeps the scaffold usable in unattended installs. The Next.js CLI uses the supplied example and accepts defaults with `--yes`. [Next.js CLI reference](https://nextjs.org/docs/app/api-reference/cli/create-next-app)
+The scaffold command above creates one app that contains Solo Practice, Team Studio and Front Desk. Database setup and owner activation stay the same, so an unattended install still works. The Next.js CLI uses the supplied example and accepts defaults with `--yes`. [Next.js CLI reference](https://nextjs.org/docs/app/api-reference/cli/create-next-app)
 
-Use the real business configuration for delivery. Preview content is illustrative. Include the selection step when timing a fresh deployment to the first confirmed booking.
+On the owner's first sign-in after activation, preview the three layouts and choose the closest match. The website then opens with that presentation and the business's configured data. Example names in the preview are not saved. The owner can change the choice later under staff settings, at Layout. A business that never chooses keeps the original website and staff schedule. Include the selection step when timing a fresh deployment to the first confirmed booking.
 
 ## Time a fresh deployment
 

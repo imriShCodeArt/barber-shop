@@ -14,12 +14,19 @@ function controllerFor(claimed: boolean) {
     return claimed;
   });
   const hashPassword = vi.fn(async () => 'example-salted-hash');
-  const useCase = setOwnerPasswordUseCase({ claim }, { hashPassword });
+  const markChooseOnNextSignIn = vi.fn(async () => {});
+  const useCase = setOwnerPasswordUseCase(
+    { claim },
+    { hashPassword },
+    {
+      markChooseOnNextSignIn,
+    },
+  );
   const controller = setOwnerPasswordController(
     getInjection('IInstrumentationService'),
     useCase,
   );
-  return { controller, claim, hashPassword };
+  return { controller, claim, hashPassword, markChooseOnNextSignIn };
 }
 
 describe('setOwnerPasswordController', () => {
@@ -58,20 +65,24 @@ describe('setOwnerPasswordController', () => {
   });
 
   it('returns a generic error for a rejected link and does not hash the password', async () => {
-    const { controller, claim, hashPassword } = controllerFor(false);
+    const { controller, claim, hashPassword, markChooseOnNextSignIn } =
+      controllerFor(false);
     const error = await controller(validInput);
     expect(error).toMatch(/invalid, expired or already used/);
     expect(error).not.toContain(token);
     expect(error).not.toContain(password);
     expect(claim).toHaveBeenCalledWith(token, expect.any(Function));
     expect(hashPassword).not.toHaveBeenCalled();
+    expect(markChooseOnNextSignIn).not.toHaveBeenCalled();
   });
 
   it('allows the repository to hash the password without returning a secret or session', async () => {
-    const { controller, claim, hashPassword } = controllerFor(true);
+    const { controller, claim, hashPassword, markChooseOnNextSignIn } =
+      controllerFor(true);
     expect(await controller(validInput)).toBeUndefined();
     expect(claim).toHaveBeenCalledWith(token, expect.any(Function));
     expect(hashPassword).toHaveBeenCalledExactlyOnceWith(password);
+    expect(markChooseOnNextSignIn).toHaveBeenCalledOnce();
   });
 
   it('is bound in the authentication container', async () => {

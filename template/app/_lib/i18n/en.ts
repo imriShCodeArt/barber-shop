@@ -102,6 +102,31 @@ export const en: Messages = {
       viewAppointments: 'View appointments',
       signIn: 'Sign in',
     },
+    layouts: {
+      solo: {
+        eyebrow: 'Solo Practice',
+        hero: (name: string) => `Book with ${name}`,
+        heroSeveral: (business: string) => business,
+        description: (business: string) =>
+          `Appointments at ${business} are with the practitioner. Choose a service to see a time.`,
+        several:
+          'More than one person can take a booking. You can choose who during booking.',
+        practitioners: 'Practitioner',
+      },
+      team: {
+        eyebrow: 'Team Studio',
+        hero: 'The team',
+        description: (business: string) =>
+          `Book a service at ${business}, or start from someone on the team. Both paths use the same booking.`,
+        practitioners: 'Providers',
+      },
+      desk: {
+        eyebrow: 'Front Desk',
+        hero: 'The next opening',
+        description: (business: string) =>
+          `Choose a service at ${business} and take the earliest time that works. Each time names the provider.`,
+      },
+    },
   },
   auth: {
     tagline: 'Your appointments, in one place',
@@ -330,11 +355,14 @@ export const en: Messages = {
     nav: {
       schedule: 'Schedule',
       settings: 'Settings',
+      layout: 'Layout',
       access: 'Access',
     },
     pageDescriptions: {
       schedule: 'Run the day, create appointments and act on schedule changes.',
       settings: 'Keep services, the team and availability up to date.',
+      layout:
+        'Choose how the customer website and this workspace are presented.',
       access: 'Control who can sign in to the management workspace.',
     },
     management: 'Management workspace',
@@ -437,7 +465,81 @@ export const en: Messages = {
         title: 'Owner access required',
         description: 'Only an owner can grant or revoke staff access.',
       },
+      layout: {
+        title: 'Owner access required',
+        description: 'Only an owner can choose the website layout.',
+      },
       return: 'Return to your account',
+    },
+    layouts: {
+      solo: {
+        title: 'Your day',
+        description:
+          'The schedule is the practitioner’s agenda. Booking and attendance use the working baseline.',
+      },
+      team: {
+        title: 'Team day',
+        description:
+          'The shared day lists the team. Filter to one provider to see their visits.',
+      },
+      desk: {
+        title: 'Reception',
+        description:
+          'Today’s visits are here for the roster, including phone and walk-in booking.',
+      },
+    },
+    presentation: {
+      pageTitle: 'Website layout',
+      title: 'Choose a layout',
+      description:
+        'This choice applies to the whole business. You can change it later. Example names stay in this preview and are not saved as your business.',
+      questionsLabel: 'How to choose',
+      questionBooking:
+        'Do customers come for a particular person or the next opening?',
+      questionSchedule: 'Who runs the daily schedule?',
+      exampleLabel: 'Example preview',
+      customerPreview: 'Customer website',
+      staffPreview: 'Staff day',
+      fitLabel: 'Who it suits',
+      statusLabel: 'Completion',
+      baselineReady:
+        'Baseline booking and the staff schedule are ready, using your configured business.',
+      useThis: 'Use this layout',
+      current: 'Current choice',
+      chooseError: 'Choose Solo Practice, Team Studio or Front Desk.',
+      templates: {
+        'solo-practice': {
+          name: 'Solo Practice',
+          fit: 'A practitioner running their own diary. Headcount is only a guide.',
+          customer: 'Example Practice',
+          practitioner: 'Practitioner A',
+          service: 'Consultation',
+          staffScene:
+            'The practitioner’s day, with upcoming appointments and working hours.',
+          specializedPreview:
+            'Skipping a redundant provider choice and the personal agenda layout are still in preview.',
+        },
+        'team-studio': {
+          name: 'Team Studio',
+          fit: 'Customers choose among providers, and the team shares one day.',
+          customer: 'Example Studio',
+          practitioner: 'Provider A',
+          service: 'Service A',
+          staffScene: 'A shared day filtered to one provider.',
+          specializedPreview:
+            'Separate service and provider entry points are still in preview.',
+        },
+        'front-desk': {
+          name: 'Front Desk',
+          fit: 'The business coordinates the next opening across a roster.',
+          customer: 'Example Centre',
+          practitioner: 'Provider A',
+          service: 'Service A',
+          staffScene: 'A busy reception day for a larger roster.',
+          specializedPreview:
+            'Earliest openings and the large reception day are still in preview.',
+        },
+      },
     },
     actionSuccess: {
       saveBusiness: 'Business settings saved.',

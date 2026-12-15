@@ -27,6 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A responsive default customer experience across booking, accounts, authentication and appointment management, plus a schedule-first staff workspace with day navigation, settings navigation, conflict recovery and reviewed access removal.
 - A complete default customer website at `/`, with business introduction, service discovery, useful booking guidance and site navigation; the guided appointment workflow now has its own `/book` route.
 - The [UI specification](UI_SPEC.md) and browser checks for the untouched customer and management experience on phone and desktop.
+- After owner activation, the scaffold offers Solo Practice, Team Studio and Front Desk. The saved choice changes the customer website and staff workspace. Example preview content is not written into the business. An installation with no choice keeps the original pages. Existing delivered apps do not receive this until they are created again from the template.
 
 ### Changed
 
