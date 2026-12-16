@@ -134,7 +134,7 @@ export const en: Messages = {
     benefits: [
       'Book as a guest or with an account.',
       'View and change upcoming appointments.',
-      'Your account never claims old guest bookings automatically.',
+      'A matching email or phone does not add a guest visit. Save one with its private link.',
     ],
     signIn: {
       pageTitle: 'Sign in',
@@ -282,7 +282,7 @@ export const en: Messages = {
       description:
         'Review the confirmed details below. You can manage the appointment without contacting the business.',
       guestLinkNote:
-        'Save this private link. Anyone with the link can change or cancel this appointment.',
+        'Save this private link. Anyone with the link can change or cancel this appointment. It is not added to an account unless you save it from this link.',
       manage: 'Manage appointment',
       bookAnother: 'Book another appointment',
       viewAll: 'View all appointments',
@@ -302,7 +302,7 @@ export const en: Messages = {
       empty: {
         title: 'You have no upcoming appointments',
         description:
-          'When you book while signed in, the appointment will appear here automatically.',
+          'A visit booked while you are signed in appears here. A guest visit appears after you save it with its private link.',
         find: 'Find an appointment',
       },
     },
@@ -316,6 +316,16 @@ export const en: Messages = {
     signOut: 'Sign out',
     staffArea: 'Staff area',
     asideLabel: 'Account options',
+    claim: {
+      title: 'Save a guest visit',
+      description:
+        'Paste the private link from the booking confirmation. A matching email or phone number does not save a visit.',
+      label: 'Private link',
+      submit: 'Save to this account',
+      saving: 'Saving…',
+      saved: 'This visit is saved to your account.',
+      invalid: 'Paste the full private link from the booking confirmation.',
+    },
   },
   manage: {
     loading: 'Loading appointment…',
@@ -346,6 +356,18 @@ export const en: Messages = {
     },
     rescheduled: 'Your appointment has been rescheduled.',
     cancelled: 'Your appointment has been cancelled.',
+    claim: {
+      save: 'Save to my account',
+      confirmTitle: 'Save this visit',
+      confirmText:
+        'Save this visit to the signed-in account? The price, duration and time stay as booked.',
+      confirm: 'Save this visit',
+      dismiss: 'Not now',
+      saved: 'This visit is saved to your account.',
+      signIn:
+        'Sign in to save this visit to an account, then paste the private link on the account page.',
+      signInAction: 'Sign in',
+    },
   },
   staff: {
     navigationLabel: 'Staff workspace',
@@ -574,6 +596,7 @@ export const en: Messages = {
       'Could not verify this booking attempt. Check your appointments before booking again.',
     appointmentDenied:
       'This appointment is not available. Check your private link or sign in to the account that booked it.',
+    visitNotSaved: 'This visit could not be saved to this account.',
     choiceUnavailable:
       'That choice is no longer available. Check the free times and choose again.',
     appointmentChanged:

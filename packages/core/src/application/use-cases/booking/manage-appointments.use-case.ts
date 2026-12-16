@@ -427,6 +427,80 @@ export function manageAppointmentsUseCase(
       }
     },
 
+    /**
+     * Saves one guest appointment to a signed-in account.
+     * The private link is required. A matching email or phone is not.
+     * Price, duration, time, service, staff and status stay as booked.
+     */
+    async claimGuestAppointment(input: {
+      accountId: string;
+      id: string;
+      guestToken: string;
+    }): Promise<ManagedAppointment> {
+      const parsed = parseAccess(
+        z.object({
+          accountId: accountIdSchema,
+          id: z.uuid(),
+          guestToken: tokenSchema,
+        }),
+        input,
+      );
+      const hash = await hashGuestToken(parsed.guestToken);
+      return transactionManagerService.startTransaction(async (tx) => {
+        await repo.lockCustomerAccount(parsed.accountId, tx);
+        if (!matchesHash(await repo.getGuestTokenHash(parsed.id, tx), hash)) {
+          throw new AccessDeniedError();
+        }
+        const appointment = await repo.getManagedAppointment(
+          parsed.id,
+          tx,
+          true,
+        );
+        if (!appointment) {
+          throw new AccessDeniedError();
+        }
+        const ownerAccount = await repo.getAccountIdForCustomer(
+          appointment.customerId,
+          tx,
+        );
+        if (ownerAccount === parsed.accountId) {
+          return appointment;
+        }
+        if (ownerAccount) {
+          throw new AccessDeniedError();
+        }
+        const linked = await repo.getCustomerForAccount(parsed.accountId, tx);
+        if (!linked || linked.id === appointment.customerId) {
+          if (!linked) {
+            await repo.linkCustomerAccount(
+              parsed.accountId,
+              appointment.customerId,
+              tx,
+            );
+          }
+          return appointment;
+        }
+        const previousCustomerId = appointment.customerId;
+        const moved = await repo.moveAppointmentToCustomer(
+          parsed.id,
+          linked.id,
+          tx,
+        );
+        const remaining = await repo.listCustomerAppointments(
+          previousCustomerId,
+          tx,
+        );
+        const stillLinked = await repo.getAccountIdForCustomer(
+          previousCustomerId,
+          tx,
+        );
+        if (remaining.length === 0 && stillLinked === undefined) {
+          await customersRepository.deleteCustomer(previousCustomerId, tx);
+        }
+        return moved;
+      });
+    },
+
     async get(input: Target): Promise<ManagedAppointment> {
       const { access, id } = parseAccess(targetSchema, input);
       const actor = await toActor(access);

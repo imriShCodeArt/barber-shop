@@ -102,6 +102,8 @@ async function setup(role: 'owner' | 'staff' = 'owner') {
       vi.fn<IManageAppointmentsUseCase['listRescheduleTimes']>(),
     reschedule: vi.fn<IManageAppointmentsUseCase['reschedule']>(),
     updateStatus: vi.fn<IManageAppointmentsUseCase['updateStatus']>(),
+    claimGuestAppointment:
+      vi.fn<IManageAppointmentsUseCase['claimGuestAppointment']>(),
   } satisfies IManageAppointmentsUseCase;
   return {
     accounts,

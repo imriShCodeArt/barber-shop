@@ -280,12 +280,118 @@ test('an account sees a booking made while signed in', async ({ page }) => {
 
 test('a guest booking is not claimed by signing up with the same contact email', async ({
   page,
+  browser,
+  baseURL,
 }) => {
   await book(page, 'Unlinked Guest', 'unlinked@example.test', '11:00');
+  const href = await page
+    .getByRole('link', { name: /manage.*appointment/i })
+    .getAttribute('href');
+  expect(href).toMatch(/\/manage\/[a-f0-9-]+#[a-f0-9]{64}$/);
+  if (!href)
+    throw new Error('Booking confirmation did not provide a private link.');
   await signUp(page, 'unlinked@example.test');
   await expect(
     page.getByRole('heading', { name: 'You have no upcoming appointments' }),
   ).toBeVisible();
+
+  await page.getByLabel('Private link', { exact: true }).fill('not-a-link');
+  await page.getByRole('button', { name: 'Save to this account' }).click();
+  await expect(
+    page.getByText(
+      'Paste the full private link from the booking confirmation.',
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'You have no upcoming appointments' }),
+  ).toBeVisible();
+
+  await page
+    .getByLabel('Private link', { exact: true })
+    .fill(href.replace(/#[a-f0-9]{64}$/i, `#${'ab'.repeat(32)}`));
+  await page.getByRole('button', { name: 'Save to this account' }).click();
+  await expect(
+    page.getByText('This visit could not be saved to this account.'),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'You have no upcoming appointments' }),
+  ).toBeVisible();
+
+  const saveVisit = page.getByRole('button', { name: 'Save to this account' });
+  const saveAndWait = () => {
+    const posted = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'POST' &&
+        response.url().includes('/account'),
+    );
+    return Promise.all([posted, saveVisit.click()]);
+  };
+  await page.getByLabel('Private link', { exact: true }).fill(href);
+  await saveAndWait();
+  await expect(
+    page.getByText('This visit is saved to your account.'),
+  ).toBeVisible();
+  await expect(page.getByText('Haircut', { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'You have no upcoming appointments' }),
+  ).toHaveCount(0);
+
+  await page.getByLabel('Private link', { exact: true }).fill(href);
+  await saveAndWait();
+  await expect(
+    page.getByText('This visit is saved to your account.'),
+  ).toBeVisible();
+  await expect(
+    page.getByText('This visit could not be saved to this account.'),
+  ).toHaveCount(0);
+
+  const other = await browser.newContext({ baseURL });
+  await showEnglishInContext(other);
+  const otherPage = await other.newPage();
+  await signUp(otherPage, 'other-claimer@example.test');
+  await otherPage.getByLabel('Private link', { exact: true }).fill(href);
+  await otherPage.getByRole('button', { name: 'Save to this account' }).click();
+  await expect(
+    otherPage.getByText('This visit could not be saved to this account.'),
+  ).toBeVisible();
+  await expect(
+    otherPage.getByRole('heading', {
+      name: 'You have no upcoming appointments',
+    }),
+  ).toBeVisible();
+  await other.close();
+});
+
+test('a signed-in customer saves a guest visit from its private page', async ({
+  page,
+}) => {
+  await book(page, 'Later Guest', 'later@example.test', '16:00');
+  const href = await page
+    .getByRole('link', { name: /manage.*appointment/i })
+    .getAttribute('href');
+  if (!href)
+    throw new Error('Booking confirmation did not provide a private link.');
+  await page.goto(href);
+  await expect(
+    page.getByText(
+      'Sign in to save this visit to an account, then paste the private link on the account page.',
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Save to my account' }),
+  ).toHaveCount(0);
+  await signUp(page, 'later-account@example.test');
+  await page.goto(href);
+  await page.getByRole('button', { name: 'Save to my account' }).click();
+  await page.getByRole('button', { name: 'Save this visit' }).click();
+  await expect(
+    page.getByText('This visit is saved to your account.'),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Reschedule appointment', level: 2 }),
+  ).toBeVisible();
+  await page.goto('/account');
+  await expect(page.getByText('Haircut', { exact: true })).toBeVisible();
 });
 
 test('the real sign-in flow limits repeated failures for unknown emails', async ({

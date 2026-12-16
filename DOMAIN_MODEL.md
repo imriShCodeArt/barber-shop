@@ -21,7 +21,7 @@ A delivered app serves exactly one business, so nothing here is shared between b
 | Customer | A person who books: name and one contact method (email or phone). |
 | Appointment | One customer's booking of one service with one staff member at one start time. It keeps the price and duration agreed when it was booked. |
 | Account | A sign-in identity. It can belong to a staff member, to a customer, or to both. |
-| Guest link | A private link that lets a customer without an account view, reschedule or cancel one appointment. |
+| Guest link | A private link that lets a customer without an account view, reschedule or cancel one appointment. A signed-in customer can save that appointment to their account by presenting the same link. |
 
 ## Relationships
 
@@ -97,6 +97,8 @@ Rescheduling keeps the appointment Confirmed and changes its start time, its sta
 - A customer with an account sees and changes only their own appointments.
 - A guest sees and changes only the appointment whose guest link they hold. The link contains a secret that cannot be guessed, and the app stores only a hash of it.
 - A guest's appointments are not attached to an account because an email or phone number matches.
+- A signed-in customer can save one guest appointment to their account by presenting that appointment's guest link. The first account to save it keeps it. Another account cannot take it, even with the same link. Saving it again from the same account changes nothing.
+- Saving the appointment does not change its service, staff member, time, price, duration or status. If the account has no customer record yet, the guest customer becomes that account's customer. If the account already has a customer record, only this appointment moves to that record and staff then see that customer on the visit, because an appointment does not store a separate copy of the name. The account customer's name and contact details stay as they are. The guest link still opens the appointment.
 - A staff member who can sign in sees and manages all appointments, customers, services, staff members and schedules.
 - The owner can also give and remove staff access. The business always has at least one owner.
 - Being bookable and being able to sign in are separate. A staff member can have either without the other.

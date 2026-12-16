@@ -124,6 +124,23 @@ function setup() {
         links.set(account, id);
       },
     ),
+    getAccountIdForCustomer: vi.fn<
+      IBaselineRepository['getAccountIdForCustomer']
+    >(async (customerId) => {
+      for (const [accountId, id] of links) {
+        if (id === customerId) return accountId;
+      }
+      return undefined;
+    }),
+    moveAppointmentToCustomer: vi.fn<
+      IBaselineRepository['moveAppointmentToCustomer']
+    >(async (id, customerId) => {
+      const index = appointments.appointments.findIndex((row) => row.id === id);
+      const current = appointments.appointments[index];
+      if (!current) throw new Error('Missing appointment');
+      appointments.appointments[index] = { ...current, customerId };
+      return readManaged(id)!;
+    }),
     getManagedAppointment: vi.fn<IBaselineRepository['getManagedAppointment']>(
       async (id) => readManaged(id),
     ),
@@ -703,5 +720,239 @@ describe('rescheduling and attendance', () => {
       ALEX_ID,
       tx,
     );
+  });
+});
+
+describe('claiming a guest appointment', () => {
+  const terms = (appointment: ManagedAppointment) => ({
+    priceMinor: appointment.priceMinor,
+    durationMinutes: appointment.durationMinutes,
+    status: appointment.status,
+    startsAt: appointment.startsAt,
+    endsAt: appointment.endsAt,
+    serviceId: appointment.serviceId,
+    staffMemberId: appointment.staffMemberId,
+  });
+
+  it.each([
+    ['email', { name: 'Email Example', email: 'email@example.com' }],
+    ['phone', { name: 'Phone Example', phone: '5550100' }],
+    [
+      'email and phone',
+      {
+        name: 'Both Example',
+        email: 'both@example.com',
+        phone: '5550101',
+      },
+    ],
+  ] as const)(
+    'saves a %s guest visit onto a new account and leaves its terms unchanged',
+    async (_label, contact) => {
+      const { managed, customersRepository, hashes, repo } = setup();
+      const booked = await managed.book({
+        ...guestBooking(),
+        customer: contact,
+      });
+
+      const claimed = await managed.claimGuestAppointment({
+        accountId: customer.accountId,
+        id: booked.id,
+        guestToken: guest.token,
+      });
+
+      expect(claimed).toMatchObject({
+        id: booked.id,
+        customerId: booked.customerId,
+        customer: booked.customer,
+        ...terms(booked),
+      });
+      expect(hashes.get(booked.id)).toBe(guestHash);
+      expect(repo.updateAppointment).not.toHaveBeenCalled();
+      expect(await managed.listMine(customer.accountId)).toEqual([claimed]);
+      expect(await managed.get({ id: booked.id, access: guest })).toEqual(
+        claimed,
+      );
+      expect(
+        await managed.claimGuestAppointment({
+          accountId: customer.accountId,
+          id: booked.id,
+          guestToken: guest.token,
+        }),
+      ).toEqual(claimed);
+      expect(customersRepository.customers).toEqual([booked.customer]);
+    },
+  );
+
+  it('denies a bad token, an unknown visit, and a second account', async () => {
+    const { managed } = setup();
+    const booked = await managed.book(guestBooking());
+    const claim = {
+      accountId: customer.accountId,
+      id: booked.id,
+      guestToken: guest.token,
+    };
+
+    await expect(
+      managed.claimGuestAppointment({
+        ...claim,
+        guestToken: otherGuest.token,
+      }),
+    ).rejects.toBeInstanceOf(AccessDeniedError);
+    await expect(
+      managed.claimGuestAppointment({
+        ...claim,
+        guestToken: 'not-a-token',
+      }),
+    ).rejects.toBeInstanceOf(AccessDeniedError);
+    await expect(
+      managed.claimGuestAppointment({
+        ...claim,
+        id: crypto.randomUUID(),
+      }),
+    ).rejects.toBeInstanceOf(AccessDeniedError);
+    expect(await managed.listMine(customer.accountId)).toEqual([]);
+
+    await managed.claimGuestAppointment(claim);
+    await expect(
+      managed.claimGuestAppointment({
+        ...claim,
+        accountId: otherCustomer.accountId,
+      }),
+    ).rejects.toBeInstanceOf(AccessDeniedError);
+    expect(await managed.listMine(otherCustomer.accountId)).toEqual([]);
+    expect(await managed.listMine(customer.accountId)).toEqual([
+      expect.objectContaining({ id: booked.id, ...terms(booked) }),
+    ]);
+    expect(await managed.get({ id: booked.id, access: guest })).toMatchObject({
+      id: booked.id,
+      status: 'confirmed',
+    });
+  });
+
+  it('does not attach a guest visit because an account used the same email', async () => {
+    const { managed } = setup();
+    const guestVisit = await managed.book({
+      ...guestBooking('2027-03-01T10:00Z'),
+      customer: { name: 'Guest Example', email: 'same@example.com' },
+    });
+    const accountVisit = await managed.book({
+      ...bookingAt('2027-03-01T11:00Z'),
+      mode: 'customer',
+      accountId: otherCustomer.accountId,
+      customer: { name: 'Account Example', email: 'same@example.com' },
+    });
+
+    expect(await managed.listMine(otherCustomer.accountId)).toEqual([
+      accountVisit,
+    ]);
+    await expect(
+      managed.claimGuestAppointment({
+        accountId: otherCustomer.accountId,
+        id: guestVisit.id,
+        guestToken: otherGuest.token,
+      }),
+    ).rejects.toBeInstanceOf(AccessDeniedError);
+    expect(
+      (await managed.listMine(otherCustomer.accountId)).map(({ id }) => id),
+    ).toEqual([accountVisit.id]);
+    expect(guestVisit.customerId).not.toBe(accountVisit.customerId);
+  });
+
+  it('moves only the visit when the account already has a customer', async () => {
+    const { managed, customersRepository, repo } = setup();
+    const own = await managed.book({
+      ...customerBooking('2027-03-01T10:00Z'),
+      customer: {
+        name: 'Sam Example',
+        email: 'sam@example.com',
+        phone: '5550199',
+      },
+    });
+    const guestVisit = await managed.book({
+      ...guestBooking('2027-03-01T11:00Z'),
+      customer: { name: 'Riley Example', phone: '5550100' },
+    });
+
+    const claimed = await managed.claimGuestAppointment({
+      accountId: customer.accountId,
+      id: guestVisit.id,
+      guestToken: guest.token,
+    });
+
+    expect(claimed.customerId).toBe(own.customerId);
+    expect(claimed.customer).toEqual(own.customer);
+    expect(claimed).toMatchObject({ id: guestVisit.id, ...terms(guestVisit) });
+    expect(customersRepository.customers).toEqual([own.customer]);
+    expect(own.customer).toMatchObject({
+      name: 'Sam Example',
+      email: 'sam@example.com',
+      phone: '5550199',
+    });
+    expect(repo.updateAppointment).not.toHaveBeenCalled();
+    expect(
+      (await managed.listMine(customer.accountId)).map(({ id }) => id),
+    ).toEqual([own.id, guestVisit.id]);
+    expect(await managed.get({ id: guestVisit.id, access: guest })).toEqual(
+      claimed,
+    );
+  });
+
+  it('keeps a guest customer who still has another appointment', async () => {
+    const { managed, customersRepository, appointmentsRepository } = setup();
+    const own = await managed.book(customerBooking('2027-03-01T10:00Z'));
+    const guestVisit = await managed.book(guestBooking('2027-03-01T11:00Z'));
+    const current = appointmentsRepository.appointments.find(
+      (row) => row.id === guestVisit.id,
+    );
+    if (!current) throw new Error('Missing guest appointment');
+    const extraId = crypto.randomUUID();
+    appointmentsRepository.appointments.push({
+      ...current,
+      id: extraId,
+      startsAt: at('2027-03-01T15:00Z'),
+      endsAt: at('2027-03-01T15:30Z'),
+      requestKey: crypto.randomUUID(),
+    });
+
+    await managed.claimGuestAppointment({
+      accountId: customer.accountId,
+      id: guestVisit.id,
+      guestToken: guest.token,
+    });
+
+    expect(
+      customersRepository.customers.some(
+        (row) => row.id === guestVisit.customerId,
+      ),
+    ).toBe(true);
+    expect(
+      appointmentsRepository.appointments.find((row) => row.id === extraId)
+        ?.customerId,
+    ).toBe(guestVisit.customerId);
+    expect(
+      appointmentsRepository.appointments.find(
+        (row) => row.id === guestVisit.id,
+      )?.customerId,
+    ).toBe(own.customerId);
+  });
+
+  it('keeps a cancelled status when the visit is saved', async () => {
+    const { managed } = setup();
+    const booked = await managed.book(guestBooking());
+    await managed.updateStatus({
+      id: booked.id,
+      access: guest,
+      status: 'cancelled',
+    });
+
+    const claimed = await managed.claimGuestAppointment({
+      accountId: customer.accountId,
+      id: booked.id,
+      guestToken: guest.token,
+    });
+
+    expect(claimed.status).toBe('cancelled');
+    expect(claimed).toMatchObject(terms({ ...booked, status: 'cancelled' }));
+    expect(await managed.listMine(customer.accountId)).toEqual([]);
   });
 });

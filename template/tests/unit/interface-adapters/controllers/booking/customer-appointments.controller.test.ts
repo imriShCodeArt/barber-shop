@@ -72,6 +72,9 @@ async function setup() {
     updateStatus: vi
       .fn<IManageAppointmentsUseCase['updateStatus']>()
       .mockResolvedValue({ ...appointment, status: 'cancelled' }),
+    claimGuestAppointment: vi
+      .fn<IManageAppointmentsUseCase['claimGuestAppointment']>()
+      .mockResolvedValue(appointment),
   };
   const auth = new MockAuthenticationService();
   const account = {
@@ -229,5 +232,37 @@ describe('customerAppointmentsController', () => {
       ...target,
       status: 'cancelled',
     });
+  });
+
+  it('claims a guest visit for the signed-in account and ignores any other identity', async () => {
+    const { controller, appointments, sessionToken, account } = await setup();
+
+    const saved = await controller.claim(sessionToken, {
+      id: ID,
+      guestToken: GUEST,
+    });
+
+    expect(saved).toMatchObject({
+      id: ID,
+      priceMinor: 2400,
+      durationMinutes: 45,
+      status: 'confirmed',
+    });
+    expect(JSON.stringify(saved)).not.toContain(GUEST);
+    expect(appointments.claimGuestAppointment).toHaveBeenCalledExactlyOnceWith({
+      accountId: account.id,
+      id: ID,
+      guestToken: GUEST,
+    });
+    await expect(
+      controller.claim(undefined, { id: ID, guestToken: GUEST }),
+    ).rejects.toBeInstanceOf(UnauthenticatedError);
+    await expect(
+      controller.claim(sessionToken, { id: ID }),
+    ).rejects.toBeInstanceOf(AccessDeniedError);
+    await expect(
+      controller.claim(sessionToken, { id: ID, guestToken: 'bad-token' }),
+    ).rejects.toBeInstanceOf(AccessDeniedError);
+    expect(appointments.claimGuestAppointment).toHaveBeenCalledOnce();
   });
 });

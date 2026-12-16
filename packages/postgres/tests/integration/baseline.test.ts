@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
 import {
+  AccessDeniedError,
   GuestBookingTokenExpiredError,
   manageAppointmentsUseCase,
   SlotUnavailableError,
@@ -711,6 +712,215 @@ describe('baseline storage on PostgreSQL', () => {
         value: expect.objectContaining({ id: appointment.id }),
       },
     ]);
+  });
+
+  it('saves a guest appointment only when its private link is presented', async () => {
+    const managed = manageAppointmentsUseCase(
+      baseline,
+      new BusinessRepository(database.db),
+      new ServicesRepository(database.db),
+      new StaffMembersRepository(database.db),
+      shop.appointmentsRepository,
+      new CustomersRepository(database.db),
+      transactions,
+      { now: () => NOW },
+    );
+    async function bookGuest(
+      startsAt: string,
+      contact: { name: string; email?: string; phone?: string },
+    ) {
+      const guestToken = await managed.issueGuestToken();
+      const appointment = await managed.book({
+        ...bookingAt(startsAt),
+        mode: 'guest',
+        guestToken,
+        customer: contact,
+      });
+      return { guestToken, appointment };
+    }
+
+    const email = await bookGuest('2027-03-01T10:00Z', {
+      name: 'Email Example',
+      email: 'email@example.com',
+    });
+    const phone = await bookGuest('2027-03-01T11:00Z', {
+      name: 'Phone Example',
+      phone: '5550100',
+    });
+    const both = await bookGuest('2027-03-01T12:00Z', {
+      name: 'Both Example',
+      email: 'both@example.com',
+      phone: '5550101',
+    });
+    const phoneOnly = await bookGuest('2027-03-01T13:00Z', {
+      name: 'Riley Example',
+      phone: '5550102',
+    });
+
+    await expect(
+      managed.claimGuestAppointment({
+        accountId: 'external:claimer',
+        id: email.appointment.id,
+        guestToken: 'ab'.repeat(32),
+      }),
+    ).rejects.toBeInstanceOf(AccessDeniedError);
+    expect(
+      await baseline.getCustomerForAccount('external:claimer'),
+    ).toBeUndefined();
+
+    const claimed = await managed.claimGuestAppointment({
+      accountId: 'external:claimer',
+      id: email.appointment.id,
+      guestToken: email.guestToken,
+    });
+    expect(claimed).toMatchObject({
+      id: email.appointment.id,
+      customerId: email.appointment.customerId,
+      priceMinor: email.appointment.priceMinor,
+      durationMinutes: email.appointment.durationMinutes,
+      status: 'confirmed',
+      startsAt: email.appointment.startsAt,
+      customer: email.appointment.customer,
+    });
+    const repeated = await Promise.all([
+      managed.claimGuestAppointment({
+        accountId: 'external:claimer',
+        id: email.appointment.id,
+        guestToken: email.guestToken,
+      }),
+      managed.claimGuestAppointment({
+        accountId: 'external:claimer',
+        id: email.appointment.id,
+        guestToken: email.guestToken,
+      }),
+    ]);
+    expect(repeated.map((appointment) => appointment.customerId)).toEqual([
+      email.appointment.customerId,
+      email.appointment.customerId,
+    ]);
+
+    const raceToken = await managed.issueGuestToken();
+    const raceVisit = await managed.book({
+      ...bookingAt('2027-03-01T16:00Z'),
+      mode: 'guest',
+      guestToken: raceToken,
+      customer: { name: 'Race Example', email: 'race@example.com' },
+    });
+    const race = await Promise.allSettled([
+      managed.claimGuestAppointment({
+        accountId: 'external:race-a',
+        id: raceVisit.id,
+        guestToken: raceToken,
+      }),
+      managed.claimGuestAppointment({
+        accountId: 'external:race-b',
+        id: raceVisit.id,
+        guestToken: raceToken,
+      }),
+    ]);
+    const won = race.filter((result) => result.status === 'fulfilled');
+    const lost = race.filter((result) => result.status === 'rejected');
+    expect(won).toHaveLength(1);
+    expect(lost).toHaveLength(1);
+    expect(lost[0]?.reason).toBeInstanceOf(AccessDeniedError);
+
+    await expect(
+      managed.claimGuestAppointment({
+        accountId: 'external:other',
+        id: email.appointment.id,
+        guestToken: email.guestToken,
+      }),
+    ).rejects.toBeInstanceOf(AccessDeniedError);
+    const otherVisit = await managed.book({
+      ...bookingAt('2027-03-01T14:00Z'),
+      mode: 'customer',
+      accountId: 'external:other',
+      customer: { name: 'Other Example', email: 'email@example.com' },
+    });
+    expect(await managed.listMine('external:other')).toEqual([otherVisit]);
+    expect(otherVisit.customerId).not.toBe(email.appointment.customerId);
+
+    const moved = await managed.claimGuestAppointment({
+      accountId: 'external:claimer',
+      id: phone.appointment.id,
+      guestToken: phone.guestToken,
+    });
+    expect(moved).toMatchObject({
+      id: phone.appointment.id,
+      customerId: email.appointment.customerId,
+      priceMinor: phone.appointment.priceMinor,
+      durationMinutes: phone.appointment.durationMinutes,
+      status: 'confirmed',
+      startsAt: phone.appointment.startsAt,
+      endsAt: phone.appointment.endsAt,
+      serviceId: phone.appointment.serviceId,
+      staffMemberId: phone.appointment.staffMemberId,
+    });
+    expect(moved.customer).toEqual(email.appointment.customer);
+    const [storedPhone] = await database.db
+      .select()
+      .from(schema.appointments)
+      .where(eq(schema.appointments.id, phone.appointment.id));
+    expect(storedPhone).toMatchObject({
+      customerId: email.appointment.customerId,
+      priceMinor: phone.appointment.priceMinor,
+      durationMinutes: phone.appointment.durationMinutes,
+      status: 'confirmed',
+    });
+    expect(await baseline.getGuestTokenHash(phone.appointment.id)).toBe(
+      createHash('sha256').update(phone.guestToken).digest('hex'),
+    );
+    expect(
+      await database.db
+        .select()
+        .from(schema.customers)
+        .where(eq(schema.customers.id, phone.appointment.customerId)),
+    ).toEqual([]);
+    expect(await baseline.getCustomerForAccount('external:claimer')).toEqual(
+      email.appointment.customer,
+    );
+
+    const claimedBoth = await managed.claimGuestAppointment({
+      accountId: 'external:both',
+      id: both.appointment.id,
+      guestToken: both.guestToken,
+    });
+    expect(claimedBoth.customer).toEqual(both.appointment.customer);
+    expect(claimedBoth.customer).toMatchObject({
+      name: 'Both Example',
+      email: 'both@example.com',
+      phone: '5550101',
+    });
+
+    const claimedPhone = await managed.claimGuestAppointment({
+      accountId: 'external:phone',
+      id: phoneOnly.appointment.id,
+      guestToken: phoneOnly.guestToken,
+    });
+    expect(claimedPhone.customer).toMatchObject({
+      name: 'Riley Example',
+      email: null,
+      phone: '5550102',
+    });
+    expect(claimedPhone).toMatchObject({
+      priceMinor: phoneOnly.appointment.priceMinor,
+      durationMinutes: phoneOnly.appointment.durationMinutes,
+      status: 'confirmed',
+    });
+
+    expect(
+      (await managed.listMine('external:claimer')).map(({ id }) => id),
+    ).toEqual([email.appointment.id, phone.appointment.id]);
+    expect(
+      await managed.get({
+        id: email.appointment.id,
+        access: { kind: 'guest', token: email.guestToken },
+      }),
+    ).toMatchObject({
+      id: email.appointment.id,
+      status: 'confirmed',
+      priceMinor: email.appointment.priceMinor,
+    });
   });
 
   it('inherits configuration mode in savepoints and refuses a shared-lock upgrade', async () => {

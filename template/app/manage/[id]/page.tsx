@@ -1,6 +1,7 @@
 import { PageHeader, Panel } from '@clearweb/rails-ui';
 import type { Metadata } from 'next';
 
+import { loadAccountEmail } from '@/app/_lib/customer-context';
 import { getMessages } from '@/app/_lib/i18n';
 import { getLocale } from '@/app/_lib/locale';
 import { CustomerShell } from '@/app/_components/app-shell';
@@ -22,7 +23,11 @@ export default async function ManageAppointmentPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const [locale, { id }] = await Promise.all([getLocale(), params]);
+  const [locale, { id }, email] = await Promise.all([
+    getLocale(),
+    params,
+    loadAccountEmail(),
+  ]);
   const m = getMessages(locale);
 
   return (
@@ -34,7 +39,11 @@ export default async function ManageAppointmentPage({
       />
       <div className="mx-auto w-full max-w-3xl">
         <Panel>
-          <ManageAppointment id={id} locale={locale} />
+          <ManageAppointment
+            id={id}
+            locale={locale}
+            signedIn={email !== undefined}
+          />
         </Panel>
       </div>
     </CustomerShell>

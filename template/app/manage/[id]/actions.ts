@@ -163,3 +163,32 @@ export async function cancelAppointment(
     return state(appointment);
   });
 }
+
+export async function claimAppointment(
+  input: AppointmentManagementInput,
+): Promise<Result<AppointmentState>> {
+  const errors = getMessages(await getLocale()).errors;
+  try {
+    const sessionToken = (await cookies()).get(SESSION_COOKIE)?.value;
+    const appointment = await getInjection(
+      'ICustomerAppointmentsController',
+    ).claim(sessionToken, input);
+    revalidatePath('/account');
+    return { ok: true, value: state(appointment) };
+  } catch (error) {
+    if (error instanceof UnauthenticatedError) {
+      return { ok: false, error: errors.sessionEnded, reason: 'denied' };
+    }
+    if (error instanceof AccessDeniedError) {
+      return {
+        ok: false,
+        error: errors.visitNotSaved,
+        reason: 'denied',
+      };
+    }
+    getInjection('ICrashReporterService').report(
+      new Error('Saving a guest visit failed unexpectedly'),
+    );
+    return { ok: false, error: errors.unexpected, reason: 'other' };
+  }
+}

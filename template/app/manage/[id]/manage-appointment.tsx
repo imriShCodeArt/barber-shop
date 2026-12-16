@@ -1,6 +1,7 @@
 'use client';
 
 import { ActionBar, Notice } from '@clearweb/rails-ui';
+import Link from 'next/link';
 import {
   useEffect,
   useRef,
@@ -21,6 +22,7 @@ import type { AppointmentManagementInput } from '@/src/interface-adapters/contro
 
 import {
   cancelAppointment,
+  claimAppointment,
   getAppointmentToManage,
   getRescheduleTimes,
   rescheduleAppointment,
@@ -51,9 +53,11 @@ function loadingFragment() {
 export function ManageAppointment({
   id,
   locale,
+  signedIn,
 }: {
   id: string;
   locale: Locale;
+  signedIn: boolean;
 }) {
   const m = getMessages(locale).manage;
   const fragment = useSyncExternalStore<string | undefined>(
@@ -70,6 +74,7 @@ export function ManageAppointment({
       id={id}
       guestToken={fragment ? fragment.slice(1) : undefined}
       locale={locale}
+      signedIn={signedIn}
       m={m}
     />
   );
@@ -79,8 +84,13 @@ function AppointmentManager({
   id,
   guestToken,
   locale,
+  signedIn,
   m,
-}: AppointmentManagementInput & { locale: Locale; m: Messages['manage'] }) {
+}: AppointmentManagementInput & {
+  locale: Locale;
+  signedIn: boolean;
+  m: Messages['manage'];
+}) {
   const [details, setDetails] = useState<DetailsResult>();
   const [retry, setRetry] = useState(0);
   const [notice, setNotice] = useState<{
@@ -190,6 +200,16 @@ function AppointmentManager({
           <p>{notice.text}</p>
         </Notice>
       )}
+      {guestToken ? (
+        <ClaimVisit
+          signedIn={signedIn}
+          disabled={isChanging}
+          m={m}
+          onClaim={() =>
+            change(() => claimAppointment({ id, guestToken }), m.claim.saved)
+          }
+        />
+      ) : null}
       {data.upcoming && (
         <>
           <RescheduleForm
@@ -276,6 +296,75 @@ function AppointmentManager({
         </>
       )}
     </div>
+  );
+}
+
+function ClaimVisit({
+  signedIn,
+  disabled,
+  m,
+  onClaim,
+}: {
+  signedIn: boolean;
+  disabled: boolean;
+  m: Messages['manage'];
+  onClaim: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  if (!signedIn) {
+    return (
+      <section className="flex flex-col gap-3 border-t pt-4">
+        <p className="text-sm text-muted-foreground">{m.claim.signIn}</p>
+        <Button asChild variant="outline" className="self-start">
+          <Link href="/sign-in">{m.claim.signInAction}</Link>
+        </Button>
+      </section>
+    );
+  }
+  return (
+    <section className="flex flex-col gap-3 border-t pt-4">
+      <Button
+        type="button"
+        variant="outline"
+        className="self-start"
+        aria-expanded={open}
+        aria-controls="claim-confirmation"
+        disabled={disabled}
+        onClick={() => setOpen((value) => !value)}
+      >
+        {m.claim.save}
+      </Button>
+      <div id="claim-confirmation">
+        {open ? (
+          <Notice tone="info" title={m.claim.confirmTitle}>
+            <p className="text-sm" id="claim-warning">
+              {m.claim.confirmText}
+            </p>
+            <ActionBar>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={disabled}
+                onClick={() => setOpen(false)}
+              >
+                {m.claim.dismiss}
+              </Button>
+              <Button
+                type="button"
+                aria-describedby="claim-warning"
+                disabled={disabled}
+                onClick={() => {
+                  setOpen(false);
+                  onClaim();
+                }}
+              >
+                {m.claim.confirm}
+              </Button>
+            </ActionBar>
+          </Notice>
+        ) : null}
+      </div>
+    </section>
   );
 }
 
