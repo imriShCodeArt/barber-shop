@@ -1,19 +1,25 @@
 # Rails by Clear Web
 
-Rails gives AI-assisted web development what tracks give trains: a defined path to follow. It’s a Clean Architecture framework and a suite of project templates and npm packages for building web apps on a deployment-ready foundation. Rails is designed to enforce architecture rules so AI coding agents respect layer boundaries and reuse existing business logic, helping keep apps stable and secure as they evolve.
+Rails gives human developers and AI coding agents a shared way to build web apps. Like tracks guiding a train, Clean Architecture rules guide where each change belongs. Rails combines project templates, npm packages, and automated checks so developers can build new interfaces around the same business logic.
+
+**Project status.** This branch contains the project skeleton. The workflow below describes the planned v1 experience.
 
 ## Create an app
 
-The planned first-time command is `npx @clearweb/create-rails`. If the CLI is already installed, run `rails new`.
+Start with `npx @clearweb/create-rails` or run `rails new` with the CLI installed. Use the wizard or pass the same options as flags.
 
-1. **Pick a starter.** Choose an extensible backend for a custom frontend, or a full-stack Next.js app with the Rails UI packages preinstalled.
-2. **Select features.** Pick what you need, such as booking, multiple workers, walk-ins, or service management. The CLI checks feature dependencies.
-3. **Choose a layout.** Full-stack apps can start with a solo or team layout.
-4. **Choose languages.** Set the default language and add any others the app should support.
-5. **Generate the app.** The CLI creates the project, installs dependencies, and records your selections in `rails.config.json`. You can run the app locally or deploy it to your own server.
+- **Backend only** gives you an extensible backend for a new or existing frontend.
+- **Minimal Next.js** adds the Rails UI package and backend connection settings so you can compose your own pages.
+- **Complete Next.js** includes working pages for your selected features and a solo or team layout.
 
-You can use flags to supply the same options without prompts. You can also install the Rails UI packages manually in a custom frontend. Components for menus, drawers, and scheduling can connect to the backend through hooks and environment configuration.
+Choose features such as booking, service management, multiple workers, and walk-ins. Pick a default language and any additional languages. The CLI checks dependencies, saves your choices in `rails.config.json`, installs packages, and guides you through local setup.
 
-This branch contains the project skeleton. The CLI, templates, and architecture enforcement described above are the intended product direction.
+## Customize and deploy
 
-[Agent guidelines](AGENTS.md) · [Apache License 2.0](LICENSE)
+Set your business details, replace images and copy, and adjust the theme. Build pages and sections from menus, drawers, and scheduling components. You can also install the UI package in a custom frontend. Its hooks connect to the backend using environment settings.
+
+For example, add a time picker to a new page and reuse the booking page’s availability rules. Extend those rules with typed helpers. Local and CI checks catch changes that cross architecture boundaries.
+
+Each starter is designed to be deploy-ready. Follow the guide for your chosen hosting platform, such as Vercel or Cloudflare, to configure and deploy the generated app.
+
+[Product specification](PRODUCT_SPEC.md) · [Agent guidelines](AGENTS.md) · [Apache License 2.0](LICENSE)
