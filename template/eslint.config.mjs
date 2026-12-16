@@ -48,7 +48,6 @@ export default defineConfig([
         },
         { type: 'infrastructure', pattern: 'src/infrastructure' },
         { type: 'controllers', pattern: 'src/interface-adapters' },
-        { type: 'scripts', pattern: 'scripts' },
         { type: 'tests', pattern: 'tests' },
       ],
       'boundaries/files': [{ pattern: 'config.ts', category: 'config' }],
@@ -108,7 +107,6 @@ export default defineConfig([
                 ]),
               },
             },
-            { from: element('scripts'), allow: { to: element(['drizzle']) } },
             { from: element('tests'), allow: { to: element(['*']) } },
 
             // Libraries that a layer must not use.

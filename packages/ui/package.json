@@ -38,7 +38,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json && tailwindcss -i ./src/styles.css -o ./dist/styles.css --minify",
-    "prepack": "node ../../scripts/prepack.mjs ui && npm run build",
+    "prepack": "npm run build",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {

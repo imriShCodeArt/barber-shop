@@ -8,17 +8,12 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "npm run db:migrate && next build",
+    "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:e2e": "tsx --env-file-if-exists=.env scripts/test-browser.ts",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
-    "db:seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
-    "db:owner": "tsx --env-file-if-exists=.env scripts/bootstrap-owner.ts",
-    "db:setup": "tsx --env-file-if-exists=.env scripts/setup.ts",
     "format": "prettier --check ."
   },
   "dependencies": {
@@ -39,8 +34,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.23.1",
@@ -53,7 +46,6 @@
     "eslint-plugin-boundaries": "^7.4.5",
     "prettier": "^3.10.2",
     "tailwindcss": "^4.3.5",
-    "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
