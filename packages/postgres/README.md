@@ -1,5 +1,7 @@
 # `@clearweb/rails-postgres`
 
+On the `skeleton` branch every source directory holds a readme and a placeholder. The modules below are the public API to rebuild. The implemented package is on `main` at `v0.1.2`.
+
 PostgreSQL repositories and migrations for Rails by Clear Web IL. This package runs on Node.js 24 and later and implements the repository and transaction interfaces from `@clearweb/rails`.
 
 ## Public API

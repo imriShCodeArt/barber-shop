@@ -1,5 +1,7 @@
 # `@clearweb/rails-ui`
 
+On the `skeleton` branch `src` holds a readme, `placeholder.tsx`, an empty `index.ts` and a stylesheet placeholder. The components below are the public API to rebuild. The implemented package is on `main` at `v0.1.2`.
+
 Styled React components from Rails by Clear Web IL for booking and viewing appointments. The template already includes this package.
 
 Import components from `@clearweb/rails-ui` and load `@clearweb/rails-ui/styles.css` once in the app's root layout. The stylesheet is built with Tailwind when the package is built. Apps do not need to configure Tailwind or scan package files to use it.

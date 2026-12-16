@@ -33,6 +33,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- The `skeleton` branch keeps the directory layout and replaces each source directory with a readme and a placeholder. The full implementation remains on `main` at `v0.1.2`.
 - Separated the strategic roadmap from implementation tracking in Project #9, added the project-management workflow, and updated dependent documentation. The previous implementation roadmap remains in [Git history](https://github.com/imriShCodeArt/barber-shop/blob/635b4ba6306fbaff83423727cd1e155893eac904/ROADMAP.md).
 
 - Restarted the project as a Next.js template with pre-installed npm packages for delivering booking apps. The product specification, domain model, architecture, roadmap and contribution documents were rewritten for that purpose.

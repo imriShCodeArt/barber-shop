@@ -1,5 +1,7 @@
 # Template and packages for appointment-based web apps
 
+This branch is a directory skeleton. Each source directory has a readme and a placeholder. The full template and packages are on [main at v0.1.2](https://github.com/imriShCodeArt/barber-shop/tree/v0.1.2). Replace a placeholder with the first real module in that directory, then delete the placeholder. `node scripts/write-skeleton.mjs` recreates a missing readme or placeholder and will not overwrite a file that is already there.
+
 Rails by Clear Web IL helps developers deliver booking apps for barber shops, clinics, studios and other appointment businesses. Each business gets its own application, deployment and database.
 
 It consists of:
@@ -9,9 +11,9 @@ It consists of:
 
 ## Status
 
-The project was restarted in December 2026. The Rails template implements the booking baseline and themed UI described in the [product specification](PRODUCT_SPEC.md).
+The project was restarted in December 2026. Tag `v0.1.2` is that implementation. This branch keeps the same layout and replaces the source with placeholders.
 
-What works today:
+What `v0.1.2` does:
 
 - Visitors land on a responsive business homepage where they can browse configured services and choose when to begin booking.
 - Customers can book as guests or while signed in, and view, reschedule or cancel their own upcoming appointments. Guests use the private link given at booking. A signed-in customer can save that visit to their account with the link. A matching email or phone does not.

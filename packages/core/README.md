@@ -1,5 +1,7 @@
 # `@clearweb/rails`
 
+On the `skeleton` branch every source directory holds a readme and a placeholder. The modules below are the public API to rebuild. The implemented package is on `main` at `v0.1.2`.
+
 Rails by Clear Web IL provides appointment booking rules for Node.js 24 and later. This package does not depend on a web framework, a database driver, or the Rails UI.
 
 ## Public API
