@@ -1,42 +1,14 @@
-# Rails
+# Rails by Clear Web
 
-A Next.js template and npm packages for appointment booking apps. This branch is a new start. The source directories and the documentation set are placeholders.
+Rails gives AI-assisted web development what tracks give trains: a defined path to follow. It’s a Clean Architecture framework and a suite of project templates and npm packages for building web apps on a deployment-ready foundation. Rails is designed to enforce architecture rules so AI coding agents respect layer boundaries and reuse existing business logic, helping keep apps stable and secure as they evolve.
 
-The previous version is [v0.1.2](https://github.com/imriShCodeArt/barber-shop/tree/v0.1.2). It is not the specification for this version.
+## How it’s designed to work
 
-## Repository
+Install the Rails CLI and choose your backend features and, optionally, a frontend template and its features. Use command-line flags or interactive prompts to configure and deploy the app locally or on your own server.
 
-- `packages/core` — shared booking rules
-- `packages/postgres` — PostgreSQL storage for those rules
-- `packages/ui` — shared React components
-- `template` — the app created for one business
+- **Backend only.** Customize and extend the backend, then build your own frontend or connect an existing one.
+- **Full-stack app.** The template installs the UI packages for you. You can also install them manually in a custom frontend. They include building blocks such as menus, drawers, and scheduling components that connect to backend features through hooks and environment configuration.
 
-A directory that should hold source files contains `README.md` and a `placeholder` file. Replace the placeholder with the first real file, then delete the placeholder.
+This branch contains the project skeleton. The CLI, templates, and architecture enforcement described above are the intended product direction.
 
-`node scripts/write-skeleton.mjs` creates any missing directory readme or placeholder and does not overwrite an existing file. `node scripts/write-skeleton.mjs --force-readmes` rewrites the directory readmes.
-
-## Documents in use
-
-- [README.md](README.md) — this file
-- [AGENTS.md](AGENTS.md) — rules for an agent changing the repository
-
-## Document placeholders
-
-These files stay so each subject has a place. They have no text for this version yet.
-
-- [PRODUCT_SPEC.md](PRODUCT_SPEC.md)
-- [UI_SPEC.md](UI_SPEC.md)
-- [DOMAIN_MODEL.md](DOMAIN_MODEL.md)
-- [ARCHITECTURE.md](ARCHITECTURE.md)
-- [ROADMAP.md](ROADMAP.md)
-- [PROJECT_MANAGEMENT.md](PROJECT_MANAGEMENT.md)
-- [DELIVERY.md](DELIVERY.md)
-- [CONTRIBUTING.md](CONTRIBUTING.md)
-- [GOVERNANCE.md](GOVERNANCE.md)
-- [SECURITY.md](SECURITY.md)
-- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
-- [CHANGELOG.md](CHANGELOG.md)
-
-Node.js 24. From the repository root, `npm install` then `npm run build` builds the empty packages.
-
-Licensed under the [Apache License 2.0](LICENSE).
+[Agent guidelines](AGENTS.md) · [Apache License 2.0](LICENSE)
