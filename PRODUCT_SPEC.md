@@ -1,44 +1,92 @@
 # Rails by Clear Web · Product specification
 
-Status: First draft  
-Scope: v1
+Working draft for v1. Items marked **Proposed** are product recommendations awaiting founder review.
 
-## Goal
+## Vision
 
-Rails generates extensible web applications whose Clean Architecture boundaries are enforced by automated checks. V1 must prove that a developer or AI coding agent can extend a generated app through its existing use cases and that the app rejects code that crosses a forbidden layer boundary.
+Rails gives developers and AI coding agents a shared way to build and extend web applications. Its Clean Architecture conventions define where business rules belong. Its npm packages and templates give both humans and agents reusable code that follows those conventions.
 
-Appointment booking is the first domain used to demonstrate that workflow. The initial audience is developers and agencies building or customizing appointment-based apps.
+A developer should be able to replace a booking page, add a time picker to a new page, or build a custom frontend from scratch. Each interface should call the same backend use case to decide whether a slot is available. When the business changes that rule, the developer should have one place to update it.
 
-## Create an app
+**Proposed direction.** Start with developers and agencies building appointment-based apps. Keep the architecture tools independent of booking so future applications can use them in other business domains.
 
-The developer runs `npx @clearweb/create-rails`, or `rails new` if the CLI is installed. Interactive prompts and command-line flags use the same options.
+## V1 objective
 
-1. **Starter.** Choose a backend-only project or a full-stack Next.js project. Both use the same backend foundation and architecture rules. A backend-only project can serve a custom frontend, and the Next.js starter includes the Rails UI packages.
-2. **Features.** Select from booking, service management, multiple workers, and walk-ins. The CLI validates dependencies between selections before generating files.
-3. **Layout.** Full-stack projects offer solo and team layouts. The layout controls presentation. The multiple-workers feature controls whether the app supports more than one worker.
-4. **Languages.** Choose one default language and any additional available languages.
-5. **Generation.** The CLI creates the project, saves the selections in `rails.config.json`, installs dependencies, and gets the app running locally through a short setup flow.
+Prove that Rails can generate a working local app, support a meaningful customization, and catch architectural violations introduced during development. Booking provides the first end-to-end demonstration. Production readiness for a live business is a later milestone.
 
-## Booking capabilities
+## From installation to customization
 
-V1 includes enough working behavior to exercise the generated architecture end to end.
+1. **Start the wizard.** Install the Rails CLI and run `rails new`, or use `npx @clearweb/create-rails` for a one-time invocation. Flags accept the same choices as the prompts.
+2. **Choose a starting point.** All options share the same extensible backend and architecture checks.
+3. **Select features.** Choose booking, service management, multiple workers, and walk-ins as needed. The CLI explains dependencies and resolves conflicts with the developer before writing files.
+4. **Configure the interface.** Choose a solo or team layout for the complete starter. Select a default language and optional additional languages. Layout controls presentation. Multiple-worker support controls scheduling.
+5. **Run locally.** The CLI saves the selections in `rails.config.json`, generates the project, installs dependencies, and guides the developer through any remaining setup until the app runs locally.
+6. **Make it yours.** Enter business details, replace images and copy, and customize the theme. Edit sections, compose new ones from small components, or add pages. Extend the frontend, backend, or both as requirements change.
 
-| Capability | V1 behavior |
+### Starting points
+
+| Choice | What the developer receives |
 | --- | --- |
-| Service management | Staff can create and edit services. Customers can select from the configured services when booking. |
-| Booking | A customer can choose an available slot and make an appointment. |
-| Multiple workers | A business can configure more than one worker and take bookings against each worker’s availability. |
-| Walk-ins | Staff can record an appointment for a customer who arrives without a booking. |
-| Multilingual support | A full-stack app can display its starter interface in the configured languages and uses the chosen default on first visit. |
+| Backend only | A working backend with the selected features and a documented interface for a new or existing frontend. |
+| Minimal Next.js | The backend plus a minimal Next.js app with the Rails UI package and connection settings in place. The developer composes the pages. |
+| Complete Next.js | A working app with pages and sections for the selected features, a layout, and connected UI components. |
 
-## Release acceptance
+Developers can also install the UI package manually. It provides small controls, menus, drawers, and larger scheduling components. Hooks use environment configuration to connect interactive components to the backend. The backend validates business rules for every client.
 
-- Generate and run both starters locally. Use prompts for one and flags for the other. Confirm their saved configuration matches the choices and the selected features work through the backend interface or the full-stack UI.
-- Generate a solo configuration and a team configuration. Exercise multiple-worker booking and walk-in entry. Switch between two configured languages in a full-stack app.
-- From each generated project, run the included architecture check against a conforming change and a change that imports infrastructure directly into the application layer. The conforming change passes, and the forbidden import fails with an explanation of the boundary. The check runs during CI, and the generated project includes agent instructions that explain where to put new logic and how to run it.
+## Extending the application
 
-## Future scope and open decisions
+Rails provides an npm package of typed helpers and a documented pattern for each layer. A developer can add a feature or replace a supported behavior by implementing the relevant contracts in the app. The guides must show how to create, connect, and test each part, from a domain model to a UI component.
 
-Server deployment automation is a future capability for supported environments. V1 ends with a working local app. A complete booking product for a live business is beyond the v1 proof of concept.
+| Layer | What the developer can add or customize |
+| --- | --- |
+| Domain | Models, business rules, policies, and errors |
+| Application | Use cases and interfaces for repositories and services |
+| Infrastructure | Storage implementations and external service adapters |
+| Interface adapters | Controllers that translate requests and use case results |
+| Frontend | Hooks, components, sections, pages, and themes |
 
-The supported launch languages and exact feature dependency rules are open.
+For example, a business might require 30 minutes of advance notice for online bookings. The developer implements a booking policy, registers it with the use case, and tests the cutoff. Both the starter UI and a custom client receive the same decision. The UI can customize how it explains the rejection.
+
+## Architecture enforcement
+
+Generated projects include guidance for people and coding agents, examples of allowed dependencies, and commands for checking a change locally. The same checks run in CI before delivery.
+
+- ESLint enforces layer boundaries. For example, an application use case may depend on a repository interface. Importing its PostgreSQL implementation directly must fail.
+- TypeScript checks that custom implementations satisfy the contracts defined by Rails helpers.
+- Architecture tests verify dependency rules. Behavioral tests verify that different entry points respect the same business rules, including custom policies.
+- A failed check identifies the violation and explains how to correct it. Agent instructions point to the relevant guide and existing implementation.
+
+**Proposed tooling.** Expose the checks through `rails check` and ship an `AGENTS.md` file. Keep enforcement independent of the editor or AI provider. Tool-specific skills can supplement the shared instructions later.
+
+## V1 booking behavior
+
+| Feature | Minimum working behavior |
+| --- | --- |
+| Service management | Staff create and edit services. Customers choose from the available services when booking. |
+| Booking | Customers select an available time and book an appointment. |
+| Multiple workers | Businesses configure workers. Each worker has independent availability. |
+| Walk-ins | Staff record an appointment for a customer who arrives without a reservation. |
+| Languages | The starter UI opens in the default language and lets users switch to another configured language. |
+
+**Proposed defaults.** Support English and Hebrew in v1 to exercise both text directions. Booking requires a service catalog, which can be preconfigured or managed by staff. Walk-ins require booking. Multiple workers can be enabled independently of the visual layout.
+
+## Ownership and maintenance
+
+**Proposed product decisions**
+
+- **Application ownership.** Developers control the generated source, configuration, and customizations. Rails maintains the reusable npm packages and documents their public contracts.
+- **Upgrades.** Developers can update compatible packages independently without regenerating the app. Breaking changes require migration instructions.
+- **Feature lifecycle.** V1 supports feature selection during creation and documented extensions afterward. Later, `rails add` and `rails remove` should preview dependencies and affected files, preserve custom work, and keep stored business data by default.
+- **Ecosystem.** Publish the extension contracts so third parties can eventually distribute compatible features, templates, UI packages, and adapters.
+
+## V1 acceptance tests
+
+1. Generate all three starting points and run each locally. Generate the same configuration with prompts and flags and verify equivalent settings and enabled features. An invalid combination must be reported before files are written.
+2. Create a service, book a slot, and record a walk-in. Verify that booking one worker leaves another worker available at the same time. Exercise both solo and team layouts and switch between two languages.
+3. Build a new section in the minimal starter using a Rails scheduling component. Confirm it retrieves availability and submits a booking through the existing backend.
+4. Add a custom booking policy using the documented helpers. Verify that the UI and a direct backend request enforce the same cutoff and that the architecture checks pass.
+5. Introduce a direct infrastructure import into an application use case in each starter. Verify that local checks and CI fail, explain the boundary, and pass again when the dependency goes through the interface.
+
+## Later delivery options
+
+Automated server deployment may be offered for selected environments. Developers can continue to manage deployment themselves.
