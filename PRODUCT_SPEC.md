@@ -12,7 +12,7 @@ A developer should be able to replace a booking page, add a time picker to a new
 
 ## V1 objective
 
-Prove that Rails can generate a working local app, support a meaningful customization, and catch architectural violations introduced during development. Booking provides the first end-to-end demonstration. Production readiness for a live business is a later milestone.
+Prove that Rails can generate a deploy-ready app that runs locally, support a meaningful customization, and catch architectural violations introduced during development. Booking provides the first end-to-end demonstration. Production readiness for a live business is a later milestone.
 
 ## From installation to customization
 
@@ -86,7 +86,10 @@ Generated projects include guidance for people and coding agents, examples of al
 3. Build a new section in the minimal starter using a Rails scheduling component. Confirm it retrieves availability and submits a booking through the existing backend.
 4. Add a custom booking policy using the documented helpers. Verify that the UI and a direct backend request enforce the same cutoff and that the architecture checks pass.
 5. Introduce a direct infrastructure import into an application use case in each starter. Verify that local checks and CI fail, explain the boundary, and pass again when the dependency goes through the interface.
+6. Follow the deployment guide for each documented starter and platform combination using a fresh project. Verify that the deployed backend responds and that any included UI can reach it and complete a configured feature flow.
 
-## Later delivery options
+## Deployment
 
-Automated server deployment may be offered for selected environments. Developers can continue to manage deployment themselves.
+V1 starters must be deploy-ready after the developer supplies the documented environment settings and provisions any required services. Rails provides deployment guides for supported hosting platforms, with Vercel and Cloudflare as initial targets. Each guide identifies compatible starters, runtime requirements, build settings, environment variables, database setup, and steps to verify the deployed app.
+
+Developers choose their host and run the deployment. A future CLI release may automate deployment for selected environments.
