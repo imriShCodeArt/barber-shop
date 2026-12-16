@@ -1,9 +1,7 @@
 # Commands
 
-`migrate.ts` applies both sets of migrations. `setup.ts` initialises an empty database and prints a one-time owner link. `seed.ts` and `bootstrap-owner.ts` remain for the earlier sample and owner workflows. `test-browser.ts` starts the Playwright checks.
+Placeholder. This directory is part of the skeleton.
 
-Replace `placeholder.ts` with the first command, then delete the placeholder.
+Replace `placeholder.ts` with the first real file, then delete it.
 
-Each layer uses only layers further in. `app` reaches a controller through `di` and does not call use cases, repositories or services. Only `di` and `scripts` import `@clearweb/rails-postgres`.
-
-Where a change belongs is in [Contributing](../../CONTRIBUTING.md#where-a-change-belongs). The dependency rules are in [Architecture](../../ARCHITECTURE.md#dependency-rules).
+The notes for this version are in the [repository readme](../../README.md).

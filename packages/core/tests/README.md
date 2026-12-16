@@ -1,7 +1,7 @@
 # Tests
 
-Unit tests mirror `src` and need no database. Shared fixtures live in `unit`.
+Placeholder. This directory is part of the skeleton.
 
-This package imports no framework, database library, React, or other package from this repository. Booking rules stay here, not in the template or the UI package.
+Put files in the directories inside this one.
 
-Where a change belongs is in [Contributing](../../../CONTRIBUTING.md#where-a-change-belongs). The dependency rules are in [Architecture](../../../ARCHITECTURE.md#dependency-rules).
+The notes for this version are in the [repository readme](../../../README.md).

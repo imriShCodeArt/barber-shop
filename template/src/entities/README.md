@@ -1,7 +1,7 @@
 # Entities
 
-Account, session and cookie models live in `models`. Sign-in errors live in `errors`.
+Placeholder. This directory is part of the skeleton.
 
-Each layer uses only layers further in. `app` reaches a controller through `di` and does not call use cases, repositories or services. Only `di` and `scripts` import `@clearweb/rails-postgres`.
+Put files in the directories inside this one.
 
-Where a change belongs is in [Contributing](../../../CONTRIBUTING.md#where-a-change-belongs). The dependency rules are in [Architecture](../../../ARCHITECTURE.md#dependency-rules).
+The notes for this version are in the [repository readme](../../../README.md).

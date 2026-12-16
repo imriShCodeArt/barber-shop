@@ -1,9 +1,7 @@
 # Services
 
-The transaction manager belongs here. It runs one use case on one database connection and rolls back when any step fails.
+Placeholder. This directory is part of the skeleton.
 
-Name the file `transaction-manager.service.ts`. Replace `placeholder.ts` with it, then delete the placeholder.
+Replace `placeholder.ts` with the first real file, then delete it.
 
-This package imports `@clearweb/rails`, Drizzle and the PostgreSQL driver only.
-
-Where a change belongs is in [Contributing](../../../../CONTRIBUTING.md#where-a-change-belongs). The dependency rules are in [Architecture](../../../../ARCHITECTURE.md#dependency-rules).
+The notes for this version are in the [repository readme](../../../../README.md).

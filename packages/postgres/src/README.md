@@ -1,9 +1,7 @@
 # PostgreSQL package entry
 
-`index.ts` is the public entry of `@clearweb/rails-postgres`. `migrate.ts` is the `@clearweb/rails-postgres/migrate` entry. `schema.ts` defines the `booking` tables, `database.ts` opens the connection, and `locks.ts` names the advisory locks.
+Placeholder. This directory is part of the skeleton.
 
-Keep `index.ts` and `migrate.ts`. Replace `placeholder.ts` with the first of `schema.ts`, `database.ts` or `locks.ts`, then delete the placeholder.
+Replace `placeholder.ts` with the first real file, then delete it.
 
-This package imports `@clearweb/rails`, Drizzle and the PostgreSQL driver only.
-
-Where a change belongs is in [Contributing](../../../CONTRIBUTING.md#where-a-change-belongs). The dependency rules are in [Architecture](../../../ARCHITECTURE.md#dependency-rules).
+The notes for this version are in the [repository readme](../../../README.md).

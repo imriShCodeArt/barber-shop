@@ -1,9 +1,7 @@
 # Components
 
-Reusable layout, controls and booking views belong here. A component receives display-ready data, messages and actions. It knows no Next.js routes, sessions or scheduling rules. Visible text comes from a messages object, with English defaults. `index.ts` is the public entry. `styles.css` is the stylesheet the package build reads, and components take their colours, fonts and spacing from the app theme.
+Placeholder. This directory is part of the skeleton.
 
-Keep `index.ts` and `styles.css`. Replace `placeholder.tsx` with the first component, then delete the placeholder. Browser checks for these components live in the template.
+Replace `placeholder.tsx` with the first real file, then delete it.
 
-This package imports React and Radix UI only. It does not import `@clearweb/rails` or `@clearweb/rails-postgres`, and it does not contain booking rules.
-
-Where a change belongs is in [Contributing](../../../CONTRIBUTING.md#where-a-change-belongs). The dependency rules are in [Architecture](../../../ARCHITECTURE.md#dependency-rules).
+The notes for this version are in the [repository readme](../../../README.md).

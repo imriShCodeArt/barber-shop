@@ -1,9 +1,7 @@
 # Models
 
-The business, customer, service, staff member and appointment models belong here. An appointment stores an exact start instant and copies the price, currency and duration agreed at booking.
+Placeholder. This directory is part of the skeleton.
 
-Name a file for the model it defines, such as `appointment.ts`. Replace `placeholder.ts` with the first model, then delete the placeholder.
+Replace `placeholder.ts` with the first real file, then delete it.
 
-This package imports no framework, database library, React, or other package from this repository. Booking rules stay here, not in the template or the UI package.
-
-Where a change belongs is in [Contributing](../../../../../CONTRIBUTING.md#where-a-change-belongs). The dependency rules are in [Architecture](../../../../../ARCHITECTURE.md#dependency-rules).
+The notes for this version are in the [repository readme](../../../../../README.md).

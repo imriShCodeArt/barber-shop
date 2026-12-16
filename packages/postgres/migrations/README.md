@@ -1,9 +1,7 @@
 # Booking migrations
 
-SQL migrations for the `booking` schema belong here. The package applies these files before the delivered app applies its own. An exclusion constraint in this folder stops two appointments for the same staff member from overlapping.
+Placeholder. This directory is part of the skeleton.
 
-Drizzle Kit writes `meta/` when you generate a migration. Replace `placeholder.sql` with the first migration, then delete the placeholder.
+Replace `placeholder.sql` with the first real file, then delete it.
 
-This package imports `@clearweb/rails`, Drizzle and the PostgreSQL driver only.
-
-Where a change belongs is in [Contributing](../../../CONTRIBUTING.md#where-a-change-belongs). The dependency rules are in [Architecture](../../../ARCHITECTURE.md#dependency-rules).
+The notes for this version are in the [repository readme](../../../README.md).

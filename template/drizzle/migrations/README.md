@@ -1,9 +1,7 @@
 # App migrations
 
-SQL migrations for this app's own tables belong here. `scripts/migrate.ts` applies the postgres package migrations first, then these files.
+Placeholder. This directory is part of the skeleton.
 
-Drizzle Kit writes `meta/` when you generate a migration. Replace `placeholder.sql` with the first migration, then delete the placeholder.
+Replace `placeholder.sql` with the first real file, then delete it.
 
-Each layer uses only layers further in. `app` reaches a controller through `di` and does not call use cases, repositories or services. Only `di` and `scripts` import `@clearweb/rails-postgres`.
-
-Where a change belongs is in [Contributing](../../../CONTRIBUTING.md#where-a-change-belongs). The dependency rules are in [Architecture](../../../ARCHITECTURE.md#dependency-rules).
+The notes for this version are in the [repository readme](../../../README.md).

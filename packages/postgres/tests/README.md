@@ -1,7 +1,7 @@
 # Tests
 
-Integration tests live in `integration`. Each one creates a database, migrates it, and drops it.
+Placeholder. This directory is part of the skeleton.
 
-This package imports `@clearweb/rails`, Drizzle and the PostgreSQL driver only.
+Put files in the directories inside this one.
 
-Where a change belongs is in [Contributing](../../../CONTRIBUTING.md#where-a-change-belongs). The dependency rules are in [Architecture](../../../ARCHITECTURE.md#dependency-rules).
+The notes for this version are in the [repository readme](../../../README.md).
