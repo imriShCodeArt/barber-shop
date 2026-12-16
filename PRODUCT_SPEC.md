@@ -1,14 +1,18 @@
 # Rails by Clear Web · Product specification
 
-Working draft for v1. Items marked **Proposed** are product recommendations awaiting founder review.
+**Working draft for v1.** The founder approved the product identity on 16 December 2026. The remaining requirements are under review.
 
 ## Vision
 
-Rails gives developers and AI coding agents a shared way to build and extend web applications. Its Clean Architecture conventions define where business rules belong. Its npm packages and templates give both humans and agents reusable code that follows those conventions.
+Rails is a shared development methodology for human developers and AI coding agents building and maintaining web applications. It gives both the same rules for deciding where a change belongs, which existing code to reuse and how to verify the result.
 
-A developer should be able to replace a booking page, add a time picker to a new page, or build a custom frontend from scratch. Each interface should call the same backend use case to decide whether a slot is available. When the business changes that rule, the developer should have one place to update it.
+The CLI creates a project from a starter template. Clean Architecture conventions define where business rules live and which dependencies are allowed. Reusable npm packages provide common capabilities. Local and CI checks enforce the dependency rules, and behavioral tests verify that different interfaces apply the same business policies.
 
-**Proposed direction.** Start with developers and agencies building appointment-based apps. Keep the architecture tools independent of booking so future applications can use them in other business domains.
+### Audience and first use case
+
+Rails is for developers and agencies building custom web applications, whether they work independently or with coding agents. The first end-to-end example is an appointment application. The architecture rules and checks must also work in a project with no booking code.
+
+For example, a developer replaces the booking page and an agent adds a time picker to another page. Both use the same backend availability check. When the business changes its booking cutoff, one policy change applies to both pages and direct API requests.
 
 ## V1 objective
 
