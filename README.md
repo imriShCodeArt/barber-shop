@@ -1,25 +1,21 @@
 # Rails by Clear Web
 
-Rails gives human developers and AI coding agents a shared way to build web apps. Like tracks guiding a train, Clean Architecture rules guide where each change belongs. Rails combines project templates, npm packages, and automated checks so developers can build new interfaces around the same business logic.
+Rails generates a standalone backend for an appointment-based business. The generated app uses Clean Architecture so developers and AI coding agents can change booking rules independently of HTTP and storage code.
 
-**Project status.** This branch contains the project skeleton. The workflow below describes the planned v1 experience.
+**Status — design stage.** This branch contains the project skeleton. The generator and the workflow below are planned.
 
-## Create an app
+## What the MVP generates
 
-Start with `npx @clearweb/create-rails` or run `rails new` with the CLI installed. Use the wizard or pass the same options as flags.
+One command takes a project name and creates one backend in its own directory. The project includes the application source, a working booking example, tests and local setup instructions. It runs outside this repository. All booking logic lives in the generated project.
 
-- **Backend only** gives you an extensible backend for a new or existing frontend.
-- **Minimal Next.js** adds the Rails UI package and backend connection settings so you can compose your own pages.
-- **Complete Next.js** includes working pages for your selected features and a solo or team layout.
+## Try the booking flow
 
-Choose features such as booking, service management, multiple workers, and walk-ins. Pick a default language and any additional languages. The CLI checks dependencies, saves your choices in `rails.config.json`, installs packages, and guides you through local setup.
+The planned example uses one worker and a fixed appointment duration. Start the backend locally and request a 10:00 appointment through its API. The first request succeeds. A second request for the same time returns a conflict.
 
-## Customize and deploy
+To change what counts as an overlap, edit the domain rule and run its tests. To replace in-memory storage, implement the application's repository interface. Neither change requires rewriting the HTTP handler.
 
-Set your business details, replace images and copy, and adjust the theme. Build pages and sections from menus, drawers, and scheduling components. You can also install the UI package in a custom frontend. Its hooks connect to the backend using environment settings.
+## Scope
 
-For example, add a time picker to a new page and reuse the booking page’s availability rules. Extend those rules with typed helpers. Local and CI checks catch changes that cross architecture boundaries.
-
-Each starter is designed to be deploy-ready. Follow the guide for your chosen hosting platform, such as Vercel or Cloudflare, to configure and deploy the generated app.
+The MVP has one backend template. Frontend starters, UI components and separately distributed Rails packages are deferred. The example is for local development and loses its bookings on restart.
 
 [Product specification](PRODUCT_SPEC.md) · [Agent guidelines](AGENTS.md) · [Apache License 2.0](LICENSE)
