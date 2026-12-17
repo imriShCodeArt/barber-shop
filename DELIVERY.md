@@ -1,18 +1,20 @@
 # Run the backend template locally
 
-**Planned sprint workflow.** The current skeleton cannot generate an app yet.
+**Planned sprint workflow.** The generation command and generated app scripts below describe the intended interface for this sprint. They are unavailable for this MVP in the current skeleton.
 
-1. Generate a standalone backend named `my-app` in a new directory. The generator must leave existing directories untouched.
-2. From the generated app’s parent directory, run these commands with Node.js 24 and npm.
+## Create and install
 
-   ```sh
-   cd my-app
-   npm install
-   npm test
-   npm run dev
-   ```
+With Node.js 24 and npm installed, run the following from the Rails repository root. The generator creates `my-app` next to the repository and stops if that directory already exists.
 
-3. Send the generated README’s sample booking request twice. Expect **201 Created** for the first request and **409 Conflict** for the second. Restarting the server clears the in-memory schedule.
+```sh
+npm run generate -- ../my-app
+cd ../my-app
+npm install
+npm test
+npm run dev
+```
+
+Send the generated README’s sample booking request twice. The first request should return **201 Created** and the second **409 Conflict**. The in-memory schedule clears on restart.
 
 ## Clean Architecture in `src/`
 
